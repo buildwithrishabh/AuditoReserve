@@ -111,6 +111,129 @@ const timeAgo = (d) => {
   return `${Math.floor(hrs / 24)}d ago`
 }
 
+const parseAmenities = (amenities) => {
+  if (!amenities) return []
+  const rawItems = Array.isArray(amenities) ? amenities : [amenities]
+  const seen = new Set()
+  const result = []
+  for (const item of rawItems) {
+    if (typeof item !== 'string') continue
+    const parts = item
+      .split(/[,;\n\r•|]+/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+    for (const part of parts) {
+      const key = part.toLowerCase()
+      if (!seen.has(key)) {
+        seen.add(key)
+        result.push(part)
+      }
+    }
+  }
+  return result
+}
+
+const formatFileSize = (bytes) => {
+  if (!bytes || bytes <= 0) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+const formatNotificationText = (text = '') => {
+  if (!text) return ''
+  return text
+    .replace(/[\u{1F389}\u{1F38A}\u{1F680}\u{2728}]/gu, '')
+    .replace(/Rs\.?\s*([\d,]+(?:\.\d+)?)/gi, (_, amt) => {
+      const num = Number(String(amt).replace(/,/g, ''))
+      return Number.isFinite(num) ? money(num) : `₹${amt}`
+    })
+    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (match) => {
+      const d = new Date(`${match}T00:00:00`)
+      return Number.isNaN(d.getTime()) ? match : dateText(d)
+    })
+    .trim()
+}
+
+const AMENITY_SUGGESTIONS = [
+  'Air Conditioning',
+  'Sound System',
+  'Stage Lighting',
+  '4K Projector',
+  'Wireless Mics',
+  'High-Speed WiFi',
+  'Green Room',
+  'Backup Power',
+  'Accessible Seating',
+  'Recording Setup',
+]
+
+function TagInput({ value, onChange, suggestions = AMENITY_SUGGESTIONS }) {
+  const [draft, setDraft] = useState('')
+  const tags = useMemo(() => parseAmenities(value), [value])
+
+  const commitTags = (nextList) => {
+    onChange(parseAmenities(nextList).join(', '))
+  }
+
+  const addTag = (raw) => {
+    const incoming = parseAmenities(raw)
+    if (!incoming.length) return
+    commitTags([...tags, ...incoming])
+    setDraft('')
+  }
+
+  const removeTag = (target) => {
+    commitTags(tags.filter((t) => t.toLowerCase() !== target.toLowerCase()))
+  }
+
+  const unusedSuggestions = suggestions.filter(
+    (s) => !tags.some((t) => t.toLowerCase() === s.toLowerCase())
+  )
+
+  return (
+    <div>
+      <div className="tag-input-box">
+        {tags.map((tag) => (
+          <span className="tag-chip" key={tag}>
+            <span>{tag}</span>
+            <button type="button" aria-label={`Remove ${tag}`} onClick={() => removeTag(tag)}>
+              <X size={12} />
+            </button>
+          </span>
+        ))}
+        <input
+          type="text"
+          className="tag-input-field"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ',') {
+              e.preventDefault()
+              addTag(draft)
+            } else if (e.key === 'Backspace' && !draft && tags.length > 0) {
+              removeTag(tags[tags.length - 1])
+            }
+          }}
+          onBlur={() => {
+            if (draft.trim()) addTag(draft)
+          }}
+          placeholder={tags.length ? 'Add another amenity…' : 'Type an amenity and press Enter'}
+        />
+      </div>
+      {unusedSuggestions.length > 0 && (
+        <div className="tag-suggestions">
+          {unusedSuggestions.slice(0, 6).map((s) => (
+            <button type="button" key={s} className="tag-suggestion-btn" onClick={() => addTag(s)}>
+              + {s}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ============================================================================
 // Shared Queries & Hooks
 // ============================================================================
@@ -301,14 +424,14 @@ function Brand({ inverse = false }) {
 
 function ThemeToggle({ className = '' }) {
   const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('ar_theme') || 'dark' } catch { return 'dark' }
+    try { return localStorage.getItem('ar_theme') || 'light' } catch { return 'light' }
   })
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     try { localStorage.setItem('ar_theme', theme) } catch {}
     const meta = document.querySelector('meta[name="theme-color"]')
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#eef2f7' : '#07090e')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b0b11' : '#f8f8fb')
   }, [theme])
 
   return (
@@ -451,19 +574,34 @@ function Header({ auth }) {
 function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-inner">
-        <div className="footer-brand-wrap">
+      <div className="footer-grid">
+        <div className="footer-col">
           <Brand />
-          <p className="footer-tagline">Campus spaces, thoughtfully reserved.</p>
+          <p className="footer-tagline" style={{ marginTop: '10px', maxWidth: '290px' }}>
+            Modern university auditorium discovery, live slot availability, and reservation management.
+          </p>
         </div>
-        <nav className="footer-links" aria-label="Footer Navigation">
+        <div className="footer-col">
+          <h4>Platform</h4>
           <Link to="/auditoriums">Auditoriums</Link>
           <a href="/#how-it-works">How it works</a>
+          <a href="/#benefits">Benefits</a>
+        </div>
+        <div className="footer-col">
+          <h4>Account</h4>
+          <Link to="/login">Sign in</Link>
+          <Link to="/register">Get started</Link>
+          <Link to="/student/my-bookings">My bookings</Link>
+        </div>
+        <div className="footer-col">
+          <h4>Support</h4>
           <a href="mailto:support@auditoreserve.com">Contact support</a>
-        </nav>
-        <span className="copyright">
-          © {new Date().getFullYear()} AuditoReserve. All rights reserved.
-        </span>
+          <a href="/#how-it-works">Approval workflow</a>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} AuditoReserve. All rights reserved.</span>
+        <span>support@auditoreserve.com</span>
       </div>
     </footer>
   )
@@ -517,6 +655,11 @@ function LoadingRows() {
 }
 
 function AuditoriumCard({ item }) {
+  const [showAllAmenities, setShowAllAmenities] = useState(false)
+  const amenitiesList = useMemo(() => parseAmenities(item?.amenities), [item?.amenities])
+  const visibleAmenities = showAllAmenities ? amenitiesList : amenitiesList.slice(0, 3)
+  const extraCount = amenitiesList.length - 3
+
   return (
     <article className="venue-card">
       <Link className="venue-image-wrap" to={`/auditoriums/${item._id}`}>
@@ -524,7 +667,7 @@ function AuditoriumCard({ item }) {
         <div className="venue-image-scrim" />
         <div className="venue-image-top-badges">
           <span className="capacity-pill">
-            <Users size={12} /> {item.capacity} seats
+            <Users size={12} /> <span className="tabular-nums">{item.capacity}</span> seats
           </span>
         </div>
       </Link>
@@ -536,26 +679,38 @@ function AuditoriumCard({ item }) {
         </div>
         {item.description && (
           <p className="venue-card-desc">
-            {item.description.length > 95
-              ? `${item.description.slice(0, 95)}...`
+            {item.description.length > 105
+              ? `${item.description.slice(0, item.description.lastIndexOf(' ', 105) || 105)}…`
               : item.description}
           </p>
         )}
-        {item.amenities && item.amenities.length > 0 && (
+        {amenitiesList.length > 0 && (
           <div className="amenities">
-            {item.amenities.slice(0, 3).map((a) => (
-              <span className="amenity" key={a}>
+            {visibleAmenities.map((a) => (
+              <span className="amenity" key={a} title={a}>
                 {a}
               </span>
             ))}
-            {item.amenities.length > 3 && (
-              <span className="amenity more">+{item.amenities.length - 3}</span>
+            {extraCount > 0 && (
+              <button
+                type="button"
+                className="amenity more"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setShowAllAmenities((prev) => !prev)
+                }}
+                aria-expanded={showAllAmenities}
+                title={showAllAmenities ? 'Show fewer' : amenitiesList.slice(3).join(', ')}
+              >
+                {showAllAmenities ? 'Less' : `+${extraCount}`}
+              </button>
             )}
           </div>
         )}
         <div className="venue-card-footer">
           <div className="rate-badge">
-            <span className="rate-amount">{money(item.basePrice)}</span>
+            <span className="rate-amount tabular-nums">{money(item.basePrice)}</span>
             <span className="rate-caption">/ hour</span>
           </div>
           <Link className="venue-action-btn" to={`/auditoriums/${item._id}`}>
@@ -608,9 +763,14 @@ function StatCard({
   }
   const Icon = icons[icon] || CalendarDays
   const isRupee = icon === 'rupee'
+  const isZero = value === 0 || value === '0'
 
   const cardElement = (
-    <div className={`stat-card ${highlight ? `stat-card-${highlight}` : ''} ${to ? 'stat-card-clickable' : ''}`}>
+    <div
+      className={`stat-card ${highlight ? `stat-card-${highlight}` : ''} ${
+        isZero ? 'stat-zero' : ''
+      } ${to ? 'stat-card-clickable' : ''}`}
+    >
       <div className="stat-top">
         <span className="stat-label">{title}</span>
         <div className={`stat-icon-wrap ${isRupee ? 'stat-icon-rupee' : ''}`}>
@@ -642,36 +802,66 @@ function StatCard({
 
 function Landing({ auth }) {
   const q = useAuditoriums()
-  const navigate = useNavigate()
+  const venues = q.data || []
+  const primaryVenue = venues[0]
 
-  const totalSeats = useMemo(() => {
-    if (!q.data?.length) return 0
-    return q.data.reduce((acc, v) => acc + (v.capacity || 0), 0)
-  }, [q.data])
+  const benefits = [
+    {
+      title: 'Verified venue info',
+      desc: 'Accurate seating capacities, amenities, and clear photographs for every campus hall.',
+      icon: BadgeCheck,
+    },
+    {
+      title: 'Real-time availability',
+      desc: 'Live calendar checks prevent overlapping requests before you submit.',
+      icon: CalendarCheck,
+    },
+    {
+      title: 'Transparent pricing',
+      desc: 'Upfront hourly rates and instant cost estimates based on your chosen duration.',
+      icon: CreditCard,
+    },
+    {
+      title: 'Admin approval',
+      desc: 'Structured review by campus administrators with timely status updates.',
+      icon: ShieldCheck,
+    },
+    {
+      title: 'Organized tracking',
+      desc: 'Every request, deadline, notification, and receipt tracked in one workspace.',
+      icon: Layers,
+    },
+  ]
 
   const steps = [
     {
-      num: '01',
-      title: 'Explore & compare',
-      desc: 'Review venue photos, seating capacities, and included audio-visual equipment.',
+      num: '1',
+      title: 'Discover auditoriums',
+      desc: 'Compare campus venues by capacity, amenities, and hourly pricing.',
       icon: Search,
     },
     {
-      num: '02',
-      title: 'Select date & slot',
-      desc: 'Check the live interactive calendar and select a suitable time window.',
+      num: '2',
+      title: 'Check availability',
+      desc: 'Browse the live schedule to find an open date and time window.',
       icon: CalendarDays,
     },
     {
-      num: '03',
-      title: 'Request booking',
-      desc: 'Detail your event purpose and submit your reservation for administrative review.',
+      num: '3',
+      title: 'Submit request',
+      desc: 'Provide your event purpose and send the booking for review.',
+      icon: FileText,
+    },
+    {
+      num: '4',
+      title: 'Receive approval',
+      desc: 'Campus administrators review and approve or decline your request.',
       icon: CheckCircle2,
     },
     {
-      num: '04',
-      title: 'Approval & payment',
-      desc: 'Once approved by campus admins, complete payment online to lock in the space.',
+      num: '5',
+      title: 'Complete payment',
+      desc: 'Pay online when required to confirm the slot and download your receipt.',
       icon: ShieldCheck,
     },
   ]
@@ -680,155 +870,100 @@ function Landing({ auth }) {
     <>
       <Header auth={auth} />
       <main className="home-page">
-        {/* Clean Centered Hero Section with Unique Auditorium Pattern Backdrop */}
-        <div className="hero-section-wrap">
-          <div className="hero-pattern-backdrop" aria-hidden="true">
-            <svg
-              className="hero-pattern-svg"
-              width="100%"
-              height="100%"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <pattern id="hero-dot-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-                  <circle cx="2" cy="2" r="1.45" className="hero-svg-dot" />
-                </pattern>
-                <radialGradient id="hero-mask-grad" cx="50%" cy="30%" r="70%">
-                  <stop offset="0%" stopColor="#fff" stopOpacity="1" />
-                  <stop offset="65%" stopColor="#fff" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#fff" stopOpacity="0.05" />
-                </radialGradient>
-                <mask id="hero-svg-mask">
-                  <rect width="100%" height="100%" fill="url(#hero-mask-grad)" />
-                </mask>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#hero-dot-grid)" mask="url(#hero-svg-mask)" />
-              {/* Concentric Auditorium Amphitheater Acoustic Waves & Stage Projection Rays */}
-              <g mask="url(#hero-svg-mask)" className="hero-svg-waves-group">
-                <circle cx="50%" cy="-40" r="180" className="hero-wave-ring" />
-                <circle cx="50%" cy="-40" r="320" className="hero-wave-ring dashed" />
-                <circle cx="50%" cy="-40" r="480" className="hero-wave-ring" />
-                <circle cx="50%" cy="-40" r="660" className="hero-wave-ring dashed" />
-                <circle cx="50%" cy="-40" r="860" className="hero-wave-ring" />
-                <circle cx="50%" cy="-40" r="1080" className="hero-wave-ring dashed" />
-
-                <line x1="50%" y1="-40" x2="10%" y2="100%" className="hero-wave-ray" />
-                <line x1="50%" y1="-40" x2="25%" y2="100%" className="hero-wave-ray" />
-                <line x1="50%" y1="-40" x2="40%" y2="100%" className="hero-wave-ray" />
-                <line x1="50%" y1="-40" x2="50%" y2="100%" className="hero-wave-ray" />
-                <line x1="50%" y1="-40" x2="60%" y2="100%" className="hero-wave-ray" />
-                <line x1="50%" y1="-40" x2="75%" y2="100%" className="hero-wave-ray" />
-                <line x1="50%" y1="-40" x2="90%" y2="100%" className="hero-wave-ray" />
-              </g>
-            </svg>
-          </div>
-
-          <section className="hero-centered">
-            <div className="hero-badge-clean">
-              <span className="hero-badge-dot" />
-              <span>Campus Facilities Management</span>
-              <span className="badge-sep">/</span>
-              <span className="badge-sub">Academic Term 2026–27</span>
-            </div>
-
-            <h1 className="hero-title-clean">
-              Reserve campus auditoriums{' '}
-              <span className="hero-title-gradient">with verified availability.</span>
-            </h1>
-
-            <p className="hero-description-clean">
-              A unified reservation workspace for university societies, faculty coordinators, and academic departments.
-              Real-time slot locking, transparent hourly rates, and direct institutional sign-off.
-            </p>
-
-            <div className="hero-actions-clean">
-              <Link className="button button-hero-primary" to="/auditoriums">
-                <span>Browse auditoriums</span>
-                <ArrowRight size={14} className="hero-btn-arrow" />
-              </Link>
-              <a className="button button-hero-secondary" href="#spaces">
-                <span>View featured spaces</span>
-              </a>
-            </div>
-
-            <div className="hero-trust-clean">
-              <div className="trust-pill">
-                <Check size={13} strokeWidth={2.4} />
-                <span>Conflict-free calendar locking</span>
+        {/* Split-Layout Hero Section */}
+        <section className="iv-hero-section">
+          <div className="iv-hero-inner">
+            <div>
+              <span className="iv-hero-badge">
+                <Building2 size={13} />
+                <span>University Auditorium Reservations</span>
+              </span>
+              <h1 className="iv-hero-title">
+                Discover and reserve campus auditoriums with clarity.
+              </h1>
+              <p className="iv-hero-desc">
+                One organized platform for students, societies, and faculty coordinators to check
+                live venue availability, submit event requests, and manage administrative approvals.
+              </p>
+              <div className="iv-hero-actions">
+                <Link className="button" to="/auditoriums">
+                  <span>Browse auditoriums</span>
+                  <ArrowRight size={15} />
+                </Link>
+                <a className="button button-secondary" href="#how-it-works">
+                  <span>How it works</span>
+                </a>
               </div>
-              <div className="trust-pill">
-                <Check size={13} strokeWidth={2.4} />
-                <span>Direct departmental sign-off</span>
-              </div>
-              <div className="trust-pill">
-                <Check size={13} strokeWidth={2.4} />
-                <span>Instant GST invoices</span>
-              </div>
-            </div>
-          </section>
-        </div>
-
-        {/* Live Campus Impact / Stats Strip (Full Width) */}
-        <section className="metrics-strip-section">
-          <div className="metrics-strip-inner">
-            <div className="metric-box">
-              <div className="metric-icon-wrap">
-                <Building2 size={18} />
-              </div>
-              <div className="metric-text">
-                <strong>
-                  {q.data?.length
-                    ? `${q.data.length} Campus ${q.data.length === 1 ? 'Venue' : 'Venues'}`
-                    : 'Campus Auditoriums'}
-                </strong>
+              <div className="iv-hero-meta">
                 <span>
-                  {totalSeats > 0
-                    ? `${totalSeats.toLocaleString()}+ audited seats & AV`
-                    : 'Audited seating & AV equipment'}
+                  <Check size={14} strokeWidth={2.5} /> Real-time slot checks
+                </span>
+                <span>
+                  <Check size={14} strokeWidth={2.5} /> Transparent hourly rates
+                </span>
+                <span>
+                  <Check size={14} strokeWidth={2.5} /> Verified PDF receipts
                 </span>
               </div>
             </div>
 
-            <div className="metric-box">
-              <div className="metric-icon-wrap">
-                <Zap size={18} />
-              </div>
-              <div className="metric-text">
-                <strong>Real-Time Slot Engine</strong>
-                <span>Zero double-booking conflicts</span>
-              </div>
-            </div>
-
-            <div className="metric-box">
-              <div className="metric-icon-wrap">
-                <ShieldCheck size={18} />
-              </div>
-              <div className="metric-text">
-                <strong>Administrative Review</strong>
-                <span>Official faculty coordination</span>
-              </div>
-            </div>
-
-            <div className="metric-box">
-              <div className="metric-icon-wrap">
-                <BadgeCheck size={18} />
-              </div>
-              <div className="metric-text">
-                <strong>Verified Invoicing</strong>
-                <span>Razorpay receipts & PDF vouchers</span>
+            <div className="iv-hero-visual">
+              <div className="iv-hero-card">
+                <img
+                  src={imageFor(primaryVenue, 0)}
+                  alt={primaryVenue?.name || 'Campus auditorium'}
+                  className="iv-hero-photo"
+                  fetchpriority="high"
+                />
+                <div className="iv-hero-preview">
+                  <div>
+                    <strong>{primaryVenue?.name || 'Campus Main Auditorium'}</strong>
+                    <span className="tabular-nums">
+                      {primaryVenue?.capacity || 500} seats ·{' '}
+                      {money(primaryVenue?.basePrice || 4000)}/hr
+                    </span>
+                  </div>
+                  <span className="iv-avail-pill">
+                    <i /> Live schedule
+                  </span>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Featured Section */}
+        {/* Platform Benefits */}
+        <section id="benefits" className="section">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">PLATFORM BENEFITS</span>
+              <h2>Built for transparent campus scheduling.</h2>
+              <p>Everything students and administrators need to coordinate events smoothly.</p>
+            </div>
+          </div>
+          <div className="iv-benefits-grid">
+            {benefits.map((b) => {
+              const Icon = b.icon
+              return (
+                <div className="iv-benefit-card" key={b.title}>
+                  <div className="iv-benefit-icon">
+                    <Icon size={18} strokeWidth={1.85} />
+                  </div>
+                  <h3>{b.title}</h3>
+                  <p>{b.desc}</p>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* Featured Auditoriums */}
         <section id="spaces" className="section featured-section">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">HANDPICKED SPACES</span>
+              <span className="eyebrow">FEATURED AUDITORIUMS</span>
               <h2>Spaces worth gathering in.</h2>
-              <p>Well-equipped campus venues for the moments that bring our community together.</p>
+              <p>Well-equipped campus venues ready for seminars, workshops, and cultural events.</p>
             </div>
             <Link className="text-link" to="/auditoriums">
               Browse all auditoriums <ArrowRight size={15} />
@@ -838,81 +973,9 @@ function Landing({ auth }) {
             <LoadingCards count={3} />
           ) : q.isError ? (
             <PageState error={q.error} retry={q.refetch} />
-          ) : q.data?.length === 1 ? (
-            (() => {
-              const v = q.data[0]
-              const amenitiesList = Array.isArray(v.amenities) ? v.amenities.slice(0, 6) : []
-              return (
-                <div className="venue-spotlight-hero">
-                  <Link className="spotlight-media-wrap" to={`/auditoriums/${v._id}`}>
-                    <img
-                      className="spotlight-media-img"
-                      src={imageFor(v)}
-                      alt={v.name}
-                      loading="lazy"
-                    />
-                    <div className="spotlight-media-scrim" />
-                    <div className="spotlight-media-badges">
-                      <span className="spotlight-flagship-pill">
-                        <Sparkles size={12} /> Featured Venue
-                      </span>
-                      <span className="spotlight-capacity-pill">
-                        <Users size={12} /> {v.capacity} seats
-                      </span>
-                    </div>
-                    <div className="spotlight-live-tag">
-                      <span className="spotlight-live-dot" />
-                      <span>Live Calendar Available</span>
-                    </div>
-                  </Link>
-                  <div className="spotlight-content-wrap">
-                    <div className="spotlight-content-top">
-                      <span className="spotlight-eyebrow">CAMPUS AUDITORIUM</span>
-                      <Link to={`/auditoriums/${v._id}`} className="spotlight-title-link">
-                        <h3 className="spotlight-title">{v.name}</h3>
-                      </Link>
-                      {v.description && <p className="spotlight-desc">{v.description}</p>}
-                      {amenitiesList.length > 0 && (
-                        <div className="spotlight-amenities-grid">
-                          {amenitiesList.map((amenity) => (
-                            <div className="spotlight-amenity-item" key={amenity}>
-                              <Check size={14} strokeWidth={2.5} />
-                              <span>{amenity}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="spotlight-foot-row">
-                      <div className="spotlight-rate-group">
-                        <span className="spotlight-rate-val">{money(v.basePrice)}</span>
-                        <span className="spotlight-rate-sub">per hour</span>
-                      </div>
-                      <div className="spotlight-action-buttons">
-                        <Link
-                          to={`/auditoriums/${v._id}#availability`}
-                          className="button button-secondary"
-                        >
-                          <CalendarDays size={14} />
-                          <span>Check calendar</span>
-                        </Link>
-                        <Link
-                          to={`/auditoriums/${v._id}`}
-                          className="button button-primary"
-                        >
-                          <span>View details</span>
-                          <ArrowRight size={14} />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )
-            })()
-          ) : q.data?.length ? (
-            <div className={`card-grid ${q.data.length === 2 ? 'card-grid-2' : ''}`}>
-              {q.data.slice(0, 3).map((v) => (
+          ) : venues.length ? (
+            <div className={`card-grid ${venues.length === 2 ? 'card-grid-2' : ''}`}>
+              {venues.slice(0, 3).map((v) => (
                 <AuditoriumCard item={v} key={v._id} />
               ))}
             </div>
@@ -924,36 +987,26 @@ function Landing({ auth }) {
           )}
         </section>
 
-        {/* How It Works Section (A CLEARER WAY TO BOOK with Interactive Hover Effects) */}
+        {/* How It Works — 5 Steps */}
         <section id="how-it-works" className="section process-section">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">A CLEARER WAY TO BOOK</span>
-              <h2>From idea to confirmed in 4 steps.</h2>
-              <p>A simple reservation process with all essential details in plain view.</p>
+              <span className="eyebrow">HOW IT WORKS</span>
+              <h2>From discovery to confirmed booking.</h2>
+              <p>A clear 5-step process aligned with campus administrative approvals.</p>
             </div>
           </div>
-          <div className="steps-grid">
+          <div className="iv-steps-grid">
             {steps.map((s) => {
               const StepIcon = s.icon
               return (
-                <div
-                  className="step"
-                  key={s.num}
-                  onClick={() => navigate('/auditoriums')}
-                >
-                  <div className="step-top-row">
-                    <span className="step-number">{s.num}</span>
-                    <div className="step-icon-wrap">
-                      <StepIcon size={16} />
-                    </div>
+                <div className="iv-step-card" key={s.num}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <span className="iv-step-num tabular-nums">{s.num}</span>
+                    <StepIcon size={16} style={{ color: 'var(--primary)' }} />
                   </div>
                   <h3>{s.title}</h3>
                   <p>{s.desc}</p>
-                  <div className="step-hover-action">
-                    <span>Learn more</span>
-                    <ArrowRight size={13} className="step-arrow" />
-                  </div>
                 </div>
               )
             })}
@@ -963,20 +1016,22 @@ function Landing({ auth }) {
         {/* Closing CTA */}
         <section className="closing-cta">
           <div className="closing-cta-content">
-            <span className="eyebrow">YOUR NEXT EVENT STARTS HERE</span>
-            <h2>Host your landmark event with confidence.</h2>
-            <p>Explore campus auditoriums and verify availability for your upcoming dates in minutes.</p>
+            <span className="eyebrow" style={{ color: '#c7d2fe' }}>
+              GET STARTED
+            </span>
+            <h2>Plan your next campus event with confidence.</h2>
+            <p>Explore verified auditoriums and submit your reservation request in minutes.</p>
           </div>
           <div className="closing-cta-actions">
             <Link
               className="button button-cta-ghost"
-              to={auth?.user ? (auth.user.role === 'admin' ? '/admin' : '/student') : '/login'}
+              to={auth?.user ? (auth.user.role === 'admin' ? '/admin/dashboard' : '/student/dashboard') : '/login'}
             >
-              <span>{auth?.user ? 'Open workspace' : 'Sign in to book'}</span>
+              <span>{auth?.user ? 'Open workspace' : 'Sign in'}</span>
             </Link>
             <Link className="button button-light" to="/auditoriums">
               <span>Explore auditoriums</span>
-              <ArrowRight size={15} className="cta-btn-arrow" />
+              <ArrowRight size={15} />
             </Link>
           </div>
         </section>
@@ -1091,7 +1146,7 @@ function Catalog({ auth }) {
     if (search.trim()) {
       const qLower = search.toLowerCase()
       list = list.filter((v) =>
-        `${v.name} ${v.description} ${(v.amenities || []).join(' ')}`
+        `${v.name} ${v.description} ${parseAmenities(v.amenities).join(' ')}`
           .toLowerCase()
           .includes(qLower)
       )
@@ -1535,10 +1590,12 @@ function Detail({ auth }) {
             <div className="detail-section">
               <div className="section-title-wrap">
                 <h2>Included Amenities</h2>
-                <span className="section-badge">{(v.amenities || []).length} available</span>
+                <span className="section-badge tabular-nums">
+                  {parseAmenities(v.amenities).length} available
+                </span>
               </div>
               <div className="amenity-grid">
-                {(v.amenities || []).map((a) => (
+                {parseAmenities(v.amenities).map((a) => (
                   <div key={a} className="amenity-chip">
                     <span className="amenity-chip-icon">{getAmenityIcon(a)}</span>
                     <span className="amenity-chip-text">{a}</span>
@@ -2269,8 +2326,18 @@ function ResendForm() {
 
 function DashboardShell({ auth, title, subtitle, children }) {
   const [menu, setMenu] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const user = auth.user
   const isAdmin = user?.role === 'admin'
+
+  useEffect(() => {
+    if (!menu) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenu(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menu])
 
   const navItems = isAdmin
     ? [
@@ -2287,26 +2354,37 @@ function DashboardShell({ auth, title, subtitle, children }) {
       ]
 
   return (
-    <div className="dashboard-shell">
+    <div className={`dashboard-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
       <aside id="workspace-nav" aria-label="Workspace navigation" className={`sidebar ${menu ? 'sidebar-open' : ''}`}>
-        <Brand />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <Brand />
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+          </button>
+        </div>
         <div className="side-org">
           <div className="org-avatar">AR</div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <strong>Campus Operations</strong>
             <span>{isAdmin ? 'Administrator' : 'Student Workspace'}</span>
           </div>
-          <BadgeCheck size={15} style={{ color: 'var(--brand-700)', flexShrink: 0 }} />
+          <BadgeCheck size={15} style={{ color: 'var(--primary)', flexShrink: 0 }} />
         </div>
 
-        <span className="side-label">NAVIGATION</span>
+        <span className="side-label">Navigation</span>
         <nav className="side-nav">
           {navItems.map(([to, label, Icon]) => (
-            <NavLink key={to} to={to} onClick={() => setMenu(false)}>
+            <NavLink key={to} to={to} onClick={() => setMenu(false)} title={label}>
               <Icon size={16} />
               <span>{label}</span>
               {label === 'Notifications' && auth.unread > 0 && (
-                <span className="side-count">{auth.unread}</span>
+                <span className="side-count tabular-nums">{auth.unread}</span>
               )}
             </NavLink>
           ))}
@@ -2356,9 +2434,6 @@ function DashboardShell({ auth, title, subtitle, children }) {
           </div>
           <div className="topbar-right">
             <ThemeToggle />
-            <span className="live-status">
-              <i /> System operational
-            </span>
             <Link className="topbar-bell" to="/notifications" aria-label="Notifications">
               <Bell size={17} />
               {auth.unread > 0 && <i />}
@@ -2372,7 +2447,7 @@ function DashboardShell({ auth, title, subtitle, children }) {
         <div className="dash-content">
           <div className="dash-heading">
             <div>
-              <span className="eyebrow">{subtitle || 'CAMPUS OPERATIONS'}</span>
+              {subtitle && <span className="eyebrow">{subtitle}</span>}
               <h1>{title}</h1>
             </div>
             <div className="dash-heading-actions">{children?.actions}</div>
@@ -2932,7 +3007,9 @@ function BookingTable({ bookings, student = false, onAction, onRowClick }) {
             >
               <td data-label="Auditorium">
                 <strong>{b.auditorium?.name || 'Auditorium'}</strong>
-                <span className="cell-sub">{b.purpose || 'Campus reservation'}</span>
+                <span className="cell-sub cell-truncate" title={b.purpose || 'Campus reservation'}>
+                  {b.purpose || 'Campus reservation'}
+                </span>
               </td>
               <td data-label="Date and time" style={{ whiteSpace: 'nowrap' }}>
                 <strong>{dateText(b.bookingDate)}</strong>
@@ -3099,7 +3176,7 @@ function MyBookings({ auth }) {
                     key={k}
                   >
                     {l}
-                    {counts[k] > 0 && <span className="tab-count">{counts[k]}</span>}
+                    <span className="tab-count tabular-nums">{counts[k]}</span>
                   </button>
                 ))}
               </div>
@@ -4164,13 +4241,30 @@ function Notifications({ auth }) {
     if (text.includes('cancel') || text.includes('declin') || text.includes('reject') || text.includes('expir')) {
       return { cls: 'notif-danger', Icon: AlertCircle }
     }
-    if (text.includes('confirm') || text.includes('paid') || text.includes('receipt') || text.includes('approv')) {
-      return { cls: 'notif-success', Icon: CheckCircle2 }
+    if (text.includes('confirm') || text.includes('paid') || text.includes('receipt')) {
+      return { cls: 'notif-success', Icon: BadgeCheck }
     }
-    if (text.includes('payment') || text.includes('deadline') || text.includes('pending')) {
-      return { cls: 'notif-warning', Icon: Clock3 }
+    if (text.includes('approv') || text.includes('payment due') || text.includes('action required')) {
+      return { cls: 'notif-approved', Icon: CheckCircle2 }
+    }
+    if (text.includes('pending') || text.includes('request')) {
+      return { cls: 'notif-pending', Icon: Clock3 }
     }
     return { cls: '', Icon: Bell }
+  }
+
+  const groupByDate = (list) => {
+    const now = new Date()
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+    const weekAgo = startOfToday - 6 * 24 * 60 * 60 * 1000
+    const groups = { Today: [], 'This week': [], Earlier: [] }
+    for (const item of list) {
+      const ts = new Date(item.createdAt).getTime()
+      if (ts >= startOfToday) groups.Today.push(item)
+      else if (ts >= weekAgo) groups['This week'].push(item)
+      else groups.Earlier.push(item)
+    }
+    return Object.entries(groups).filter(([, arr]) => arr.length > 0)
   }
 
   return (
@@ -4228,44 +4322,51 @@ function Notifications({ auth }) {
                 <PageState error={q.error} retry={q.refetch} />
               ) : visibleItems.length ? (
                 <div className="notification-list">
-                  {visibleItems.map((n) => {
-                    const { cls, Icon } = getNotifVisual(n.title, n.message)
-                    return (
-                      <div className={`notification-row ${n.isRead ? 'read' : ''}`} key={n._id}>
-                        <div className={`notification-symbol ${cls}`}>
-                          <Icon size={16} />
-                        </div>
-                        <div className="notification-body">
-                          <div className="notification-title-line">
-                            {!n.isRead && <span className="notification-unread-dot" />}
-                            <strong>{n.title}</strong>
+                  {groupByDate(visibleItems).map(([groupLabel, groupItems]) => (
+                    <div key={groupLabel}>
+                      <div className="notif-group-heading">{groupLabel}</div>
+                      {groupItems.map((n) => {
+                        const { cls, Icon } = getNotifVisual(n.title, n.message)
+                        return (
+                          <div className={`notification-row ${n.isRead ? 'read' : ''}`} key={n._id}>
+                            <div className={`notification-symbol ${cls}`}>
+                              <Icon size={16} />
+                            </div>
+                            <div className="notification-body">
+                              <div className="notification-title-line">
+                                {!n.isRead && <span className="notification-unread-dot" />}
+                                <strong>{formatNotificationText(n.title)}</strong>
+                              </div>
+                              <p>{formatNotificationText(n.message)}</p>
+                              <span title={new Date(n.createdAt).toLocaleString('en-IN')}>
+                                {timeAgo(n.createdAt)}
+                              </span>
+                            </div>
+                            <div className="notification-actions">
+                              {!n.isRead && (
+                                <button
+                                  className="mark-read"
+                                  disabled={mark.isPending}
+                                  onClick={() => mark.mutate(n._id)}
+                                >
+                                  Mark read
+                                </button>
+                              )}
+                              <button
+                                className="icon-button"
+                                disabled={del.isPending}
+                                onClick={() => del.mutate(n._id)}
+                                aria-label="Delete notification"
+                                title="Delete notification"
+                              >
+                                <X size={15} />
+                              </button>
+                            </div>
                           </div>
-                          <p>{n.message}</p>
-                          <span>{timeAgo(n.createdAt)}</span>
-                        </div>
-                        <div className="notification-actions">
-                          {!n.isRead && (
-                            <button
-                              className="mark-read"
-                              disabled={mark.isPending}
-                              onClick={() => mark.mutate(n._id)}
-                            >
-                              Mark read
-                            </button>
-                          )}
-                          <button
-                            className="icon-button"
-                            disabled={del.isPending}
-                            onClick={() => del.mutate(n._id)}
-                            aria-label="Delete notification"
-                            title="Delete notification"
-                          >
-                            <X size={15} />
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  })}
+                        )
+                      })}
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <div className="empty-panel">
@@ -4500,7 +4601,7 @@ function AdminBookings({ auth }) {
                   <label className="search-field compact">
                     <Search size={15} />
                     <input
-                      placeholder="Search student, venue, or purpose"
+                      placeholder="Search student, venue, or purpose…"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
@@ -4766,7 +4867,7 @@ function AdminAuditoriums({ auth }) {
                           {v.capacity} seats · {money(v.basePrice)}/hr
                         </span>
                         <div className="amenities">
-                          {v.amenities?.slice(0, 3).map((a) => (
+                          {parseAmenities(v.amenities).slice(0, 4).map((a) => (
                             <span className="amenity" key={a}>
                               {a}
                             </span>
@@ -5003,16 +5104,14 @@ function AuditoriumForm({ auth }) {
                     <span className="field-hint">{form.description.length}/500 characters</span>
                   </label>
 
-                  <label className="form-label">
-                    Included Amenities
-                    <span className="field-hint">Separate items with commas</span>
-                    <input
-                      className="input"
+                  <div className="form-label">
+                    <span>Included Amenities</span>
+                    <span className="field-hint">Press Enter or comma to add, or click a suggestion below</span>
+                    <TagInput
                       value={form.amenities}
-                      onChange={(e) => setForm({ ...form, amenities: e.target.value })}
-                      placeholder="Air conditioning, Dual 4K Projectors, Wireless Mic, Theater Stage"
+                      onChange={(nextAmenities) => setForm({ ...form, amenities: nextAmenities })}
                     />
-                  </label>
+                  </div>
 
                   <div className="form-label">
                     Venue Photographs
@@ -5045,6 +5144,12 @@ function AuditoriumForm({ auth }) {
                             src={f instanceof File ? URL.createObjectURL(f) : f}
                             alt="Venue preview"
                           />
+                          {i === 0 && <span className="preview-cover-badge">Cover</span>}
+                          {f instanceof File && (
+                            <span className="preview-size-badge tabular-nums">
+                              {formatFileSize(f.size)}
+                            </span>
+                          )}
                           {f instanceof File && (
                             <button
                               type="button"
@@ -5087,13 +5192,66 @@ function AuditoriumForm({ auth }) {
                 </form>
               </section>
 
-              <aside className="form-tip">
-                <Settings2 size={20} />
-                <strong>High Quality Venue Listings</strong>
-                <p>
-                  Include clear, well-lit photography and a descriptive inventory of stage and audio
-                  equipment to reduce student inquiries and speed up reservation approvals.
-                </p>
+              <aside className="live-preview-rail">
+                <span className="eyebrow">Live card preview</span>
+                <article className="venue-card" style={{ pointerEvents: 'none' }}>
+                  <div className="venue-image-wrap">
+                    <img
+                      className="venue-image"
+                      src={
+                        form.images[0]
+                          ? form.images[0] instanceof File
+                            ? URL.createObjectURL(form.images[0])
+                            : form.images[0]
+                          : FALLBACK_IMAGES[0]
+                      }
+                      alt={form.name || 'Venue preview'}
+                    />
+                    <div className="venue-image-scrim" />
+                    <div className="venue-image-top-badges">
+                      <span className="capacity-pill">
+                        <Users size={12} />{' '}
+                        <span className="tabular-nums">{form.capacity || '0'}</span> seats
+                      </span>
+                    </div>
+                  </div>
+                  <div className="venue-content">
+                    <div className="venue-heading">
+                      <span className="venue-name">{form.name.trim() || 'Auditorium Name'}</span>
+                    </div>
+                    <p className="venue-card-desc">
+                      {form.description.trim()
+                        ? form.description.slice(0, 100)
+                        : 'Add a short venue description to preview how students will see it.'}
+                    </p>
+                    {parseAmenities(form.amenities).length > 0 && (
+                      <div className="amenities">
+                        {parseAmenities(form.amenities).slice(0, 4).map((a) => (
+                          <span className="amenity" key={a}>
+                            {a}
+                          </span>
+                        ))}
+                        {parseAmenities(form.amenities).length > 4 && (
+                          <span className="amenity more">
+                            +{parseAmenities(form.amenities).length - 4}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    <div className="venue-card-footer">
+                      <div className="rate-badge">
+                        <span className="rate-amount tabular-nums">
+                          {money(Number(form.basePrice) || 0)}
+                        </span>
+                        <span className="rate-caption">/ hour</span>
+                      </div>
+                      <span className="venue-action-btn">
+                        <span>View details</span>
+                        <ArrowRight size={13} />
+                      </span>
+                    </div>
+                  </div>
+                </article>
               </aside>
             </div>
           ),
