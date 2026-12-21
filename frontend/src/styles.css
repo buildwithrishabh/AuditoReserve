@@ -9560,3 +9560,336 @@ html {
   line-height: 1.6;
   color: var(--text-muted);
 }
+
+/* ==========================================================================
+   UI/UX Pro Max — Unified Soft UI Evolution Layer
+   Applies cohesive hierarchy, tabular data alignment, readability floor,
+   tactile interactions, and responsive polish across every page.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --ux-surface-elevated: #141b29;
+  --ux-card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+  --ux-card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 16px 36px -14px rgba(0, 0, 0, 0.78);
+  --ux-ring-focus: 0 0 0 3px rgba(59, 130, 246, 0.28);
+  --ux-brand-glow: 0 12px 32px -12px rgba(59, 130, 246, 0.42);
+}
+
+[data-theme="light"] {
+  --ux-surface-elevated: #ffffff;
+  --ux-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 22px -12px rgba(15, 23, 42, 0.14);
+  --ux-card-shadow-hover: 0 4px 10px rgba(15, 23, 42, 0.06), 0 16px 32px -14px rgba(15, 23, 42, 0.18);
+  --ux-ring-focus: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  --ux-brand-glow: 0 10px 26px -10px rgba(37, 99, 235, 0.34);
+}
+
+/* --- Global Typography Balance & Numeric Alignment --- */
+h1, h2, h3, .hero-title-clean, .section-head h2 {
+  text-wrap: balance;
+}
+
+p, .hero-description-clean, .auth-modal-header p {
+  text-wrap: pretty;
+}
+
+.stat-card strong,
+.stat-value,
+.price,
+.calendar-day,
+.booking-table td,
+.pagination {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Minimum readability floor (12px) for metadata, labels, and badges */
+.badge,
+.eyebrow,
+.side-label,
+.calendar-weekday-cell,
+.booking-table th,
+.table-header th,
+.hero-badge-clean {
+  font-size: max(12px, 0.75rem);
+}
+
+/* Global tactile button & control feedback */
+.button,
+.theme-toggle-btn,
+.calendar-day,
+.auth-segmented-tabs button {
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.button:not(:disabled):active,
+.theme-toggle-btn:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.button-primary:not(:disabled):hover,
+.button-hero-primary:not(:disabled):hover {
+  box-shadow: var(--ux-brand-glow);
+}
+
+/* --- 1. Home / Landing Page --- */
+.hero-centered {
+  padding-block: clamp(56px, 8vw, 96px) clamp(48px, 6vw, 76px);
+}
+
+.hero-badge-clean {
+  border-color: var(--border-active);
+  box-shadow: var(--shadow-xs);
+  letter-spacing: 0.02em;
+}
+
+.hero-title-clean {
+  font-size: clamp(2.1rem, 4.8vw, 3.85rem);
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+}
+
+.hero-description-clean {
+  max-width: 60ch;
+  margin-inline: auto;
+  line-height: 1.65;
+}
+
+.button-hero-primary:hover .hero-btn-arrow {
+  transform: translateX(3px);
+}
+
+.hero-btn-arrow {
+  transition: transform var(--transition-fast);
+}
+
+.hero-trust-clean {
+  border-top: 1px solid var(--border-light);
+  padding-top: 22px;
+  margin-top: 32px;
+}
+
+.venue-spotlight-card,
+.auditorium-card,
+.step-card {
+  box-shadow: var(--ux-card-shadow);
+  transition:
+    transform var(--transition-normal),
+    border-color var(--transition-normal),
+    box-shadow var(--transition-normal);
+}
+
+.venue-spotlight-card:hover,
+.auditorium-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-active);
+  box-shadow: var(--ux-card-shadow-hover);
+}
+
+.venue-spotlight-card .spotlight-image,
+.auditorium-card img {
+  transition: transform 320ms var(--ease-default);
+}
+
+.venue-spotlight-card:hover .spotlight-image,
+.auditorium-card:hover img {
+  transform: scale(1.03);
+}
+
+.step-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-dark);
+  box-shadow: var(--ux-card-shadow-hover);
+}
+
+/* --- 2. Auth Pages (Login, Register, Forgot, Reset, Verify) --- */
+.auth-modal-card {
+  background: var(--ux-surface-elevated);
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-xl);
+  border-radius: calc(var(--radius-xl) + 2px);
+}
+
+.auth-modal-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.auth-segmented-tabs {
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+}
+
+.auth-segmented-tabs button.active {
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-modal-card .input:focus-visible,
+.state-panel .input:focus-visible {
+  border-color: var(--border-focus);
+  box-shadow: var(--ux-ring-focus);
+}
+
+.state-panel {
+  border: 1px solid var(--border-medium);
+  border-radius: calc(var(--radius-xl) + 2px);
+  box-shadow: var(--ux-card-shadow);
+  padding: clamp(24px, 4vw, 40px);
+}
+
+/* --- 3. User & Admin Dashboards --- */
+.stat-card {
+  background: var(--surface);
+  border-color: var(--border-medium);
+  box-shadow: var(--ux-card-shadow);
+  border-radius: var(--radius-xl);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.stat-card-clickable:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-active);
+  box-shadow: var(--ux-card-shadow-hover);
+}
+
+.stat-card-clickable:focus-visible {
+  outline: none;
+  box-shadow: var(--ux-ring-focus), var(--ux-card-shadow-hover);
+}
+
+.side-nav a {
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.side-nav a.active {
+  box-shadow: inset 3px 0 0 var(--brand-700);
+}
+
+.dashboard-panel,
+.upcoming-card,
+.admin-review-card,
+.booking-form-card {
+  box-shadow: var(--ux-card-shadow);
+  border-color: var(--border-medium);
+}
+
+/* --- 4. Booking Management & Tables --- */
+.table-wrap,
+.booking-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--radius-lg);
+}
+
+.booking-table th {
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+
+.booking-table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.booking-table tbody tr:hover {
+  background-color: var(--brand-50);
+}
+
+.status-badge,
+.status {
+  white-space: nowrap;
+  letter-spacing: 0.015em;
+}
+
+.confirm-modal-card,
+.modal-card {
+  background: var(--ux-surface-elevated);
+  border: 1px solid var(--border-medium);
+  box-shadow: var(--shadow-xl);
+}
+
+/* --- 5. Calendar Management --- */
+.calendar-container,
+.calendar-card {
+  box-shadow: var(--ux-card-shadow);
+  border-color: var(--border-medium);
+}
+
+.calendar-day {
+  font-weight: 500;
+  border-radius: var(--radius-md);
+}
+
+.calendar-day:not(:disabled):not(.selected):hover {
+  border-color: var(--border-active);
+  background: var(--brand-50);
+  transform: translateY(-1px);
+}
+
+.calendar-day.selected {
+  box-shadow: 0 0 0 2px var(--brand-700), 0 6px 16px -6px rgba(59, 130, 246, 0.55);
+}
+
+.calendar-day:focus-visible {
+  outline: none;
+  box-shadow: var(--ux-ring-focus);
+}
+
+/* --- 6. Responsive Refinements (Mobile & Touch) --- */
+@media (max-width: 768px) {
+  .button,
+  .theme-toggle-btn,
+  .calendar-day {
+    min-height: 44px;
+  }
+
+  .calendar-day {
+    min-width: 0;
+  }
+
+  .hero-actions-clean {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions-clean .button {
+    justify-content: center;
+  }
+
+  .auth-modal-card {
+    margin: 12px;
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-weekday-cell {
+    font-size: 11.5px;
+    padding-inline: 0;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+}

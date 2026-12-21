@@ -1994,7 +1994,7 @@ function AuthPage({ kind }) {
         </div>
 
         <div className="auth-modal-header">
-          <h2 id="auth-title">{titles[kind][0]}</h2>
+          <h1 id="auth-title">{titles[kind][0]}</h1>
           <p id="auth-description">{titles[kind][1]}</p>
         </div>
 
@@ -4808,11 +4808,17 @@ function AdminAuditoriums({ auth }) {
 
               {deleteTarget && (
                 <div className="modal-backdrop" onClick={() => !del.isPending && setDeleteTarget(null)}>
-                  <div className="modal-card modal-compact" onClick={(e) => e.stopPropagation()}>
-                    <div className="modal-icon-danger">
+                  <div
+                    className="modal-card modal-compact"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="delete-venue-title"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="modal-icon-danger" aria-hidden="true">
                       <AlertTriangle size={24} />
                     </div>
-                    <h3>Delete {deleteTarget.name}?</h3>
+                    <h3 id="delete-venue-title">Delete {deleteTarget.name}?</h3>
                     <p>
                       This permanently removes the auditorium from campus listings. Deletion is only
                       permitted when there are no active reservations.
