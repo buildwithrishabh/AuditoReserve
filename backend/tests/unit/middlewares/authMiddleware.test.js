@@ -193,7 +193,7 @@ describe("Unit: Auth Middleware", () => {
       expect(res.status).not.toHaveBeenCalled();
     });
 
-    it("should reject with 401 if user isVerified is false", () => {
+    it("should reject with 403 if user isVerified is false", () => {
       const req = { user: { isVerified: false } };
       const res = {
         status: jest.fn().mockReturnThis(),
@@ -203,7 +203,7 @@ describe("Unit: Auth Middleware", () => {
 
       isverified(req, res, next);
 
-      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.status).toHaveBeenCalledWith(403);
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
           success: false,

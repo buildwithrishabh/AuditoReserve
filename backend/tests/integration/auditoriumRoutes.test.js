@@ -99,7 +99,7 @@ describe("Integration: Auditorium Routes (/api/auditoriums)", () => {
       expect(res.body.message).toBe("Not authorized to perform this action");
     });
 
-    it("should reject unverified admin with 401", async () => {
+    it("should reject unverified admin with 403", async () => {
       const { authHeader } = await createUnverifiedUser({ role: "admin" });
 
       const res = await request(app)
@@ -113,7 +113,7 @@ describe("Integration: Auditorium Routes (/api/auditoriums)", () => {
           description: "Not allowed",
         });
 
-      expect(res.status).toBe(401);
+      expect(res.status).toBe(403);
       expect(res.body.message).toContain("Please verify your email");
     });
   });
