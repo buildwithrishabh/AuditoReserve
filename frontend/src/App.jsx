@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Component, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { io } from 'socket.io-client'
@@ -307,6 +307,8 @@ function ThemeToggle({ className = '' }) {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
     try { localStorage.setItem('ar_theme', theme) } catch {}
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#eef2f7' : '#07090e')
   }, [theme])
 
   return (
@@ -2416,15 +2418,30 @@ function RequireRole({ auth, role, children }) {
 // ============================================================================
 
 function CancelBookingModal({ booking, onClose, onConfirm, isPending }) {
+  useEffect(() => {
+    if (!booking) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !isPending) onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [booking, isPending, onClose])
+
   if (!booking) return null
   return (
-    <div className="confirm-modal-backdrop" onClick={onClose}>
-      <div className="confirm-modal-card" onClick={(e) => e.stopPropagation()}>
-        <div className="confirm-modal-icon warning">
+    <div className="confirm-modal-backdrop" onClick={isPending ? undefined : onClose}>
+      <div
+        className="confirm-modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cancel-booking-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="confirm-modal-icon warning" aria-hidden="true">
           <AlertCircle size={22} />
         </div>
         <div className="confirm-modal-body">
-          <h3>Cancel Booking Request?</h3>
+          <h3 id="cancel-booking-title">Cancel Booking Request?</h3>
           <p>
             Are you sure you want to cancel the reservation for{' '}
             <strong>{booking.auditorium?.name || 'this auditorium'}</strong> on{' '}
@@ -2435,10 +2452,10 @@ function CancelBookingModal({ booking, onClose, onConfirm, isPending }) {
           </div>
         </div>
         <div className="confirm-modal-actions">
-          <button className="button button-secondary" onClick={onClose} disabled={isPending}>
+          <button type="button" className="button button-secondary" onClick={onClose} disabled={isPending}>
             Keep Reservation
           </button>
-          <button className="button button-danger" onClick={onConfirm} disabled={isPending}>
+          <button type="button" className="button button-danger" onClick={onConfirm} disabled={isPending}>
             {isPending ? 'Cancelling…' : 'Yes, Cancel Request'}
           </button>
         </div>
@@ -2448,10 +2465,10 @@ function CancelBookingModal({ booking, onClose, onConfirm, isPending }) {
 }
 
 function StudentBookingDrawer({ booking, onClose, onCancelClick, auth }) {
-  if (!booking) return null
-
   const [copied, setCopied] = useState(false)
   const [downloading, setDownloading] = useState(false)
+
+  if (!booking) return null
 
   const isApproved = booking.status === 'approved'
   const isConfirmed = booking.status === 'confirmed'
@@ -5084,12 +5101,51 @@ function AuditoriumForm({ auth }) {
 // Application Entry Point & Router
 // ============================================================================
 
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="error-boundary" role="alert">
+          <div className="error-boundary-card">
+            <div className="state-icon error-icon" aria-hidden="true">
+              <AlertTriangle size={22} />
+            </div>
+            <h1>Something went wrong</h1>
+            <p>An unexpected display error occurred. Reload the page to continue safely.</p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => window.location.reload()}
+            >
+              Reload page
+            </button>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+
 export default function App() {
   const auth = useUser()
 
   return (
-    <>
-      <Routes>
+    <ErrorBoundary>
+      <a className="skip-link" href="#app-main">
+        Skip to main content
+      </a>
+      <div id="app-main" tabIndex={-1}>
+        <Routes>
         <Route path="/" element={<Landing auth={auth} />} />
         <Route path="/auditoriums" element={<Catalog auth={auth} />} />
         <Route path="/auditoriums/:id" element={<Detail auth={auth} />} />
@@ -5117,9 +5173,16 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </div>
 
       {auth.toast && (
-        <div className={`toast toast-${auth.toast.type || 'success'}`} key={auth.toast.id} role="alert">
+        <div
+          className={`toast toast-${auth.toast.type || 'success'}`}
+          key={auth.toast.id}
+          role="alert"
+          aria-live={auth.toast.type === 'error' ? 'assertive' : 'polite'}
+          aria-atomic="true"
+        >
           <div className="toast-icon-wrap">
             {auth.toast.type === 'error' ? (
               <AlertCircle size={17} />
@@ -5146,6 +5209,6 @@ export default function App() {
           <span className="toast-progress" aria-hidden="true" />
         </div>
       )}
-    </>
+    </ErrorBoundary>
   )
 }

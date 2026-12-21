@@ -3,13 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#090b10" />
-    <meta name="description" content="Campus auditorium reservation and venue scheduling platform." />
+    <meta name="theme-color" content="#07090e" />
+    <meta name="description" content="Campus auditorium reservation and venue scheduling platform for students, departments, and administrators." />
+    <meta property="og:title" content="AuditoReserve | Campus Auditorium Reservations" />
+    <meta property="og:description" content="Discover campus auditoriums, check live availability, book time slots, and manage event approvals seamlessly." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="AuditoReserve | Campus Auditorium Reservations" />
+    <meta name="twitter:description" content="Campus auditorium reservation and venue scheduling platform." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 24V9.5A1.5 1.5 0 0 1 10.5 8H21.5A1.5 1.5 0 0 1 23 9.5V24M6.5 24h19M19 16.5v.01' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
     <script>
       (function() {
         try {
           var t = localStorage.getItem('ar_theme') || 'dark';
           document.documentElement.setAttribute('data-theme', t);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', t === 'light' ? '#eef2f7' : '#07090e');
         } catch(e) {}
       })();
     </script>
