@@ -11,47 +11,47 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Neutral Canvas & Surfaces */
-  --bg-page: #f8f8fb;
+  /* Exact Semantic Palette — Light Mode */
+  --bg-page: #f4f6fa;
   --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --surface-subtle: #f3f3f7;
-  --surface-muted: #e7e7ee;
+  --surface-raised: #f8fafc;
+  --surface-subtle: #f8fafc;
+  --surface-muted: #e2e8f0;
   --surface-interactive: #eef2ff;
   --input-surface: #ffffff;
 
-  /* High-Contrast Charcoal & Slate Typography */
+  /* High-Contrast Typography */
   --text-primary: #111827;
-  --text-secondary: #374151;
-  --text-muted: #525866;
-  --text-tertiary: #6b7280;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-tertiary: #64748b;
   --text-inverse: #ffffff;
 
-  /* Subtle Neutral Hairline Borders */
-  --border-light: #e5e7eb;
-  --border-medium: #d1d5db;
-  --border-dark: #9ca3af;
-  --border-active: rgba(67, 56, 202, 0.45);
-  --border-focus: #4338ca;
+  /* Hairline & Strong Borders */
+  --border-light: #e2e8f0;
+  --border-medium: #cbd5e1;
+  --border-dark: #94a3b8;
+  --border-active: rgba(79, 70, 229, 0.45);
+  --border-focus: #4f46e5;
 
-  --header-bg: rgba(255, 255, 255, 0.88);
+  --header-bg: rgba(255, 255, 255, 0.92);
 
-  /* Primary: Deep Indigo (#4338CA) & Secondary Muted Violet (#6D28D9) */
-  --primary: #4338ca;
-  --primary-hover: #3730a3;
+  /* Primary: Indigo (#4F46E5) */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
   --primary-soft: #eef2ff;
-  --secondary: #6d28d9;
-  --secondary-soft: #f5f3ff;
+  --secondary: #4338ca;
+  --secondary-soft: #eef2ff;
 
   --brand-950: #1e1b4b;
   --brand-900: #312e81;
   --brand-850: #3730a3;
   --brand-800: #4338ca;
-  --brand-700: #4338ca;
+  --brand-700: #4f46e5;
   --brand-600: #4f46e5;
   --brand-500: #6366f1;
   --brand-400: #4f46e5;
-  --brand-300: #3730a3;
+  --brand-300: #4338ca;
   --brand-200: #c7d2fe;
   --brand-100: #e0e7ff;
   --brand-50: #eef2ff;
@@ -60,22 +60,22 @@
   --success: #047857;
   --success-bg: #ecfdf5;
   --success-border: #a7f3d0;
-  --success-text: #065f46;
+  --success-text: #047857;
 
-  --warning: #b45309;
+  --warning: #92400e;
   --warning-bg: #fffbeb;
   --warning-border: #fde68a;
   --warning-text: #92400e;
 
-  --error: #be123c;
-  --error-bg: #fff1f2;
-  --error-border: #fecdd3;
-  --error-text: #9f1239;
+  --error: #b91c1c;
+  --error-bg: #fef2f2;
+  --error-border: #fecaca;
+  --error-text: #b91c1c;
 
-  --info: #4338ca;
-  --info-bg: #eef2ff;
-  --info-border: #c7d2fe;
-  --info-text: #3730a3;
+  --info: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --info-text: #1d4ed8;
 
   /* Consistent Geometry */
   --radius-xs: 6px;
@@ -124,28 +124,28 @@
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Refined Neutral Dark Theme */
-  --bg-page: #0b0b11;
-  --surface: #13131b;
-  --surface-raised: #1a1a24;
-  --surface-subtle: #16161f;
-  --surface-muted: #222230;
-  --surface-interactive: #1e1b4b;
-  --input-surface: #0f0f16;
+  /* Exact Semantic Palette — Dark Mode */
+  --bg-page: #0f172a;
+  --surface: #1e293b;
+  --surface-raised: #273449;
+  --surface-subtle: #273449;
+  --surface-muted: #334155;
+  --surface-interactive: rgba(129, 140, 248, 0.16);
+  --input-surface: #0f172a;
 
-  --text-primary: #f3f4f6;
-  --text-secondary: #d1d5db;
-  --text-muted: #9ca3af;
-  --text-tertiary: #71717a;
-  --text-inverse: #0b0b11;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-tertiary: #94a3b8;
+  --text-inverse: #0f172a;
 
-  --border-light: #242433;
-  --border-medium: #333347;
-  --border-dark: #4b4b63;
+  --border-light: #334155;
+  --border-medium: #475569;
+  --border-dark: #64748b;
   --border-focus: #818cf8;
-  --border-active: rgba(129, 140, 248, 0.5);
+  --border-active: rgba(129, 140, 248, 0.55);
 
-  --header-bg: rgba(11, 11, 17, 0.88);
+  --header-bg: rgba(15, 23, 42, 0.92);
 
   --primary: #818cf8;
   --primary-hover: #a5b4fc;
@@ -10226,11 +10226,11 @@ h3,
   background: var(--success);
 }
 
-/* Platform Benefits Grid */
+/* Platform Benefits Grid (3 concise meaningful columns) */
 .iv-benefits-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
 }
 
 .iv-benefit-card {
@@ -11156,5 +11156,111 @@ button.amenity.more {
   .mini-day {
     min-height: 36px;
     font-size: 12px;
+  }
+}
+
+/* Admin Operational Control Center Grid */
+.admin-all-clear.compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-light);
+  background: var(--surface-subtle);
+  text-align: left;
+}
+
+.admin-all-clear.compact .all-clear-badge {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.admin-all-clear.compact h3 {
+  font-size: 14px;
+  margin: 0;
+}
+
+.admin-all-clear.compact p {
+  font-size: 12.5px;
+  margin: 2px 0 0;
+}
+
+.dashboard-command-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+  margin-top: 18px;
+}
+
+.command-main,
+.command-rail {
+  min-width: 0;
+}
+
+.rail-card {
+  padding: 18px !important;
+}
+
+.rail-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rail-card-head h3 {
+  font-size: 15px;
+  margin-top: 2px;
+}
+
+.rail-empty-copy {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.utilization-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.utilization-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.utilization-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+  margin: 5px 0 4px;
+}
+
+.utilization-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.utilization-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1024px) {
+  .dashboard-command-grid {
+    grid-template-columns: 1fr;
   }
 }

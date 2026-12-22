@@ -733,29 +733,19 @@ function Landing({ auth }) {
 
   const benefits = [
     {
-      title: 'Verified venue info',
-      desc: 'Accurate seating capacities, amenities, and clear photographs for every campus hall.',
-      icon: BadgeCheck,
+      title: 'Venue discovery',
+      desc: 'Compare campus auditoriums with real photography, seating capacities, and clear amenity tags.',
+      icon: Building2,
     },
     {
-      title: 'Real-time availability',
-      desc: 'Live calendar checks prevent overlapping requests before you submit.',
+      title: 'Transparent booking',
+      desc: 'Check date-specific reserved slots, view upfront hourly pricing, and track every deadline.',
       icon: CalendarCheck,
     },
     {
-      title: 'Transparent pricing',
-      desc: 'Upfront hourly rates and instant cost estimates based on your chosen duration.',
-      icon: CreditCard,
-    },
-    {
-      title: 'Admin approval',
-      desc: 'Structured review by campus administrators with timely status updates.',
+      title: 'Administrative review',
+      desc: 'Every request follows a structured approval workflow with clear status updates and PDF receipts.',
       icon: ShieldCheck,
-    },
-    {
-      title: 'Organized tracking',
-      desc: 'Every request, deadline, notification, and receipt tracked in one workspace.',
-      icon: Layers,
     },
   ]
 
@@ -769,25 +759,25 @@ function Landing({ auth }) {
     {
       num: '2',
       title: 'Check availability',
-      desc: 'Browse the live schedule to find an open date and time window.',
+      desc: 'Browse the calendar to find an open date and time window.',
       icon: CalendarDays,
     },
     {
       num: '3',
       title: 'Submit request',
-      desc: 'Provide your event purpose and send the booking for review.',
+      desc: 'Share your event purpose. Submitting a request does not confirm the slot.',
       icon: FileText,
     },
     {
       num: '4',
-      title: 'Receive approval',
+      title: 'Admin approval',
       desc: 'Campus administrators review and approve or decline your request.',
       icon: CheckCircle2,
     },
     {
       num: '5',
-      title: 'Complete payment',
-      desc: 'Pay online when required to confirm the slot and download your receipt.',
+      title: 'Pay & confirm',
+      desc: 'Complete payment after approval to confirm the booking and get your receipt.',
       icon: ShieldCheck,
     },
   ]
@@ -849,9 +839,13 @@ function Landing({ auth }) {
                       {money(primaryVenue?.basePrice || 4000)}/hr
                     </span>
                   </div>
-                  <span className="iv-avail-pill">
-                    <i /> Live schedule
-                  </span>
+                  <Link
+                    className="iv-avail-pill"
+                    to={primaryVenue ? `/auditoriums/${primaryVenue._id}#availability` : '/auditoriums'}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    View availability <ArrowRight size={12} />
+                  </Link>
                 </div>
               </div>
             </div>
@@ -1137,7 +1131,7 @@ function Catalog({ auth }) {
         ) : q.isError ? (
           <PageState error={q.error} retry={q.refetch} />
         ) : venues.length ? (
-          <div className="card-grid catalog-card-grid">
+          <div className={`card-grid catalog-card-grid ${venues.length === 2 ? 'card-grid-2' : ''}`}>
             {venues.map((v) => (
               <AuditoriumCard item={v} key={v._id} />
             ))}
@@ -4535,22 +4529,96 @@ function AdminDashboard({ auth }) {
                         )}
                       />
                     ) : (
-                      <div className="admin-all-clear">
+                      <div className="admin-all-clear compact">
                         <div className="all-clear-badge">
-                          <CheckCircle2 size={24} />
+                          <CheckCircle2 size={18} />
                         </div>
                         <div className="all-clear-text">
-                          <h3>No pending requests</h3>
-                          <p>
-                            All student reservation requests have been reviewed. Incoming booking requests
-                            will appear here immediately for decision.
-                          </p>
+                          <h3>All caught up</h3>
+                          <p>No pending booking requests awaiting review right now.</p>
                         </div>
                         <Link to="/admin/bookings" className="button button-secondary button-small">
-                          View all bookings <ArrowRight size={13} />
+                          View all bookings
                         </Link>
                       </div>
                     )}
+                  </div>
+
+                  <div className="dashboard-command-grid">
+                    <div className="panel command-main">
+                      <div className="panel-header">
+                        <div>
+                          <h2>Recent Booking Activity</h2>
+                          <p>Latest records from the current bookings feed.</p>
+                        </div>
+                        <Link className="text-link" to="/admin/bookings">
+                          All bookings <ArrowRight size={14} />
+                        </Link>
+                      </div>
+                      {list.length ? (
+                        <BookingTable
+                          bookings={list.slice(0, 5)}
+                          onAction={(b) => (
+                            <Link className="table-action action-details" to="/admin/bookings">
+                              <Eye size={13} /> Review
+                            </Link>
+                          )}
+                        />
+                      ) : (
+                        <div className="empty-inline">
+                          <CalendarDays size={18} />
+                          <span>No booking records available yet.</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <aside className="command-rail">
+                      <div className="panel rail-card">
+                        <div className="rail-card-head">
+                          <div>
+                            <span className="eyebrow">VENUES</span>
+                            <h3>Listed Auditoriums</h3>
+                          </div>
+                          <Link className="text-link" to="/admin/auditoriums">
+                            Manage <ArrowRight size={13} />
+                          </Link>
+                        </div>
+                        {(aq.data || []).length ? (
+                          <div className="utilization-list">
+                            {(aq.data || []).map((v) => {
+                              const venueBookings = list.filter(
+                                (b) => b.auditorium?._id === v._id || b.auditorium === v._id
+                              ).length
+                              const pct = list.length
+                                ? Math.round((venueBookings / list.length) * 100)
+                                : 0
+                              return (
+                                <div className="utilization-item" key={v._id}>
+                                  <div className="utilization-top">
+                                    <strong>{v.name}</strong>
+                                    <span className="tabular-nums">{money(v.basePrice)}/hr</span>
+                                  </div>
+                                  <div className="utilization-bar">
+                                    <div
+                                      className="utilization-fill"
+                                      style={{ width: `${Math.max(pct, venueBookings > 0 ? 8 : 0)}%` }}
+                                    />
+                                  </div>
+                                  <div className="utilization-meta tabular-nums">
+                                    <span>{v.capacity} seats</span>
+                                    <span>
+                                      {venueBookings} {venueBookings === 1 ? 'booking' : 'bookings'}
+                                    </span>
+                                  </div>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        ) : (
+                          <p className="rail-empty-copy">No auditoriums added yet.</p>
+                        )}
+                      </div>
+                    </aside>
                   </div>
                 </>
               )}
@@ -4911,7 +4979,7 @@ function AdminAuditoriums({ auth }) {
                         </div>
                       </div>
                       <span className="venue-live">
-                        <i /> Available
+                        <i /> Listed
                       </span>
                       <div className="action-group">
                         <Link className="table-action" to={`/admin/auditoriums/edit/${v._id}`}>
