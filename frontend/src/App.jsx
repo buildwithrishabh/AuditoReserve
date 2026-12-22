@@ -64,96 +64,22 @@ import {
   Zap
 } from 'lucide-react'
 import { api, getError, getAccessToken, setAccessToken } from './api'
+import {
+  money,
+  dateText,
+  hoursBetween,
+  FALLBACK_IMAGES,
+  imageFor,
+  timeAgo,
+  parseAmenities,
+  formatFileSize,
+  formatNotificationText,
+  getNextHalfHourSlot,
+} from './utils/format'
 
 // ============================================================================
-// Utility Helpers
+// Amenity Tag Input
 // ============================================================================
-
-const money = (n) =>
-  new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(n || 0)
-
-const dateText = (d) =>
-  d
-    ? new Date(d).toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
-    : '—'
-
-const hoursBetween = (a, b) => {
-  if (!a || !b) return 0
-  const [ah, am] = a.split(':').map(Number)
-  const [bh, bm] = b.split(':').map(Number)
-  return Math.max(0, (bh * 60 + bm - ah * 60 - am) / 60)
-}
-
-const FALLBACK_IMAGES = [
-  'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=85',
-  'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=85',
-  'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1200&q=85',
-]
-
-const imageFor = (a, i = 0) =>
-  a?.images?.[i] || a?.images?.[0] || FALLBACK_IMAGES[i % FALLBACK_IMAGES.length]
-
-const timeAgo = (d) => {
-  const ms = Date.now() - new Date(d).getTime()
-  const mins = Math.floor(ms / 60000)
-  if (mins < 1) return 'Just now'
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.floor(mins / 60)
-  if (hrs < 24) return `${hrs}h ago`
-  return `${Math.floor(hrs / 24)}d ago`
-}
-
-const parseAmenities = (amenities) => {
-  if (!amenities) return []
-  const rawItems = Array.isArray(amenities) ? amenities : [amenities]
-  const seen = new Set()
-  const result = []
-  for (const item of rawItems) {
-    if (typeof item !== 'string') continue
-    const parts = item
-      .split(/[,;\n\r•|]+/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-    for (const part of parts) {
-      const key = part.toLowerCase()
-      if (!seen.has(key)) {
-        seen.add(key)
-        result.push(part)
-      }
-    }
-  }
-  return result
-}
-
-const formatFileSize = (bytes) => {
-  if (!bytes || bytes <= 0) return ''
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
-const formatNotificationText = (text = '') => {
-  if (!text) return ''
-  return text
-    .replace(/[\u{1F389}\u{1F38A}\u{1F680}\u{2728}]/gu, '')
-    .replace(/Rs\.?\s*([\d,]+(?:\.\d+)?)/gi, (_, amt) => {
-      const num = Number(String(amt).replace(/,/g, ''))
-      return Number.isFinite(num) ? money(num) : `₹${amt}`
-    })
-    .replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (match) => {
-      const d = new Date(`${match}T00:00:00`)
-      return Number.isNaN(d.getTime()) ? match : dateText(d)
-    })
-    .trim()
-}
 
 const AMENITY_SUGGESTIONS = [
   'Air Conditioning',
@@ -1157,10 +1083,9 @@ function Catalog({ auth }) {
     return list
   }, [q.data, search, sort])
 
-  return (
+  const catalogContent = (
     <>
-      <Header auth={auth} />
-      <main className="page-container">
+      {!auth?.user && (
         <div className="page-top">
           <div>
             <span className="eyebrow">CAMPUS COLLECTION</span>
@@ -1168,67 +1093,86 @@ function Catalog({ auth }) {
             <p>Compare venues, verify live availability, and reserve the ideal room for your event.</p>
           </div>
           <div className="catalog-count">
-            <strong>{q.data?.length ?? '—'}</strong>{' '}
+            <strong className="tabular-nums">{q.data?.length ?? '—'}</strong>{' '}
             <span>{q.data?.length === 1 ? 'space available' : 'spaces available'}</span>
           </div>
         </div>
+      )}
 
-        <div className="catalog-toolbar">
-          <label className="search-field">
-            <Search size={16} />
-            <input
-              ref={searchInputRef}
-              placeholder="Search by venue name, amenities, or features"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            {search ? (
-              <button
-                type="button"
-                className="search-clear-btn"
-                onClick={() => setSearch('')}
-                aria-label="Clear search"
-              >
-                <X size={14} />
-              </button>
-            ) : (
-              <kbd>⌘ K</kbd>
-            )}
-          </label>
-          <SortDropdown value={sort} onChange={setSort} />
+      <div className="catalog-toolbar">
+        <label className="search-field">
+          <Search size={16} />
+          <input
+            ref={searchInputRef}
+            placeholder="Search by venue name, amenities, or features"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          {search ? (
+            <button
+              type="button"
+              className="search-clear-btn"
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          ) : (
+            <kbd>⌘ K</kbd>
+          )}
+        </label>
+        <SortDropdown value={sort} onChange={setSort} />
+      </div>
+
+      <section className="catalog-results">
+        <div className="results-label">
+          Showing <span className="tabular-nums">{venues.length}</span>{' '}
+          {venues.length === 1 ? 'venue' : 'venues'}
+          <span>·</span>
+          All campus auditoriums
         </div>
 
-        <section className="catalog-results">
-          <div className="results-label">
-            Showing {venues.length} {venues.length === 1 ? 'venue' : 'venues'}
-            <span>·</span>
-            All campus auditoriums
+        {q.isLoading ? (
+          <LoadingCards count={3} />
+        ) : q.isError ? (
+          <PageState error={q.error} retry={q.refetch} />
+        ) : venues.length ? (
+          <div className="card-grid catalog-card-grid">
+            {venues.map((v) => (
+              <AuditoriumCard item={v} key={v._id} />
+            ))}
           </div>
+        ) : (
+          <div className="state-panel">
+            <div className="state-icon">
+              <Search size={22} />
+            </div>
+            <h3>No auditoriums match your search</h3>
+            <p>Try searching for a different venue name or keyword.</p>
+            <button className="button button-secondary" onClick={() => setSearch('')}>
+              Clear search
+            </button>
+          </div>
+        )}
+      </section>
+    </>
+  )
 
-          {q.isLoading ? (
-            <LoadingCards count={3} />
-          ) : q.isError ? (
-            <PageState error={q.error} retry={q.refetch} />
-          ) : venues.length ? (
-            <div className="card-grid catalog-card-grid">
-              {venues.map((v) => (
-                <AuditoriumCard item={v} key={v._id} />
-              ))}
-            </div>
-          ) : (
-            <div className="state-panel">
-              <div className="state-icon">
-                <Search size={22} />
-              </div>
-              <h3>No auditoriums match your search</h3>
-              <p>Try searching for a different venue name or keyword.</p>
-              <button className="button button-secondary" onClick={() => setSearch('')}>
-                Clear search
-              </button>
-            </div>
-          )}
-        </section>
-      </main>
+  if (auth?.user) {
+    return (
+      <DashboardShell
+        auth={auth}
+        title="Auditoriums"
+        subtitle="CAMPUS COLLECTION"
+        children={{ content: catalogContent }}
+      />
+    )
+  }
+
+  return (
+    <>
+      <Header auth={auth} />
+      <main className="page-container">{catalogContent}</main>
       <Footer />
     </>
   )
@@ -1372,6 +1316,24 @@ function Detail({ auth }) {
     month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth()
 
   const bookingTargetUrl = `/student/book/${id}?date=${selectedDateStr}&start=${range.start}&end=${range.end}`
+
+  const todayLocalStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(
+    2,
+    '0'
+  )}-${String(today.getDate()).padStart(2, '0')}`
+
+  const getBookedHoursForDay = (dayBookings) =>
+    dayBookings.reduce((sum, b) => sum + hoursBetween(b.startTime, b.endTime), 0)
+
+  const handleMonthStep = (delta) => {
+    const next = new Date(month.getFullYear(), month.getMonth() + delta, 1)
+    setMonth(next)
+    if (next.getFullYear() === today.getFullYear() && next.getMonth() === today.getMonth()) {
+      setSelectedDay(today.getDate())
+    } else {
+      setSelectedDay(1)
+    }
+  }
 
   return (
     <>
@@ -1605,40 +1567,38 @@ function Detail({ auth }) {
             </div>
 
             {/* Availability Calendar */}
-            <div className="detail-section availability-section">
+            <div className="detail-section availability-section" id="availability">
               <div className="calendar-header-bar">
                 <div className="calendar-header-titles">
                   <h2>Availability Calendar</h2>
-                  <p>Pick a date on the schedule to check live reserved slots and open times.</p>
+                  <p>Select a date to view reserved time slots and check live availability.</p>
                 </div>
                 <div className="calendar-controls">
                   {!isCurrentMonth && (
                     <button
                       type="button"
-                      className="button button-ghost button-sm calendar-today-btn"
+                      className="button button-secondary button-small calendar-today-btn"
                       onClick={jumpToToday}
                     >
                       <RotateCcw size={13} /> Today
                     </button>
                   )}
-                  <div className="calendar-month-selector">
+                  <div className="calendar-month-selector" role="group" aria-label="Month navigation">
                     <button
+                      type="button"
                       className="icon-button"
-                      onClick={() =>
-                        setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
-                      }
+                      onClick={() => handleMonthStep(-1)}
                       aria-label="Previous month"
                     >
                       <ChevronLeft size={16} />
                     </button>
-                    <strong>
-                      {month.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                    <strong className="calendar-month-label" aria-live="polite">
+                      {month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
                     </strong>
                     <button
+                      type="button"
                       className="icon-button"
-                      onClick={() =>
-                        setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
-                      }
+                      onClick={() => handleMonthStep(1)}
                       aria-label="Next month"
                     >
                       <ChevronRight size={16} />
@@ -1647,19 +1607,45 @@ function Detail({ auth }) {
                 </div>
               </div>
 
+              {/* Calendar Legend */}
+              <div className="calendar-legend calendar-legend-top" aria-label="Availability legend">
+                <span>
+                  <i className="legend-available" /> Available
+                </span>
+                <span>
+                  <i className="legend-partial" /> Partially booked
+                </span>
+                <span>
+                  <i className="legend-booked" /> Fully booked
+                </span>
+                <span>
+                  <i className="legend-selected" /> Selected
+                </span>
+                <span>
+                  <i className="legend-today" /> Today
+                </span>
+                <span>
+                  <i className="legend-past" /> Past
+                </span>
+              </div>
+
               {/* Weekdays Header */}
-              <div className="calendar-grid calendar-weekdays">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => (
-                  <span key={i} className="calendar-weekday-cell">
+              <div className="calendar-grid calendar-weekdays" role="row">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+                  <span key={d} className="calendar-weekday-cell" role="columnheader">
                     {d}
                   </span>
                 ))}
               </div>
 
               {/* Month Days Grid */}
-              <div className="calendar-grid calendar-days-grid">
+              <div
+                className={`calendar-grid calendar-days-grid ${cal.isFetching ? 'is-refreshing' : ''}`}
+                role="grid"
+                aria-label={month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+              >
                 {Array.from({ length: firstDayOffset }, (_, i) => (
-                  <div key={`empty-${i}`} className="calendar-day-empty" />
+                  <div key={`empty-${i}`} className="calendar-day-empty" aria-hidden="true" />
                 ))}
                 {Array.from({ length: daysInMonth }, (_, i) => {
                   const dayNumber = i + 1
@@ -1674,35 +1660,76 @@ function Detail({ auth }) {
                     dayDate.getDate() === today.getDate()
                   const isSelected = safeDay === dayNumber
                   const dayBookings = getBookingsForDate(dateKey)
-                  const hasBookings = dayBookings.length > 0
+                  const bookedHours = getBookedHoursForDay(dayBookings)
+                  const isFullyBooked = !isPast && bookedHours >= 8
+                  const isPartiallyBooked = !isPast && dayBookings.length > 0 && !isFullyBooked
+
+                  const statusLabel = isPast
+                    ? 'past date'
+                    : isFullyBooked
+                    ? `fully booked (${dayBookings.length} slots)`
+                    : isPartiallyBooked
+                    ? `${dayBookings.length} reserved slot${dayBookings.length === 1 ? '' : 's'}`
+                    : 'available'
 
                   return (
                     <button
                       key={dayNumber}
                       type="button"
-                      aria-label={`${dateKey}${isToday ? ', today' : ''}${
-                        hasBookings ? `, ${dayBookings.length} booking(s)` : ', available'
-                      }`}
-                      className={`calendar-day ${isSelected ? 'selected' : ''} ${
-                        isPast ? 'disabled' : ''
-                      } ${isToday ? 'is-today' : ''} ${
-                        hasBookings ? 'day-has-bookings' : ''
-                      }`}
+                      aria-label={`${dayDate.toLocaleDateString('en-IN', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })}${isToday ? ', today' : ''}, ${statusLabel}`}
+                      aria-pressed={isSelected}
+                      aria-current={isToday ? 'date' : undefined}
+                      aria-disabled={isPast}
+                      className={[
+                        'calendar-day',
+                        isSelected ? 'selected' : '',
+                        isPast ? 'disabled' : '',
+                        isToday ? 'is-today' : '',
+                        isPartiallyBooked ? 'day-partial' : '',
+                        isFullyBooked ? 'day-full' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
                       disabled={isPast}
                       onClick={() => setSelectedDay(dayNumber)}
+                      title={statusLabel}
                     >
-                      <span className="calendar-day-number">{dayNumber}</span>
-                      {isToday && !isSelected && <span className="today-dot" title="Today" />}
-                      {hasBookings && (
-                        <span
-                          className="booking-indicator-dot"
-                          title={`${dayBookings.length} booking(s) scheduled`}
-                        />
-                      )}
+                      <span className="calendar-day-number tabular-nums">{dayNumber}</span>
+                      <span className="calendar-day-dots" aria-hidden="true">
+                        {isPartiallyBooked &&
+                          Array.from({ length: Math.min(dayBookings.length, 3) }).map((_, dIdx) => (
+                            <i key={dIdx} className="dot-partial" />
+                          ))}
+                        {isFullyBooked && <i className="dot-full" />}
+                        {!isPast && !dayBookings.length && isToday && !isSelected && (
+                          <i className="dot-today" />
+                        )}
+                      </span>
                     </button>
                   )
                 })}
               </div>
+
+              {cal.isLoading && (
+                <div className="calendar-loading-bar" aria-live="polite">
+                  <RefreshCw size={13} className="spin" /> Loading live availability…
+                </div>
+              )}
+
+              {cal.isError && (
+                <div className="inline-error">
+                  <AlertCircle size={14} />
+                  <span>Unable to refresh live availability.</span>{' '}
+                  <button type="button" onClick={() => cal.refetch()}>
+                    Retry
+                  </button>
+                </div>
+              )}
 
               {/* Selected Day Schedule Inspector */}
               <div className="calendar-day-schedule">
@@ -1710,7 +1737,7 @@ function Detail({ auth }) {
                   <div className="schedule-title">
                     <CalendarCheck size={16} />
                     <strong>
-                      {selectedDateObj.toLocaleDateString('en-US', {
+                      {selectedDateObj.toLocaleDateString('en-IN', {
                         weekday: 'long',
                         day: 'numeric',
                         month: 'long',
@@ -1724,35 +1751,37 @@ function Detail({ auth }) {
                       isSelectedDatePast
                         ? 'status-past'
                         : selectedDayBookings.length > 0
-                        ? 'status-booked'
+                        ? getBookedHoursForDay(selectedDayBookings) >= 8
+                          ? 'status-full'
+                          : 'status-booked'
                         : 'status-clear'
                     }`}
                   >
                     {isSelectedDatePast
-                      ? 'Past date'
+                      ? 'Unavailable'
                       : selectedDayBookings.length > 0
                       ? `${selectedDayBookings.length} reserved slot${
                           selectedDayBookings.length === 1 ? '' : 's'
                         }`
-                      : 'All hours open'}
+                      : 'Fully available'}
                   </span>
                 </div>
 
                 {isSelectedDatePast ? (
                   <div className="schedule-notice past-notice">
                     <Info size={15} />
-                    <span>This date has passed. Please select today or a future date to book.</span>
+                    <span>This date has passed. Select today or an upcoming date to request a booking.</span>
                   </div>
                 ) : selectedDayBookings.length > 0 ? (
                   <div className="schedule-slots-wrap">
                     <p className="schedule-slots-intro">
-                      Existing reservations on central campus schedule for this date:
+                      Already reserved on the campus schedule for this date:
                     </p>
                     <div className="schedule-slots-list">
                       {selectedDayBookings.map((b, idx) => (
                         <div key={b._id || idx} className="schedule-slot-pill">
                           <Clock3 size={13} />
-                          <span className="slot-time-text">
+                          <span className="slot-time-text tabular-nums">
                             {b.startTime} – {b.endTime}
                           </span>
                           <span className="slot-status-tag">{b.status || 'Reserved'}</span>
@@ -1760,40 +1789,16 @@ function Detail({ auth }) {
                       ))}
                     </div>
                     <p className="schedule-slots-note">
-                      You may request any time window outside of the above reserved hours.
+                      Pick any start and end time outside the reserved windows above.
                     </p>
                   </div>
                 ) : (
                   <div className="schedule-notice open-notice">
                     <CheckCircle2 size={16} />
-                    <span>No conflicting reservations. Venue is fully available throughout this date!</span>
+                    <span>No existing reservations on this date. All standard booking hours are open.</span>
                   </div>
                 )}
               </div>
-
-              {/* Calendar Legend */}
-              <div className="calendar-legend">
-                <span>
-                  <i className="legend-available" /> Available
-                </span>
-                <span>
-                  <i className="legend-booked" /> Reserved slots
-                </span>
-                <span>
-                  <i className="legend-selected" /> Selected date
-                </span>
-                <span>
-                  <i className="legend-today" /> Today
-                </span>
-              </div>
-
-              {cal.isError && (
-                <div className="inline-error">
-                  <AlertCircle size={14} />
-                  <span>Unable to refresh live availability.</span>{' '}
-                  <button onClick={() => cal.refetch()}>Retry</button>
-                </div>
-              )}
             </div>
           </section>
 
@@ -1801,10 +1806,10 @@ function Detail({ auth }) {
           <aside className="booking-card">
             <div className="booking-card-top">
               <span className="booking-card-label">
-                <Sparkles size={12} /> RESERVATION REQUEST
+                <CalendarDays size={12} /> Reservation Request
               </span>
               <h2>Request this space</h2>
-              <p>Select your date and reservation time. Your request is subject to administrative review.</p>
+              <p>Choose your date and time window. Requests are reviewed by campus administrators.</p>
             </div>
 
             {/* Date Selection (Synchronized with Calendar) */}
@@ -1816,7 +1821,7 @@ function Detail({ auth }) {
                   className="input input-has-icon"
                   type="date"
                   value={selectedDateStr}
-                  min={today.toISOString().slice(0, 10)}
+                  min={todayLocalStr}
                   onChange={(e) => {
                     if (!e.target.value) return
                     const [y, m, d] = e.target.value.split('-').map(Number)
@@ -1829,9 +1834,15 @@ function Detail({ auth }) {
 
             {/* Quick Duration Presets */}
             <div className="quick-presets-group">
-              <span className="presets-label">Quick duration:</span>
+              <div className="presets-head">
+                <span className="presets-label">Duration</span>
+                <span className="presets-duration-badge tabular-nums">
+                  {hours > 0 ? `${hours} ${hours === 1 ? 'hr' : 'hrs'}` : 'Invalid'}
+                </span>
+              </div>
               <div className="presets-row">
                 {[
+                  { label: '1 hr', h: 1 },
                   { label: '2 hrs', h: 2 },
                   { label: '3 hrs', h: 3 },
                   { label: '4 hrs', h: 4 },
@@ -1862,18 +1873,18 @@ function Detail({ auth }) {
             {/* Time Slot Inputs */}
             <div className="time-row">
               <label className="form-label">
-                <span>From</span>
+                <span>Start time</span>
                 <input
-                  className="input"
+                  className="input tabular-nums"
                   type="time"
                   value={range.start}
                   onChange={(e) => setRange({ ...range, start: e.target.value })}
                 />
               </label>
               <label className="form-label">
-                <span>Until</span>
+                <span>End time</span>
                 <input
-                  className="input"
+                  className="input tabular-nums"
                   type="time"
                   value={range.end}
                   onChange={(e) => setRange({ ...range, end: e.target.value })}
@@ -1881,24 +1892,41 @@ function Detail({ auth }) {
               </label>
             </div>
 
-            {/* Overlap / Conflict Warning */}
-            {conflictingBooking && (
+            {/* Inline Time Validation & Live Availability Feedback */}
+            {hours <= 0 ? (
+              <div className="conflict-alert-box">
+                <AlertCircle size={15} />
+                <div className="conflict-text">
+                  <strong>Invalid time window</strong>
+                  <span>End time must be later than start time.</span>
+                </div>
+              </div>
+            ) : conflictingBooking ? (
               <div className="conflict-alert-box">
                 <AlertTriangle size={15} />
                 <div className="conflict-text">
-                  <strong>Slot Conflict</strong>
+                  <strong>Time slot conflict</strong>
                   <span>
-                    Selected time overlaps with an existing reservation ({conflictingBooking.startTime} – {conflictingBooking.endTime}). Please pick another time.
+                    Overlaps with an existing reservation ({conflictingBooking.startTime} –{' '}
+                    {conflictingBooking.endTime}). Choose another window.
                   </span>
                 </div>
               </div>
-            )}
+            ) : !isSelectedDatePast ? (
+              <div className="availability-ok-box">
+                <CheckCircle2 size={15} />
+                <span>
+                  {range.start} – {range.end} is available on{' '}
+                  {selectedDateObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}.
+                </span>
+              </div>
+            ) : null}
 
             {/* Price Estimation */}
             <div className="estimate-box">
               <div className="estimate-details">
                 <span className="estimate-label">Estimated Total</span>
-                <small className="estimate-sub">
+                <small className="estimate-sub tabular-nums">
                   {hours > 0 ? (
                     <>
                       {money(v.basePrice)}/hr × {hours} {hours === 1 ? 'hour' : 'hours'}
@@ -1908,7 +1936,7 @@ function Detail({ auth }) {
                   )}
                 </small>
               </div>
-              <strong className="estimate-price">
+              <strong className="estimate-price tabular-nums">
                 {hours > 0 ? money(Math.round(hours * v.basePrice)) : '—'}
               </strong>
             </div>
@@ -3200,7 +3228,7 @@ function MyBookings({ auth }) {
                         }}
                         title="View reservation details & receipt"
                       >
-                        <Eye size={13} /> Details
+                        <Eye size={13} /> View
                       </button>
                     </div>
                   )}
@@ -3341,11 +3369,12 @@ function BookPage({ auth }) {
     now.getDate()
   ).padStart(2, '0')}`
 
+  const defaultSlot = useMemo(() => getNextHalfHourSlot(2), [])
   const [form, setForm] = useState({
     auditoriumId: auditoriumId || search.get('auditoriumId') || '',
-    bookingDate: search.get('date') || todayStr,
-    startTime: search.get('start') || '09:00',
-    endTime: search.get('end') || '11:00',
+    bookingDate: search.get('date') || defaultSlot.date,
+    startTime: search.get('start') || defaultSlot.start,
+    endTime: search.get('end') || defaultSlot.end,
     purpose: '',
   })
   const [error, setError] = useState('')
@@ -4569,6 +4598,15 @@ function AdminBookings({ auth }) {
   const qc = useQueryClient()
   const [selected, setSelected] = useState(null)
 
+  useEffect(() => {
+    if (!selected) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelected(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selected])
+
   const update = useMutation({
     mutationFn: ({ id, status }) => api.put(`/bookings/status/${id}`, { status }),
     onSuccess: () => {
@@ -4635,6 +4673,20 @@ function AdminBookings({ auth }) {
                       </option>
                     ))}
                   </select>
+                  {(search || status || venue) && (
+                    <button
+                      type="button"
+                      className="button button-secondary button-small"
+                      onClick={() => {
+                        setSearch('')
+                        setStatus('')
+                        setVenue('')
+                        setPage(1)
+                      }}
+                    >
+                      <RotateCcw size={13} /> Reset
+                    </button>
+                  )}
                 </div>
 
                 {q.isLoading ? (
@@ -4667,7 +4719,7 @@ function AdminBookings({ auth }) {
                           </>
                         )}
                         <button className="table-action action-details" onClick={() => setSelected(b)}>
-                          <Eye size={13} /> Inspect
+                          <Eye size={13} /> Review
                         </button>
                       </div>
                     )}
