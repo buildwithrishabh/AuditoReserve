@@ -10946,3 +10946,215 @@ button.amenity.more {
     font-size: 11px;
   }
 }
+
+/* ==========================================================================
+   Compact Mini Calendar + Side-by-Side Schedule Layout
+   ========================================================================== */
+
+.calendar-compact-layout {
+  display: grid;
+  grid-template-columns: minmax(272px, 316px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.mini-calendar-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.mini-calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mini-nav-btn {
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--border-light) !important;
+  background: var(--surface) !important;
+}
+
+.mini-nav-btn:hover {
+  border-color: var(--primary) !important;
+  color: var(--primary) !important;
+}
+
+.mini-calendar-month {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.mini-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.mini-weekdays {
+  margin-bottom: 4px;
+}
+
+.mini-weekday-cell {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  padding: 4px 0;
+}
+
+.mini-days-grid {
+  transition: opacity 150ms ease-out;
+}
+
+.mini-days-grid.is-refreshing {
+  opacity: 0.6;
+}
+
+.mini-day {
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 34px;
+  border-radius: 9px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0 !important;
+  transition: background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.mini-day:hover:not(:disabled):not(.selected) {
+  background: var(--surface) !important;
+  border-color: var(--border-medium) !important;
+}
+
+.mini-day.is-today:not(.selected) {
+  border-color: var(--primary) !important;
+  background: var(--primary-soft) !important;
+  color: var(--primary) !important;
+  font-weight: 700;
+}
+
+.mini-day.day-partial:not(.selected) {
+  background: var(--warning-bg) !important;
+  border-color: var(--warning-border) !important;
+}
+
+.mini-day.day-full:not(.selected) {
+  background: var(--error-bg) !important;
+  border-color: var(--error-border) !important;
+}
+
+.mini-day.selected {
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: var(--shadow-xs);
+}
+
+[data-theme="dark"] .mini-day.selected {
+  color: #0b0b11 !important;
+}
+
+.mini-day.disabled {
+  color: var(--text-tertiary) !important;
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.mini-day-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 4px;
+}
+
+.mini-day-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+}
+
+.mini-day.selected .mini-day-dots i {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.mini-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-light);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mini-calendar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mini-calendar-legend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.compact-schedule-panel {
+  margin-top: 0 !important;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 12px;
+  background: var(--surface) !important;
+  border: 1px solid var(--border-light) !important;
+  border-radius: 14px !important;
+  padding: 18px !important;
+}
+
+@media (max-width: 900px) {
+  .calendar-compact-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .mini-calendar-card {
+    max-width: 360px;
+    width: 100%;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .mini-calendar-card {
+    max-width: 100%;
+    padding: 12px;
+  }
+
+  .mini-day {
+    min-height: 36px;
+    font-size: 12px;
+  }
+}

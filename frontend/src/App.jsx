@@ -1566,173 +1566,146 @@ function Detail({ auth }) {
               </div>
             </div>
 
-            {/* Availability Calendar */}
+            {/* Availability Calendar — Compact Mini Calendar + Side-by-Side Schedule */}
             <div className="detail-section availability-section" id="availability">
               <div className="calendar-header-bar">
                 <div className="calendar-header-titles">
                   <h2>Availability Calendar</h2>
-                  <p>Select a date to view reserved time slots and check live availability.</p>
+                  <p>Pick a date in the mini calendar to inspect reserved slots.</p>
                 </div>
-                <div className="calendar-controls">
-                  {!isCurrentMonth && (
+                {!isCurrentMonth && (
+                  <button
+                    type="button"
+                    className="button button-secondary button-small calendar-today-btn"
+                    onClick={jumpToToday}
+                  >
+                    <RotateCcw size={13} /> Jump to today
+                  </button>
+                )}
+              </div>
+
+              <div className="calendar-compact-layout">
+                {/* Compact Mini Calendar Card */}
+                <div className="mini-calendar-card">
+                  <div className="mini-calendar-nav" role="group" aria-label="Month navigation">
                     <button
                       type="button"
-                      className="button button-secondary button-small calendar-today-btn"
-                      onClick={jumpToToday}
-                    >
-                      <RotateCcw size={13} /> Today
-                    </button>
-                  )}
-                  <div className="calendar-month-selector" role="group" aria-label="Month navigation">
-                    <button
-                      type="button"
-                      className="icon-button"
+                      className="icon-button mini-nav-btn"
                       onClick={() => handleMonthStep(-1)}
                       aria-label="Previous month"
                     >
-                      <ChevronLeft size={16} />
+                      <ChevronLeft size={15} />
                     </button>
-                    <strong className="calendar-month-label" aria-live="polite">
+                    <strong className="mini-calendar-month" aria-live="polite">
                       {month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
                     </strong>
                     <button
                       type="button"
-                      className="icon-button"
+                      className="icon-button mini-nav-btn"
                       onClick={() => handleMonthStep(1)}
                       aria-label="Next month"
                     >
-                      <ChevronRight size={16} />
+                      <ChevronRight size={15} />
                     </button>
                   </div>
-                </div>
-              </div>
 
-              {/* Calendar Legend */}
-              <div className="calendar-legend calendar-legend-top" aria-label="Availability legend">
-                <span>
-                  <i className="legend-available" /> Available
-                </span>
-                <span>
-                  <i className="legend-partial" /> Partially booked
-                </span>
-                <span>
-                  <i className="legend-booked" /> Fully booked
-                </span>
-                <span>
-                  <i className="legend-selected" /> Selected
-                </span>
-                <span>
-                  <i className="legend-today" /> Today
-                </span>
-                <span>
-                  <i className="legend-past" /> Past
-                </span>
-              </div>
-
-              {/* Weekdays Header */}
-              <div className="calendar-grid calendar-weekdays" role="row">
-                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-                  <span key={d} className="calendar-weekday-cell" role="columnheader">
-                    {d}
-                  </span>
-                ))}
-              </div>
-
-              {/* Month Days Grid */}
-              <div
-                className={`calendar-grid calendar-days-grid ${cal.isFetching ? 'is-refreshing' : ''}`}
-                role="grid"
-                aria-label={month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
-              >
-                {Array.from({ length: firstDayOffset }, (_, i) => (
-                  <div key={`empty-${i}`} className="calendar-day-empty" aria-hidden="true" />
-                ))}
-                {Array.from({ length: daysInMonth }, (_, i) => {
-                  const dayNumber = i + 1
-                  const dateKey = `${month.getFullYear()}-${String(
-                    month.getMonth() + 1
-                  ).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}`
-                  const dayDate = new Date(month.getFullYear(), month.getMonth(), dayNumber)
-                  const isPast = dayDate < today
-                  const isToday =
-                    dayDate.getFullYear() === today.getFullYear() &&
-                    dayDate.getMonth() === today.getMonth() &&
-                    dayDate.getDate() === today.getDate()
-                  const isSelected = safeDay === dayNumber
-                  const dayBookings = getBookingsForDate(dateKey)
-                  const bookedHours = getBookedHoursForDay(dayBookings)
-                  const isFullyBooked = !isPast && bookedHours >= 8
-                  const isPartiallyBooked = !isPast && dayBookings.length > 0 && !isFullyBooked
-
-                  const statusLabel = isPast
-                    ? 'past date'
-                    : isFullyBooked
-                    ? `fully booked (${dayBookings.length} slots)`
-                    : isPartiallyBooked
-                    ? `${dayBookings.length} reserved slot${dayBookings.length === 1 ? '' : 's'}`
-                    : 'available'
-
-                  return (
-                    <button
-                      key={dayNumber}
-                      type="button"
-                      aria-label={`${dayDate.toLocaleDateString('en-IN', {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      })}${isToday ? ', today' : ''}, ${statusLabel}`}
-                      aria-pressed={isSelected}
-                      aria-current={isToday ? 'date' : undefined}
-                      aria-disabled={isPast}
-                      className={[
-                        'calendar-day',
-                        isSelected ? 'selected' : '',
-                        isPast ? 'disabled' : '',
-                        isToday ? 'is-today' : '',
-                        isPartiallyBooked ? 'day-partial' : '',
-                        isFullyBooked ? 'day-full' : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                      disabled={isPast}
-                      onClick={() => setSelectedDay(dayNumber)}
-                      title={statusLabel}
-                    >
-                      <span className="calendar-day-number tabular-nums">{dayNumber}</span>
-                      <span className="calendar-day-dots" aria-hidden="true">
-                        {isPartiallyBooked &&
-                          Array.from({ length: Math.min(dayBookings.length, 3) }).map((_, dIdx) => (
-                            <i key={dIdx} className="dot-partial" />
-                          ))}
-                        {isFullyBooked && <i className="dot-full" />}
-                        {!isPast && !dayBookings.length && isToday && !isSelected && (
-                          <i className="dot-today" />
-                        )}
+                  {/* Weekdays Header */}
+                  <div className="mini-calendar-grid mini-weekdays" role="row">
+                    {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+                      <span key={d} className="mini-weekday-cell" role="columnheader">
+                        {d}
                       </span>
-                    </button>
-                  )
-                })}
-              </div>
+                    ))}
+                  </div>
 
-              {cal.isLoading && (
-                <div className="calendar-loading-bar" aria-live="polite">
-                  <RefreshCw size={13} className="spin" /> Loading live availability…
+                  {/* Month Days Grid */}
+                  <div
+                    className={`mini-calendar-grid mini-days-grid ${cal.isFetching ? 'is-refreshing' : ''}`}
+                    role="grid"
+                    aria-label={month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+                  >
+                    {Array.from({ length: firstDayOffset }, (_, i) => (
+                      <div key={`empty-${i}`} className="mini-day-empty" aria-hidden="true" />
+                    ))}
+                    {Array.from({ length: daysInMonth }, (_, i) => {
+                      const dayNumber = i + 1
+                      const dateKey = `${month.getFullYear()}-${String(
+                        month.getMonth() + 1
+                      ).padStart(2, '0')}-${String(dayNumber).padStart(2, '0')}`
+                      const dayDate = new Date(month.getFullYear(), month.getMonth(), dayNumber)
+                      const isPast = dayDate < today
+                      const isToday =
+                        dayDate.getFullYear() === today.getFullYear() &&
+                        dayDate.getMonth() === today.getMonth() &&
+                        dayDate.getDate() === today.getDate()
+                      const isSelected = safeDay === dayNumber
+                      const dayBookings = getBookingsForDate(dateKey)
+                      const bookedHours = getBookedHoursForDay(dayBookings)
+                      const isFullyBooked = !isPast && bookedHours >= 8
+                      const isPartiallyBooked = !isPast && dayBookings.length > 0 && !isFullyBooked
+
+                      const statusLabel = isPast
+                        ? 'past date'
+                        : isFullyBooked
+                        ? `fully booked (${dayBookings.length} slots)`
+                        : isPartiallyBooked
+                        ? `${dayBookings.length} reserved slot${dayBookings.length === 1 ? '' : 's'}`
+                        : 'available'
+
+                      return (
+                        <button
+                          key={dayNumber}
+                          type="button"
+                          aria-label={`${dayDate.toLocaleDateString('en-IN', {
+                            weekday: 'long',
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          })}${isToday ? ', today' : ''}, ${statusLabel}`}
+                          aria-pressed={isSelected}
+                          aria-current={isToday ? 'date' : undefined}
+                          aria-disabled={isPast}
+                          className={[
+                            'mini-day',
+                            isSelected ? 'selected' : '',
+                            isPast ? 'disabled' : '',
+                            isToday ? 'is-today' : '',
+                            isPartiallyBooked ? 'day-partial' : '',
+                            isFullyBooked ? 'day-full' : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
+                          disabled={isPast}
+                          onClick={() => setSelectedDay(dayNumber)}
+                          title={statusLabel}
+                        >
+                          <span className="tabular-nums">{dayNumber}</span>
+                          <span className="mini-day-dots" aria-hidden="true">
+                            {isPartiallyBooked && <i className="dot-partial" />}
+                            {isFullyBooked && <i className="dot-full" />}
+                          </span>
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {/* Compact Legend */}
+                  <div className="mini-calendar-legend" aria-label="Availability legend">
+                    <span><i className="legend-selected" /> Selected</span>
+                    <span><i className="legend-today" /> Today</span>
+                    <span><i className="legend-partial" /> Partial</span>
+                    <span><i className="legend-booked" /> Full</span>
+                  </div>
+
+                  {cal.isLoading && (
+                    <div className="calendar-loading-bar" aria-live="polite">
+                      <RefreshCw size={12} className="spin" /> Refreshing…
+                    </div>
+                  )}
                 </div>
-              )}
 
-              {cal.isError && (
-                <div className="inline-error">
-                  <AlertCircle size={14} />
-                  <span>Unable to refresh live availability.</span>{' '}
-                  <button type="button" onClick={() => cal.refetch()}>
-                    Retry
-                  </button>
-                </div>
-              )}
-
-              {/* Selected Day Schedule Inspector */}
-              <div className="calendar-day-schedule">
+                {/* Side-by-Side Selected Day Schedule Panel */}
+                <div className="calendar-day-schedule compact-schedule-panel">
                 <div className="schedule-header">
                   <div className="schedule-title">
                     <CalendarCheck size={16} />
@@ -1798,6 +1771,17 @@ function Detail({ auth }) {
                     <span>No existing reservations on this date. All standard booking hours are open.</span>
                   </div>
                 )}
+
+                {cal.isError && (
+                  <div className="inline-error" style={{ marginTop: '12px' }}>
+                    <AlertCircle size={14} />
+                    <span>Unable to refresh live availability.</span>{' '}
+                    <button type="button" onClick={() => cal.refetch()}>
+                      Retry
+                    </button>
+                  </div>
+                )}
+              </div>
               </div>
             </div>
           </section>
