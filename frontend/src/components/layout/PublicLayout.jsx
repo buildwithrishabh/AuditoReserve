@@ -1,0 +1,232 @@
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
+import BrandMark from '../ui/BrandMark';
+import Button from '../ui/Button';
+import ThemeToggle from '../ui/ThemeToggle';
+import { useAuth } from '../../context/AuthContext';
+
+const NAV_LINKS = [
+  { to: '/auditoriums', label: 'Auditoriums' },
+  { to: '/availability', label: 'Calendar' },
+  { to: '/how-it-works', label: 'How it works' },
+];
+
+export default function PublicLayout() {
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const navigate = useNavigate();
+
+  const workspacePath = isAdmin ? '/admin/dashboard' : '/student/dashboard';
+
+  const handleLogout = async () => {
+    await logout();
+    setMobileOpen(false);
+    navigate('/');
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-lg focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to main content
+      </a>
+
+      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link to="/" className="shrink-0 rounded-lg focus-visible:outline-2" aria-label="AuditoReserve home">
+            <BrandMark />
+          </Link>
+
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+            {NAV_LINKS.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)]'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-2 md:flex">
+            <ThemeToggle />
+            {isAuthenticated ? (
+              <>
+                <Link to={workspacePath}>
+                  <Button variant="primary" size="sm">
+                    <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
+                    {isAdmin ? 'Admin console' : 'Dashboard'}
+                  </Button>
+                </Link>
+                <Button variant="ghost" size="sm" onClick={handleLogout} aria-label="Sign out">
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Sign out
+                </Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="ghost" size="sm">
+                    Sign in
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button variant="primary" size="sm">
+                    Sign up
+                  </Button>
+                </Link>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-primary)]"
+              aria-expanded={mobileOpen}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            >
+              {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileOpen && (
+          <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-4 md:hidden">
+            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+              {NAV_LINKS.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `rounded-lg px-3 py-2.5 text-sm font-medium ${
+                      isActive
+                        ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="mt-4 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-4">
+              {isAuthenticated ? (
+                <>
+                  <p className="px-1 text-xs text-[var(--ink-tertiary)]">
+                    Signed in as <span className="font-medium text-[var(--ink-primary)]">{user?.email}</span>
+                  </p>
+                  <Link to={workspacePath} onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full" variant="primary">
+                      Open {isAdmin ? 'admin console' : 'dashboard'}
+                    </Button>
+                  </Link>
+                  <Button className="w-full" variant="secondary" onClick={handleLogout}>
+                    Sign out
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full" variant="secondary">
+                      Sign in
+                    </Button>
+                  </Link>
+                  <Link to="/register" onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full" variant="primary">
+                      Sign up
+                    </Button>
+                  </Link>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </header>
+
+      <main id="main-content" className="flex-1">
+        <Outlet />
+      </main>
+
+      <footer className="mt-auto border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <BrandMark />
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Check real-time hall availability, send booking requests, pay online, and download verified PDF receipts for campus events.
+              </p>
+            </div>
+
+            <div className="md:col-span-2">
+              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Explore</h3>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                    Auditoriums
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/availability" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                    Availability calendar
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/how-it-works" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                    How it works
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="md:col-span-2">
+              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Account</h3>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <Link to="/login" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                    Sign in
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/register" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                    Create account
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                    Reset password
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="md:col-span-3">
+              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Booking policy</h3>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Students can keep up to 3 pending requests at once. Approved bookings hold your slot for 12 hours while payment is completed.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-tertiary)] sm:flex-row sm:items-center">
+            <p>© {new Date().getFullYear()} AuditoReserve. Campus auditorium reservations.</p>
+            <p>All schedules shown in local campus time (IST).</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

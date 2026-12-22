@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import AuthShell from './AuthShell';
+import Button from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { authApi } from '../../api/endpoints';
+import { extractErrorMessage } from '../../utils/formatters';
+
+export default function ResetPasswordPage() {
+  const { token: paramToken } = useParams();
+  const [searchParams] = useSearchParams();
+  const token = paramToken || searchParams.get('token') || '';
+
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!token) {
+      setError('Reset token is missing from the link.');
+      return;
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await authApi.resetPassword(token, password);
+      setDone(true);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Invalid or expired reset link.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <AuthShell
+      title="Set a new password"
+      subtitle="Choose a strong password for your AuditoReserve account."
+      footer={
+        <Link to="/login" className="font-semibold text-[var(--accent-primary)] hover:underline">
+          Back to sign in
+        </Link>
+      }
+    >
+      {done ? (
+        <div className="space-y-4 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed-ink)]">
+            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <p className="text-sm text-[var(--ink-secondary)]">
+            Your password has been updated. All previous sessions have been cleared.
+          </p>
+          <Link to="/login">
+            <Button variant="primary" className="w-full">
+              Sign in with new password
+            </Button>
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {error && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-3 text-sm text-[var(--status-cancelled-ink)]"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <Input
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            required
+            placeholder="At least 6 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <Input
+            label="Confirm new password"
+            type="password"
+            autoComplete="new-password"
+            required
+            placeholder="Re-enter your new password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
+          <Button type="submit" variant="primary" size="lg" className="w-full" loading={submitting}>
+            Update password
+          </Button>
+        </form>
+      )}
+    </AuthShell>
+  );
+}
