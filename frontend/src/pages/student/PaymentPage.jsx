@@ -220,6 +220,21 @@ export default function PaymentPage() {
       )}
 
       <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-xs)]">
+        {/* Amount & Venue anchored at the top for instant payment clarity */}
+        <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[var(--ink-tertiary)]">Total payable</p>
+            {booking.auditorium?.name && (
+              <p className="mt-0.5 truncate text-sm font-semibold text-[var(--ink-primary)]">
+                {booking.auditorium.name}
+              </p>
+            )}
+          </div>
+          <span className="font-mono-num text-2xl font-bold tracking-tight text-[var(--accent-primary)] sm:text-3xl">
+            {formatCurrency(booking.totalPrice, orderData.order?.currency)}
+          </span>
+        </div>
+
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-xs text-[var(--ink-tertiary)]">Event Date</dt>
@@ -235,7 +250,7 @@ export default function PaymentPage() {
           </div>
           <div className="sm:col-span-2">
             <dt className="text-xs text-[var(--ink-tertiary)]">Purpose</dt>
-            <dd className="mt-0.5 text-[var(--ink-primary)]">{booking.purpose}</dd>
+            <dd className="mt-0.5 break-words text-[var(--ink-primary)]">{booking.purpose}</dd>
           </div>
           <div>
             <dt className="text-xs text-[var(--ink-tertiary)]">Order ID</dt>
@@ -250,13 +265,6 @@ export default function PaymentPage() {
             </dd>
           </div>
         </dl>
-
-        <div className="flex items-baseline justify-between border-t border-[var(--border-subtle)] pt-4">
-          <span className="text-sm font-semibold text-[var(--ink-primary)]">Total payable</span>
-          <span className="font-mono-num text-2xl font-bold text-[var(--accent-primary)]">
-            {formatCurrency(booking.totalPrice, orderData.order?.currency)}
-          </span>
-        </div>
 
         <Button
           variant="primary"
@@ -273,12 +281,20 @@ export default function PaymentPage() {
         </Button>
 
         {isExpired && (
-          <p
+          <div
             role="status"
-            className="rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-2.5 text-center text-xs font-medium text-[var(--status-cancelled-ink)]"
+            className="space-y-2 rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-3 text-center text-xs font-medium text-[var(--status-cancelled-ink)]"
           >
-            This 12-hour payment hold has expired. Please submit a new booking request if you still need this auditorium.
-          </p>
+            <p>
+              This 12-hour payment hold has expired. Please submit a new booking request if you still need this auditorium.
+            </p>
+            <Link
+              to="/student/auditoriums"
+              className="inline-block font-semibold underline hover:opacity-80"
+            >
+              Browse auditoriums
+            </Link>
+          </div>
         )}
 
         <p className="flex items-center justify-center gap-1.5 text-xs text-[var(--ink-tertiary)]">

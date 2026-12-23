@@ -113,7 +113,7 @@ export default function AdminDashboardPage() {
   const isTruncated = totalBookings > bookings.length;
 
   return (
-    <div className="space-y-7">
+    <div className="flex flex-col gap-6 sm:gap-7">
       <PageHeader
         title="Operations overview"
         description="Review incoming booking requests, monitor active payment holds, and manage campus venues."
@@ -127,8 +127,8 @@ export default function AdminDashboardPage() {
         }
       />
 
-      {/* Operations KPI Strip */}
-      <div>
+      {/* Operations KPI Strip (placed after pending queue on mobile so approvals stay first) */}
+      <div className="order-2 lg:order-1">
         <dl className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] min-[480px]:grid-cols-2 min-[480px]:divide-y-0 lg:grid-cols-4 lg:divide-x">
           <div className="p-4 sm:p-5">
             <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
@@ -186,7 +186,7 @@ export default function AdminDashboardPage() {
       {error && <ErrorState title="Could not load dashboard" message={error} onRetry={loadData} />}
 
       {!error && (
-        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
+        <div className="order-1 grid grid-cols-1 gap-7 lg:order-2 lg:grid-cols-12">
           {/* Actionable Pending Queue */}
           <section className="space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between">
@@ -341,12 +341,28 @@ export default function AdminDashboardPage() {
         }
       >
         {actionTarget && (
-          <p className="text-sm text-[var(--ink-secondary)]">
-            <strong className="text-[var(--ink-primary)]">{actionTarget.booking.auditorium?.name}</strong> for{' '}
-            <strong className="text-[var(--ink-primary)]">{actionTarget.booking.user?.name}</strong> on{' '}
-            <span className="font-mono-num">{formatDate(actionTarget.booking.bookingDate)}</span> (
-            {formatTime12h(actionTarget.booking.startTime)}–{formatTime12h(actionTarget.booking.endTime)}).
-          </p>
+          <div className="space-y-3 text-sm text-[var(--ink-secondary)]">
+            <p>
+              <strong className="text-[var(--ink-primary)]">{actionTarget.booking.auditorium?.name}</strong> for{' '}
+              <strong className="text-[var(--ink-primary)]">{actionTarget.booking.user?.name}</strong> on{' '}
+              <span className="font-mono-num">{formatDate(actionTarget.booking.bookingDate)}</span> (
+              {formatTime12h(actionTarget.booking.startTime)}–{formatTime12h(actionTarget.booking.endTime)}).
+            </p>
+            <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[var(--ink-tertiary)]">Amount</span>
+                <span className="font-mono-num text-sm font-bold text-[var(--ink-primary)]">
+                  {formatCurrency(actionTarget.booking.totalPrice)}
+                </span>
+              </div>
+              {actionTarget.booking.purpose && (
+                <p className="border-t border-[var(--border-subtle)] pt-1.5 break-words text-[var(--ink-primary)]">
+                  <span className="text-[var(--ink-tertiary)]">Purpose: </span>
+                  {actionTarget.booking.purpose}
+                </p>
+              )}
+            </div>
+          </div>
         )}
       </Modal>
     </div>

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, MailCheck, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, MailCheck } from 'lucide-react';
 import AuthShell from './AuthShell';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import PasswordInput from '../../components/ui/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { authApi } from '../../api/endpoints';
@@ -17,7 +18,6 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [needsVerification, setNeedsVerification] = useState(false);
@@ -139,51 +139,28 @@ export default function LoginPage() {
           error={fieldErrors.email}
         />
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label htmlFor="login-password" className="text-sm font-medium text-[var(--ink-primary)]">
-              Password <span className="text-[var(--status-cancelled-ink)]" aria-hidden="true">*</span>
-            </label>
+        <PasswordInput
+          id="login-password"
+          label="Password"
+          labelAction={
             <Link
               to="/forgot-password"
               className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
             >
               Forgot password?
             </Link>
-          </div>
-          <div className="relative">
-            <input
-              id="login-password"
-              type={showPassword ? 'text' : 'password'}
-              name="password"
-              autoComplete="current-password"
-              required
-              placeholder="Enter your password"
-              value={password}
-              aria-invalid={Boolean(fieldErrors.password)}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setFieldErrors((p) => ({ ...p, password: undefined }));
-              }}
-              className={`h-10 w-full rounded-lg border bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 ${
-                fieldErrors.password ? 'border-[var(--status-cancelled-ink)]' : 'border-[var(--border-strong)]'
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-            >
-              {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-            </button>
-          </div>
-          {fieldErrors.password && (
-            <p role="alert" className="text-xs font-medium text-[var(--status-cancelled-ink)]">
-              {fieldErrors.password}
-            </p>
-          )}
-        </div>
+          }
+          name="password"
+          autoComplete="current-password"
+          required
+          placeholder="Enter your password"
+          value={password}
+          error={fieldErrors.password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setFieldErrors((p) => ({ ...p, password: undefined }));
+          }}
+        />
 
         <Button
           type="submit"

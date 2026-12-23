@@ -14,13 +14,13 @@ export default function NotFoundPage() {
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link to="/">
-          <Button variant="primary">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <Button variant="primary" className="rounded-xl">
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Back home
           </Button>
         </Link>
         <Link to="/auditoriums">
-          <Button variant="secondary">Browse venues</Button>
+          <Button variant="secondary" className="rounded-xl">Browse venues</Button>
         </Link>
       </div>
     </div>

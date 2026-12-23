@@ -432,7 +432,7 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
               </div>
             )}
 
-            <label className="group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 py-8 text-center transition-all duration-150 hover:border-indigo-500 hover:bg-[var(--accent-primary-subtle)]/30 hover:ring-2 hover:ring-indigo-500/20">
+            <label className="group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 py-8 text-center transition-all duration-150 hover:border-indigo-500 hover:bg-[var(--accent-primary-subtle)]/30 hover:ring-2 hover:ring-indigo-500/20 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/25">
               <Upload className="h-6 w-6 text-[var(--ink-tertiary)] transition-colors group-hover:text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
               <span className="mt-2 text-sm font-semibold text-[var(--ink-primary)]">
                 Click to select images

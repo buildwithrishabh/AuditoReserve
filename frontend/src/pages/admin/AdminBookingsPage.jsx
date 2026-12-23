@@ -491,6 +491,20 @@ export default function AdminBookingsPage() {
               <span className="font-mono-num">{formatDate(actionTarget.booking.bookingDate)}</span> (
               {formatTime12h(actionTarget.booking.startTime)} – {formatTime12h(actionTarget.booking.endTime)}).
             </p>
+            <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[var(--ink-tertiary)]">Amount</span>
+                <span className="font-mono-num text-sm font-bold text-[var(--ink-primary)]">
+                  {formatCurrency(actionTarget.booking.totalPrice)}
+                </span>
+              </div>
+              {actionTarget.booking.purpose && (
+                <p className="border-t border-[var(--border-subtle)] pt-1.5 break-words text-[var(--ink-primary)]">
+                  <span className="text-[var(--ink-tertiary)]">Purpose: </span>
+                  {actionTarget.booking.purpose}
+                </p>
+              )}
+            </div>
             {actionTarget.nextStatus === 'cancelled' && (
               <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 text-xs text-[var(--ink-secondary)]">
                 The requester will be notified automatically by email and in-app notification once declined.

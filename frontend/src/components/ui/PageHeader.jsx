@@ -11,7 +11,7 @@ export default function PageHeader({ title, description, breadcrumbs, action, cl
           <nav aria-label="Breadcrumb" className="mb-2 flex flex-wrap items-center gap-1 text-xs text-[var(--ink-tertiary)]">
             {breadcrumbs.map((crumb, idx) => (
               <span key={crumb.label} className="inline-flex items-center gap-1">
-                {idx > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                {idx > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
                 {crumb.to ? (
                   <Link
                     to={crumb.to}

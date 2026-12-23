@@ -474,6 +474,7 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
                     required
                     rows={3}
                     placeholder="e.g., Annual Robotics Symposium keynote and panel discussion"
+                    helper="Briefly describe the event type and expected audience for admin review."
                     value={purpose}
                     onChange={(e) => {
                       setPurpose(e.target.value);

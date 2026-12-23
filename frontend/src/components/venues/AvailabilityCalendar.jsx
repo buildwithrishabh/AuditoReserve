@@ -33,6 +33,7 @@ export default function AvailabilityCalendar({
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [retryCount, setRetryCount] = useState(0);
 
   const monthKey = toMonthKey(currentMonth);
 
@@ -61,7 +62,7 @@ export default function AvailabilityCalendar({
     return () => {
       active = false;
     };
-  }, [auditoriumId, monthKey, refreshKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [auditoriumId, monthKey, refreshKey, retryCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bookingsByDay = useMemo(() => {
     const map = {};
@@ -161,10 +162,19 @@ export default function AvailabilityCalendar({
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-center gap-2 rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-cancelled-ink)]"
+            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-cancelled-ink)]"
           >
-            <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            <span>{error}</span>
+            <span className="inline-flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span>{error}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setRetryCount((c) => c + 1)}
+              className="rounded-lg border border-[var(--status-cancelled-border)] bg-[var(--surface-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--status-cancelled-ink)] transition-colors hover:bg-[var(--status-cancelled-bg)]"
+            >
+              Retry
+            </button>
           </div>
         )}
 

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, MailCheck, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, MailCheck } from 'lucide-react';
 import AuthShell from './AuthShell';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import PasswordInput from '../../components/ui/PasswordInput';
 import { useAuth } from '../../context/AuthContext';
 import { authApi } from '../../api/endpoints';
 import { UNIVERSITY_DOMAIN } from '../../utils/constants';
@@ -17,7 +18,6 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -164,47 +164,20 @@ export default function RegisterPage() {
           error={fieldErrors.email}
         />
 
-        <div className="space-y-1.5">
-          <label htmlFor="register-password" className="block text-sm font-medium text-[var(--ink-primary)]">
-            Password <span className="text-[var(--status-cancelled-ink)]" aria-hidden="true">*</span>
-          </label>
-          <div className="relative">
-            <input
-              id="register-password"
-              type={showPassword ? 'text' : 'password'}
-              name="password"
-              autoComplete="new-password"
-              required
-              placeholder="At least 6 characters"
-              value={password}
-              aria-invalid={Boolean(fieldErrors.password)}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setFieldErrors((p) => ({ ...p, password: undefined }));
-              }}
-              className={`h-10 w-full rounded-lg border bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 ${
-                fieldErrors.password ? 'border-[var(--status-cancelled-ink)]' : 'border-[var(--border-strong)]'
-              }`}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-            >
-              {showPassword ? (
-                <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              )}
-            </button>
-          </div>
-          {fieldErrors.password && (
-            <p role="alert" className="text-xs font-medium text-[var(--status-cancelled-ink)]">
-              {fieldErrors.password}
-            </p>
-          )}
-        </div>
+        <PasswordInput
+          id="register-password"
+          label="Password"
+          name="password"
+          autoComplete="new-password"
+          required
+          placeholder="At least 6 characters"
+          value={password}
+          error={fieldErrors.password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setFieldErrors((p) => ({ ...p, password: undefined }));
+          }}
+        />
 
         <Button
           type="submit"

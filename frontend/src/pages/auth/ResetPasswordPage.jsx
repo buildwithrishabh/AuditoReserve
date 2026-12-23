@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import AuthShell from './AuthShell';
 import Button from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
+import PasswordInput from '../../components/ui/PasswordInput';
 import { authApi } from '../../api/endpoints';
 import { extractErrorMessage } from '../../utils/formatters';
 
@@ -14,8 +14,6 @@ export default function ResetPasswordPage() {
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -83,56 +81,26 @@ export default function ResetPasswordPage() {
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label htmlFor="reset-password" className="block text-sm font-medium text-[var(--ink-primary)]">
-              New password <span className="text-[var(--status-cancelled-ink)]" aria-hidden="true">*</span>
-            </label>
-            <div className="relative">
-              <input
-                id="reset-password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                required
-                placeholder="At least 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> : <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
-              </button>
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="reset-confirm-password" className="block text-sm font-medium text-[var(--ink-primary)]">
-              Confirm new password <span className="text-[var(--status-cancelled-ink)]" aria-hidden="true">*</span>
-            </label>
-            <div className="relative">
-              <input
-                id="reset-confirm-password"
-                type={showConfirmPassword ? 'text' : 'password'}
-                autoComplete="new-password"
-                required
-                placeholder="Re-enter your new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword((prev) => !prev)}
-                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
-              >
-                {showConfirmPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> : <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
-              </button>
-            </div>
-          </div>
+          <PasswordInput
+            id="reset-password"
+            label="New password"
+            autoComplete="new-password"
+            required
+            placeholder="At least 6 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <PasswordInput
+            id="reset-confirm-password"
+            label="Confirm new password"
+            autoComplete="new-password"
+            required
+            placeholder="Re-enter your new password"
+            showLabel="Show confirm password"
+            hideLabel="Hide confirm password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+          />
           <Button type="submit" variant="primary" size="lg" className="w-full rounded-xl" loading={submitting}>
             Update password
           </Button>
