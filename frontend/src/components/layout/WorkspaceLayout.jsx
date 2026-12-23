@@ -193,40 +193,43 @@ export default function WorkspaceLayout({ role = 'student' }) {
           ))}
         </nav>
 
-        {/* User Footer */}
+        {/* User Footer: Single-Row Profile + Sign-Out Icon Button */}
         <div className="border-t border-[var(--border-subtle)] p-3">
-          <Link
-            to={role === 'admin' ? '/admin/profile' : '/student/profile'}
-            title={isNarrow ? `${user?.name || 'Account'} (${roleLabel})` : undefined}
-            className={`flex items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-[var(--surface-subtle)] ${
-              isNarrow ? 'justify-center' : ''
+          <div
+            className={`flex items-center gap-2 ${
+              isNarrow ? 'flex-col' : 'justify-between'
             }`}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-xs font-bold text-white shadow-[var(--shadow-xs)]">
-              {getInitials(user?.name)}
-            </div>
-            {!isNarrow && (
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
-                  {user?.name || 'Account'}
-                </p>
-                <p className="truncate text-xs text-[var(--ink-tertiary)]">{roleLabel}</p>
+            <Link
+              to={role === 'admin' ? '/admin/profile' : '/student/profile'}
+              title={isNarrow ? `${user?.name || 'Account'} (${roleLabel})` : undefined}
+              className={`flex min-w-0 items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-[var(--surface-subtle)] ${
+                isNarrow ? 'justify-center' : 'flex-1'
+              }`}
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-xs font-bold text-white shadow-[var(--shadow-xs)]">
+                {getInitials(user?.name)}
               </div>
-            )}
-          </Link>
+              {!isNarrow && (
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
+                    {user?.name || 'Account'}
+                  </p>
+                  <p className="truncate text-xs text-[var(--ink-tertiary)]">{roleLabel}</p>
+                </div>
+              )}
+            </Link>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            title={isNarrow ? 'Sign out' : undefined}
-            aria-label={isNarrow ? 'Sign out' : undefined}
-            className={`mt-1.5 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[var(--ink-secondary)] transition-colors hover:bg-[var(--status-cancelled-bg)] hover:text-[var(--status-cancelled-ink)] ${
-              isNarrow ? 'justify-center px-0' : ''
-            }`}
-          >
-            <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            {!isNarrow && <span>Sign out</span>}
-          </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign out"
+              aria-label="Sign out"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--status-cancelled-bg)] hover:text-[var(--status-cancelled-ink)]"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -241,9 +244,9 @@ export default function WorkspaceLayout({ role = 'student' }) {
         Skip to main content
       </a>
 
-      {/* Desktop Sidebar with Floating Border Collapse Toggle (Zero Overlap!) */}
+      {/* Desktop Sidebar with Floating Border Collapse Toggle (z-40 sits cleanly above header!) */}
       <aside
-        className={`sticky top-0 hidden h-screen shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-elevated)] transition-[width] duration-200 lg:block ${
+        className={`sticky top-0 z-40 hidden h-screen shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-elevated)] transition-[width] duration-200 lg:block ${
           collapsed ? 'w-[76px]' : 'w-64'
         }`}
       >
@@ -254,7 +257,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
           onClick={() => setCollapsed((prev) => !prev)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="absolute -right-3.5 top-5 z-40 inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition-all duration-200 hover:scale-105 hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
+          className="absolute -right-3.5 top-5 z-50 inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition-all duration-200 hover:scale-105 hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
         >
           <ChevronLeft
             className={`h-4 w-4 transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`}

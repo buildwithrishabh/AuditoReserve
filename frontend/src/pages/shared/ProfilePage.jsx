@@ -124,18 +124,18 @@ export default function ProfilePage() {
 
       {/* Password & Security Card */}
       <section className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center">
-        <div>
+        <div className="min-w-0 max-w-md">
           <h3 className="text-sm font-bold text-[var(--ink-primary)]">Password & security</h3>
           <p className="mt-1 text-sm text-[var(--ink-secondary)]">
             Reset your password via a 10-minute email verification link without leaving this page.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Button variant="secondary" size="md" className="rounded-xl" onClick={openResetModal}>
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
+          <Button variant="secondary" size="md" className="rounded-xl whitespace-nowrap" onClick={openResetModal}>
             <KeyRound className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Reset password
           </Button>
-          <Button variant="dangerOutline" size="md" className="rounded-xl" onClick={handleLogout}>
+          <Button variant="dangerOutline" size="md" className="rounded-xl whitespace-nowrap" onClick={handleLogout}>
             <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Sign out
           </Button>
