@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Calendar, Search, ShieldCheck, Clock, FileCheck2 } from 'lucide-react';
+import { Calendar, Search, ShieldCheck, Clock, FileCheck2, ArrowRight } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage, toDateKey } from '../../utils/formatters';
 import { useAuth } from '../../context/AuthContext';
@@ -59,15 +59,15 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Search-first booking hero */}
+      {/* Light-First Search Hero */}
       <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <div className="max-w-3xl">
-            <h1 className="text-4xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-5xl lg:text-[3.5rem] lg:leading-[1.08]">
-              Book campus auditoriums without the back-and-forth.
+            <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-5xl sm:leading-[1.1]">
+              Reserve campus auditoriums with live availability.
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
-              See which dates are open, request your slot online, get notified when facilities approve it, and pay securely to lock it in.
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)]">
+              Compare seating capacity, equipment, and hourly rates. Check open dates before submitting, track approvals in real time, and download official PDF receipts.
             </p>
           </div>
 
@@ -121,25 +121,25 @@ export default function HomePage() {
             </div>
           </form>
 
-          {/* Compact Trust Strip */}
+          {/* Trust indicators */}
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-[var(--ink-secondary)]">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-[var(--status-confirmed-ink)]" aria-hidden="true" />
-              No double-booking conflicts
+              <ShieldCheck className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
+              Server-verified conflict protection
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-              12-hour payment hold after approval
+              12-hour payment hold on approval
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <FileCheck2 className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-              Instant PDF receipts
+              <FileCheck2 className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
+              Verified PDF receipts
             </span>
           </div>
         </div>
       </section>
 
-      {/* Venues Grid */}
+      {/* Venues Gallery */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
@@ -147,20 +147,21 @@ export default function HomePage() {
               Available auditoriums
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Compare seating capacity, hourly pricing, and equipment before you request.
+              Explore campus halls with transparent hourly pricing and installed amenities.
             </p>
           </div>
           <Link
             to="/auditoriums"
-            className="text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
           >
             Browse all venues
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
         <div className="mt-8">
           {loading ? (
-            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((idx) => (
                 <VenueCardSkeleton key={idx} />
               ))}
@@ -169,7 +170,7 @@ export default function HomePage() {
             <ErrorState title="Could not load auditoriums" message={error} onRetry={loadVenues} />
           ) : featured.length === 0 ? (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-6 py-14 text-center">
-              <p className="text-sm font-medium text-[var(--ink-primary)]">
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 No auditoriums have been added yet
               </p>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
@@ -177,7 +178,7 @@ export default function HomePage() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((venue) => (
                 <VenueCard key={venue._id} venue={venue} />
               ))}
@@ -186,7 +187,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Clean How Booking Works Band */}
+      {/* Three-Step Booking Flow */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
@@ -195,9 +196,9 @@ export default function HomePage() {
                 How booking works
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Three straightforward steps from checking open dates to getting your confirmed hall receipt.
+                A clear sequence from checking open dates to downloading your official booking receipt.
               </p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-5 flex flex-wrap gap-2.5">
                 <Link to={isAuthenticated ? workspacePath : '/register'}>
                   <Button variant="primary">
                     {isAuthenticated ? 'Open dashboard' : 'Get started'}
@@ -212,40 +213,40 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 lg:col-span-8">
-              <div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-primary-subtle)] text-sm font-bold text-[var(--accent-primary)]">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-3 lg:col-span-8">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary-subtle)] text-sm font-bold text-[var(--accent-primary)]">
                   1
-                </div>
+                </span>
                 <h3 className="mt-3 text-base font-semibold text-[var(--ink-primary)]">
-                  Pick a free slot
+                  Check open slots
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Check the live monthly calendar to avoid already approved or confirmed events.
+                  Review the live monthly calendar to avoid already approved or confirmed reservations.
                 </p>
               </div>
 
-              <div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-primary-subtle)] text-sm font-bold text-[var(--accent-primary)]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-secondary-subtle)] text-sm font-bold text-[var(--accent-secondary)]">
                   2
-                </div>
+                </span>
                 <h3 className="mt-3 text-base font-semibold text-[var(--ink-primary)]">
-                  Request approval
+                  Submit for review
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Submit your event details. Up to 3 pending requests are allowed per student account.
+                  Send your event details. Up to 3 pending requests are allowed per student account.
                 </p>
               </div>
 
-              <div>
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-primary-subtle)] text-sm font-bold text-[var(--accent-primary)]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--status-confirmed-bg)] text-sm font-bold text-[var(--status-confirmed-ink)]">
                   3
-                </div>
+                </span>
                 <h3 className="mt-3 text-base font-semibold text-[var(--ink-primary)]">
                   Pay & download receipt
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Once approved, pay within 12 hours via Razorpay to lock the hall and get your PDF receipt.
+                  Once approved, pay within 12 hours via Razorpay to lock the hall and download your PDF.
                 </p>
               </div>
             </div>

@@ -85,7 +85,7 @@ export default function Modal({
       aria-describedby={description ? descriptionId : undefined}
     >
       <div
-        className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-[var(--overlay-backdrop)] backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />

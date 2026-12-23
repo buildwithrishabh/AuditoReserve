@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, Receipt, CreditCard, XCircle, CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Receipt, CreditCard, XCircle, CalendarDays } from 'lucide-react';
 import { bookingApi } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
 import { BOOKING_STATUS, STATUS_FILTERS } from '../../utils/constants';
@@ -16,6 +16,8 @@ import {
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
+import PageHeader from '../../components/ui/PageHeader';
+import Pagination from '../../components/ui/Pagination';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 import ReceiptModal from '../../components/bookings/ReceiptModal';
 
@@ -108,21 +110,17 @@ export default function MyBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-            My bookings
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Review every reservation request, pay approved holds, cancel eligible slots, or download receipts.
-          </p>
-        </div>
-        <Link to="/student/auditoriums">
-          <Button variant="primary" size="sm">
-            New booking request
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title="My bookings"
+        description="Review every reservation request, pay approved holds, cancel eligible slots, or download receipts."
+        action={
+          <Link to="/student/auditoriums">
+            <Button variant="primary" size="sm">
+              New booking request
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Filters */}
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 sm:grid-cols-12">
@@ -196,7 +194,7 @@ export default function MyBookingsPage() {
       ) : (
         <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
           {/* Desktop Table */}
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 text-xs font-medium text-[var(--ink-secondary)]">
                 <tr>
@@ -288,8 +286,8 @@ export default function MyBookingsPage() {
             </table>
           </div>
 
-          {/* Mobile Card List */}
-          <div className="divide-y divide-[var(--border-subtle)] md:hidden">
+          {/* Mobile & Tablet Card List */}
+          <div className="divide-y divide-[var(--border-subtle)] lg:hidden">
             {visibleBookings.map((booking) => (
               <div key={booking._id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
@@ -332,34 +330,12 @@ export default function MyBookingsPage() {
             ))}
           </div>
 
-          {/* Pagination */}
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)]">
-              <span className="font-mono-num">
-                Page {pagination.page} of {pagination.totalPages} ({pagination.totalItems} total)
-              </span>
-              <div className="flex gap-1.5">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  Prev
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page >= pagination.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-          )}
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            onPageChange={setPage}
+          />
         </div>
       )}
 

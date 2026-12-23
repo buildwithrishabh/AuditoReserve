@@ -3,6 +3,7 @@ import { BadgeCheck, LogOut, KeyRound, Shield } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getInitials } from '../../utils/formatters';
 import Button from '../../components/ui/Button';
+import PageHeader from '../../components/ui/PageHeader';
 
 export default function ProfilePage() {
   const { user, logout } = useAuth();
@@ -15,14 +16,10 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="border-b border-[var(--border-subtle)] pb-5">
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-          Account & session
-        </h1>
-        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          Your institutional identity and active sign-in controls.
-        </p>
-      </div>
+      <PageHeader
+        title="Account & session"
+        description="Your institutional identity and active sign-in controls."
+      />
 
       <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6">
         <div className="flex flex-wrap items-center gap-4 border-b border-[var(--border-subtle)] pb-6">

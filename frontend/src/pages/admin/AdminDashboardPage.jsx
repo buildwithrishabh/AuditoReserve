@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, PlusCircle, ClipboardList, Building2, CalendarDays } from 'lucide-react';
+import { ArrowRight, PlusCircle, ClipboardList, Building2, CalendarDays, Clock, IndianRupee } from 'lucide-react';
 import { auditoriumApi, bookingApi } from '../../api/endpoints';
 import {
   extractErrorMessage,
@@ -12,6 +12,8 @@ import {
 } from '../../utils/formatters';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
+import PageHeader from '../../components/ui/PageHeader';
+import StatCard from '../../components/ui/StatCard';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 
 export default function AdminDashboardPage() {
@@ -76,68 +78,62 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-            Operations overview
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Monitor pending requests, confirmed schedule load, and campus venue inventory.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link to="/admin/bookings">
-            <Button variant="secondary" size="sm">
-              <ClipboardList className="h-4 w-4" aria-hidden="true" />
-              Review queue
-            </Button>
-          </Link>
-          <Link to="/admin/auditoriums/new">
-            <Button variant="primary" size="sm">
-              <PlusCircle className="h-4 w-4" aria-hidden="true" />
-              Add auditorium
-            </Button>
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="Operations overview"
+        description="Monitor pending requests, confirmed schedule load, and campus venue inventory."
+        action={
+          <>
+            <Link to="/admin/bookings">
+              <Button variant="secondary" size="sm">
+                <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                Review queue
+              </Button>
+            </Link>
+            <Link to="/admin/auditoriums/new">
+              <Button variant="primary" size="sm">
+                <PlusCircle className="h-4 w-4" aria-hidden="true" />
+                Add auditorium
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {/* Real Operational Metrics */}
       <div>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4">
-            <dt className="text-xs font-medium text-[var(--ink-secondary)]">Pending Review</dt>
-            <dd className="font-mono-num mt-1.5 text-2xl font-semibold text-[var(--status-pending-ink)]">
-              {loading ? '—' : metrics.pending}
-            </dd>
-            <p className="mt-0.5 text-[11px] text-[var(--ink-tertiary)]">Needs action</p>
-          </div>
-
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4">
-            <dt className="text-xs font-medium text-[var(--ink-secondary)]">Awaiting Payment</dt>
-            <dd className="font-mono-num mt-1.5 text-2xl font-semibold text-[var(--status-approved-ink)]">
-              {loading ? '—' : metrics.approved}
-            </dd>
-            <p className="mt-0.5 text-[11px] text-[var(--ink-tertiary)]">Approved holds</p>
-          </div>
-
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4">
-            <dt className="text-xs font-medium text-[var(--ink-secondary)]">Confirmed Value</dt>
-            <dd className="font-mono-num mt-1.5 text-2xl font-semibold text-[var(--ink-primary)]">
-              {loading ? '—' : formatCurrency(metrics.confirmedValue)}
-            </dd>
-            <p className="mt-0.5 text-[11px] text-[var(--ink-tertiary)]">
-              {loading ? '' : `${metrics.confirmed} confirmed booking${metrics.confirmed === 1 ? '' : 's'}`}
-            </p>
-          </div>
-
-          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4">
-            <dt className="text-xs font-medium text-[var(--ink-secondary)]">Active Venues</dt>
-            <dd className="font-mono-num mt-1.5 text-2xl font-semibold text-[var(--ink-primary)]">
-              {loading ? '—' : venues.length}
-            </dd>
-            <p className="mt-0.5 text-[11px] text-[var(--ink-tertiary)]">Listed on portal</p>
-          </div>
+        <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+          <StatCard
+            label="Pending review"
+            value={metrics.pending}
+            hint="Needs decision"
+            icon={ClipboardList}
+            tone="violet"
+            loading={loading}
+          />
+          <StatCard
+            label="Awaiting payment"
+            value={metrics.approved}
+            hint="Approved holds"
+            icon={Clock}
+            tone="warning"
+            loading={loading}
+          />
+          <StatCard
+            label="Confirmed value"
+            value={formatCurrency(metrics.confirmedValue)}
+            hint={loading ? '' : `${metrics.confirmed} confirmed booking${metrics.confirmed === 1 ? '' : 's'}`}
+            icon={IndianRupee}
+            tone="success"
+            loading={loading}
+          />
+          <StatCard
+            label="Active venues"
+            value={venues.length}
+            hint="Listed on portal"
+            icon={Building2}
+            tone="teal"
+            loading={loading}
+          />
         </dl>
         {isTruncated && (
           <p className="mt-2 text-xs text-[var(--ink-tertiary)]">

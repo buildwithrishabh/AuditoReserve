@@ -34,7 +34,7 @@ export default function PublicLayout() {
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/92 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="shrink-0 rounded-lg focus-visible:outline-2" aria-label="AuditoReserve home">
             <BrandMark />
@@ -46,10 +46,10 @@ export default function PublicLayout() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                  `rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[var(--surface-subtle)] text-[var(--ink-primary)]'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]/60 hover:text-[var(--ink-primary)]'
+                      ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
                   }`
                 }
               >
@@ -82,7 +82,7 @@ export default function PublicLayout() {
                 </Link>
                 <Link to="/register">
                   <Button variant="primary" size="sm">
-                    Sign up
+                    Get started
                   </Button>
                 </Link>
               </>
@@ -147,7 +147,7 @@ export default function PublicLayout() {
                   </Link>
                   <Link to="/register" onClick={() => setMobileOpen(false)}>
                     <Button className="w-full" variant="primary">
-                      Sign up
+                      Get started
                     </Button>
                   </Link>
                 </>
@@ -167,7 +167,7 @@ export default function PublicLayout() {
             <div className="md:col-span-5">
               <BrandMark />
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Check real-time hall availability, send booking requests, pay online, and download verified PDF receipts for campus events.
+                Check real-time hall availability, submit booking requests, pay securely online, and download verified PDF receipts for campus events.
               </p>
             </div>
 
@@ -175,17 +175,17 @@ export default function PublicLayout() {
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Explore</h3>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
                     Auditoriums
                   </Link>
                 </li>
                 <li>
-                  <Link to="/availability" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                  <Link to="/availability" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
                     Availability calendar
                   </Link>
                 </li>
                 <li>
-                  <Link to="/how-it-works" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                  <Link to="/how-it-works" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
                     How it works
                   </Link>
                 </li>
@@ -196,17 +196,17 @@ export default function PublicLayout() {
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Account</h3>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link to="/login" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                  <Link to="/login" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
                     Sign in
                   </Link>
                 </li>
                 <li>
-                  <Link to="/register" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                  <Link to="/register" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
                     Create account
                   </Link>
                 </li>
                 <li>
-                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
                     Reset password
                   </Link>
                 </li>

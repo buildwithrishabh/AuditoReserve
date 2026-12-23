@@ -7,6 +7,7 @@ import { extractErrorMessage, formatCurrency } from '../../utils/formatters';
 import Button from '../../components/ui/Button';
 import VenueImage from '../../components/ui/VenueImage';
 import Modal from '../../components/ui/Modal';
+import PageHeader from '../../components/ui/PageHeader';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 
 export default function AdminAuditoriumsPage() {
@@ -51,22 +52,18 @@ export default function AdminAuditoriumsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-            Auditorium inventory
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Manage published halls, seating capacities, hourly tariffs, amenities, and venue imagery.
-          </p>
-        </div>
-        <Link to="/admin/auditoriums/new">
-          <Button variant="primary">
-            <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            Add auditorium
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title="Auditorium inventory"
+        description="Manage published halls, seating capacities, hourly tariffs, amenities, and venue imagery."
+        action={
+          <Link to="/admin/auditoriums/new">
+            <Button variant="primary">
+              <PlusCircle className="h-4 w-4" aria-hidden="true" />
+              Add auditorium
+            </Button>
+          </Link>
+        }
+      />
 
       {loading ? (
         <TableSkeleton rows={4} />

@@ -3,120 +3,141 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   AuditoReserve Design Tokens
-   Real-world venue booking aesthetic: Daylight White, Crisp Slate, Cobalt Blue
-   Single typeface family (DM Sans) with tabular-nums for aligned schedules & prices.
+   AuditoReserve Design System
+   Light-First Palette: Warm Ivory (#F7F6F2) + Crisp White (#FFFFFF)
+   Primary Accent: Refined Violet (#7057D9) | Secondary Teal (#168B83)
+   Dedicated Dark Mode: Deep Charcoal-Violet (#12121A / #191924)
    ========================================================================== */
 
 :root {
-  /* Surfaces */
-  --surface-canvas: #f6f7f9;
-  --surface-elevated: #ffffff;
-  --surface-subtle: #eef0f4;
-  --surface-inset: #e5e7eb;
-  --surface-inverse: #111827;
+  color-scheme: light;
 
-  /* Ink */
-  --ink-primary: #111827;
-  --ink-secondary: #4b5563;
-  --ink-tertiary: #6b7280;
+  /* Surfaces */
+  --surface-canvas: #f7f6f2;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #efeef3;
+  --surface-inset: #e6e4ec;
+  --surface-inverse: #20212b;
+
+  /* Typography Ink */
+  --ink-primary: #20212b;
+  --ink-secondary: #5e5f6e;
+  --ink-tertiary: #757685;
   --ink-inverse: #ffffff;
 
   /* Borders */
-  --border-subtle: #e5e7eb;
-  --border-strong: #d1d5db;
-  --border-focus: #1d4ed8;
+  --border-subtle: #e8e6e1;
+  --border-strong: #d5d2ca;
+  --border-focus: #7057d9;
 
-  /* Brand Accent (Signal Cobalt) */
-  --accent-primary: #1d4ed8;
-  --accent-primary-hover: #1e40af;
-  --accent-primary-subtle: #eff6ff;
+  /* Brand Accents */
+  --accent-primary: #7057d9;
+  --accent-primary-hover: #5d46c2;
+  --accent-primary-subtle: #f1eeff;
+  --accent-primary-border: #d7cefa;
   --accent-primary-ink: #ffffff;
 
-  /* Highlight */
-  --accent-brass: #b45309;
-  --accent-brass-subtle: #fffbeb;
+  --accent-secondary: #168b83;
+  --accent-secondary-subtle: #e9f6f5;
+  --accent-secondary-border: #bce2de;
 
-  /* Semantic Status */
-  --status-pending-bg: #eff6ff;
-  --status-pending-border: #bfdbfe;
-  --status-pending-ink: #1d4ed8;
+  /* Semantic Status (Accessible contrast >= 4.5:1 on both bg and text) */
+  --status-pending-bg: #f1eeff;
+  --status-pending-border: #d4cbfa;
+  --status-pending-ink: #573ec4;
 
-  --status-approved-bg: #fffbeb;
-  --status-approved-border: #fde68a;
-  --status-approved-ink: #b45309;
+  --status-approved-bg: #fdf5e7;
+  --status-approved-border: #f0d5a3;
+  --status-approved-ink: #996210;
 
-  --status-confirmed-bg: #ecfdf5;
-  --status-confirmed-border: #a7f3d0;
-  --status-confirmed-ink: #047857;
+  --status-confirmed-bg: #e9f6f1;
+  --status-confirmed-border: #b6e0cf;
+  --status-confirmed-ink: #116f51;
 
-  --status-cancelled-bg: #fef2f2;
-  --status-cancelled-border: #fecaca;
-  --status-cancelled-ink: #b91c1c;
+  --status-cancelled-bg: #fdecef;
+  --status-cancelled-border: #f4c2c7;
+  --status-cancelled-ink: #b6323c;
 
-  /* Typography */
-  --font-display: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --danger-solid: #c93b46;
+  --danger-solid-hover: #b12f39;
+  --danger-solid-ink: #ffffff;
 
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
-  --shadow-sm: 0 2px 8px rgba(17, 24, 39, 0.05), 0 1px 2px rgba(17, 24, 39, 0.03);
-  --shadow-md: 0 12px 32px rgba(17, 24, 39, 0.08), 0 2px 8px rgba(17, 24, 39, 0.04);
-  --shadow-lg: 0 20px 50px rgba(17, 24, 39, 0.14);
+  /* Modal / drawer backdrop */
+  --overlay-backdrop: rgba(32, 33, 43, 0.42);
+
+  /* Font */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Elevation — reserved for floating elements */
+  --shadow-xs: 0 1px 2px rgba(32, 33, 43, 0.04);
+  --shadow-sm: 0 4px 12px rgba(32, 33, 43, 0.06), 0 1px 3px rgba(32, 33, 43, 0.04);
+  --shadow-md: 0 12px 30px rgba(32, 33, 43, 0.08), 0 2px 8px rgba(32, 33, 43, 0.04);
+  --shadow-lg: 0 20px 48px rgba(32, 33, 43, 0.14);
 }
 
 .dark {
-  /* Surfaces — Deep Navy-Slate */
-  --surface-canvas: #0b0f19;
-  --surface-elevated: #111827;
-  --surface-subtle: #1f2937;
-  --surface-inset: #273244;
-  --surface-inverse: #f9fafb;
+  color-scheme: dark;
+
+  /* Surfaces — Dedicated deep slate-violet palette (never inverted) */
+  --surface-canvas: #12121a;
+  --surface-elevated: #191924;
+  --surface-subtle: #222230;
+  --surface-inset: #2a2a3b;
+  --surface-inverse: #f3f2f7;
 
   /* Ink */
-  --ink-primary: #f9fafb;
-  --ink-secondary: #9ca3af;
-  --ink-tertiary: #6b7280;
-  --ink-inverse: #111827;
+  --ink-primary: #f3f2f7;
+  --ink-secondary: #a8a8be;
+  --ink-tertiary: #7f7f96;
+  --ink-inverse: #12121a;
 
   /* Borders */
-  --border-subtle: #1f2937;
-  --border-strong: #374151;
-  --border-focus: #60a5fa;
+  --border-subtle: #2a2a3a;
+  --border-strong: #3a3a4f;
+  --border-focus: #937ef2;
 
-  /* Brand Accent */
-  --accent-primary: #3b82f6;
-  --accent-primary-hover: #60a5fa;
-  --accent-primary-subtle: #172554;
+  /* Brand Accents */
+  --accent-primary: #8a72ee;
+  --accent-primary-hover: #9f8bf3;
+  --accent-primary-subtle: #231e3d;
+  --accent-primary-border: #3d336e;
   --accent-primary-ink: #ffffff;
 
-  /* Highlight */
-  --accent-brass: #f59e0b;
-  --accent-brass-subtle: #2b1d07;
+  --accent-secondary: #2cb8ae;
+  --accent-secondary-subtle: #112b29;
+  --accent-secondary-border: #1e4d49;
 
   /* Semantic Status */
-  --status-pending-bg: #172554;
-  --status-pending-border: #1e3a8a;
-  --status-pending-ink: #93c5fd;
+  --status-pending-bg: #231e3d;
+  --status-pending-border: #3f3570;
+  --status-pending-ink: #c4b8fc;
 
-  --status-approved-bg: #2a1c08;
-  --status-approved-border: #78350f;
-  --status-approved-ink: #fcd34d;
+  --status-approved-bg: #2b2111;
+  --status-approved-border: #5c431c;
+  --status-approved-ink: #f6c978;
 
-  --status-confirmed-bg: #052e16;
-  --status-confirmed-border: #14532d;
-  --status-confirmed-ink: #6ee7b7;
+  --status-confirmed-bg: #112a21;
+  --status-confirmed-border: #1e523f;
+  --status-confirmed-ink: #72e0b6;
 
-  --status-cancelled-bg: #2c1010;
-  --status-cancelled-border: #7f1d1d;
-  --status-cancelled-ink: #fca5a5;
+  --status-cancelled-bg: #2e161a;
+  --status-cancelled-border: #632831;
+  --status-cancelled-ink: #f79ca4;
+
+  --danger-solid: #c93f4b;
+  --danger-solid-hover: #d8505c;
+  --danger-solid-ink: #ffffff;
+
+  /* Modal / drawer backdrop */
+  --overlay-backdrop: rgba(6, 6, 10, 0.68);
 
   /* Elevation */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.65);
 }
 
 @layer base {
@@ -135,22 +156,16 @@
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     font-size: 15px;
-    line-height: 1.5;
-    overflow-x: hidden;
+    line-height: 1.55;
+    overflow-x: clip;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
-    letter-spacing: -0.028em;
-  }
-
-  .font-sans-ui {
+  h1, h2, h3 {
     font-family: var(--font-sans);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.025em;
   }
 
   .font-mono-num {
-    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
   }
 
@@ -165,6 +180,13 @@
 
   button:disabled, input:disabled, select:disabled, textarea:disabled {
     cursor: not-allowed;
+  }
+
+  /* Ensure native dropdown popups and options respect active theme */
+  select option,
+  select optgroup {
+    background-color: var(--surface-elevated);
+    color: var(--ink-primary);
   }
 }
 
@@ -197,10 +219,10 @@
   animation: shimmer 1.5s ease-in-out infinite;
 }
 
-@keyframes modalIn {
+@keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(6px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -209,7 +231,7 @@
 }
 
 .animate-fade-in {
-  animation: modalIn 0.16s ease-out both;
+  animation: fadeInScale 0.16s ease-out both;
 }
 
 @media print {

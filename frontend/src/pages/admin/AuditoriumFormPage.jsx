@@ -369,7 +369,7 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
                       type="button"
                       onClick={() => removeAmenity(item)}
                       aria-label={`Remove ${item}`}
-                      className="rounded hover:bg-black/10"
+                      className="rounded hover:bg-[var(--accent-primary)]/15"
                     >
                       <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

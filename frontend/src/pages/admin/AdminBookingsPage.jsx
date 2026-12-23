@@ -5,8 +5,6 @@ import {
   CheckCircle2,
   XCircle,
   Receipt,
-  ChevronLeft,
-  ChevronRight,
   ClipboardList,
 } from 'lucide-react';
 import { auditoriumApi, bookingApi } from '../../api/endpoints';
@@ -23,6 +21,8 @@ import {
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
+import PageHeader from '../../components/ui/PageHeader';
+import Pagination from '../../components/ui/Pagination';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 import ReceiptModal from '../../components/bookings/ReceiptModal';
 
@@ -123,14 +123,10 @@ export default function AdminBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="border-b border-[var(--border-subtle)] pb-5">
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-          Booking management
-        </h1>
-        <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-          Review pending requests, inspect details, approve slots to trigger 12-hour Razorpay payment holds, or decline requests.
-        </p>
-      </div>
+      <PageHeader
+        title="Booking management"
+        description="Review pending requests, inspect details, approve slots to trigger 12-hour payment holds, or decline requests."
+      />
 
       {/* Filter Bar */}
       <div className="grid grid-cols-1 gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 sm:grid-cols-12">
@@ -344,33 +340,12 @@ export default function AdminBookingsPage() {
             ))}
           </div>
 
-          {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-3 text-xs text-[var(--ink-secondary)]">
-              <span className="font-mono-num">
-                Page {pagination.page} of {pagination.totalPages} ({pagination.totalItems} total)
-              </span>
-              <div className="flex gap-1.5">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  Prev
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  disabled={page >= pagination.totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              </div>
-            </div>
-          )}
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            onPageChange={setPage}
+          />
         </div>
       )}
 

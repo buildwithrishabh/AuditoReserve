@@ -192,14 +192,22 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to auditoriums
         </Link>
-        {isAdmin && (
-          <Link to={`/admin/auditoriums/${venue._id}/edit`}>
-            <Button variant="secondary" size="sm">
-              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-              Edit venue
-            </Button>
-          </Link>
-        )}
+        <div className="flex items-center gap-2">
+          <a
+            href="#booking-panel"
+            className="inline-flex h-8 items-center rounded-lg bg-[var(--accent-primary)] px-3 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] lg:hidden"
+          >
+            Request booking
+          </a>
+          {isAdmin && (
+            <Link to={`/admin/auditoriums/${venue._id}/edit`}>
+              <Button variant="secondary" size="sm">
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                Edit venue
+              </Button>
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Main Split Grid */}
@@ -212,7 +220,7 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
               <VenueImage src={activeImage} alt={venue.name} aspect="aspect-[16/10]" />
             </div>
             {images.length > 1 && (
-              <div className="grid grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-2.5">
                 {images.map((img, idx) => (
                   <button
                     key={img + idx}
@@ -298,7 +306,7 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
         </div>
 
         {/* Right: Sticky Booking Panel */}
-        <aside className="lg:col-span-5">
+        <aside id="booking-panel" className="scroll-mt-20 lg:col-span-5">
           <div className="sticky top-24 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-sm)]">
             <h2 className="text-xl font-semibold tracking-tight text-[var(--ink-primary)]">
               Request this venue
@@ -368,7 +376,7 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
                   error={fieldErrors.bookingDate}
                 />
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Select
                     label="Start time"
                     required

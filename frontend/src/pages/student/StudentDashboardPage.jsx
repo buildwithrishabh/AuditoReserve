@@ -7,6 +7,8 @@ import {
   AlertTriangle,
   Clock,
   Receipt,
+  CheckCircle2,
+  XCircle,
 } from 'lucide-react';
 import { bookingApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
@@ -20,6 +22,8 @@ import {
 } from '../../utils/formatters';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
+import PageHeader from '../../components/ui/PageHeader';
+import StatCard from '../../components/ui/StatCard';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 import ReceiptModal from '../../components/bookings/ReceiptModal';
 
@@ -78,23 +82,18 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-            Welcome back, {user?.name?.split(' ')[0] || 'Student'}
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            Track active requests, upcoming venue slots, and pending payment deadlines.
-          </p>
-        </div>
-        <Link to="/student/auditoriums">
-          <Button variant="primary">
-            <Building2 className="h-4 w-4" aria-hidden="true" />
-            Book an auditorium
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title={`Welcome back, ${user?.name?.split(' ')[0] || 'Student'}`}
+        description="Track active requests, upcoming venue slots, and pending payment deadlines."
+        action={
+          <Link to="/student/auditoriums">
+            <Button variant="primary">
+              <Building2 className="h-4 w-4" aria-hidden="true" />
+              Book an auditorium
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Urgent Payment Due Banner */}
       {paymentDueList.length > 0 && (
@@ -150,24 +149,39 @@ export default function StudentDashboardPage() {
       )}
 
       {/* Status Summary Row */}
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {[
-          { label: 'Pending Review', value: stats.pending, hint: 'Max 3 active' },
-          { label: 'Payment Due', value: stats.approved, hint: '12h deadline' },
-          { label: 'Confirmed', value: stats.confirmed, hint: 'Receipt ready' },
-          { label: 'Cancelled', value: stats.cancelled, hint: 'Past / declined' },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4"
-          >
-            <dt className="text-xs font-medium text-[var(--ink-secondary)]">{item.label}</dt>
-            <dd className="font-mono-num mt-1.5 text-2xl font-semibold text-[var(--ink-primary)]">
-              {loading ? '—' : item.value}
-            </dd>
-            <p className="mt-0.5 text-[11px] text-[var(--ink-tertiary)]">{item.hint}</p>
-          </div>
-        ))}
+      <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+        <StatCard
+          label="Pending review"
+          value={stats.pending}
+          hint="Max 3 active"
+          icon={Clock}
+          tone="violet"
+          loading={loading}
+        />
+        <StatCard
+          label="Payment due"
+          value={stats.approved}
+          hint="12-hour hold"
+          icon={AlertTriangle}
+          tone="warning"
+          loading={loading}
+        />
+        <StatCard
+          label="Confirmed"
+          value={stats.confirmed}
+          hint="Receipt ready"
+          icon={CheckCircle2}
+          tone="success"
+          loading={loading}
+        />
+        <StatCard
+          label="Cancelled"
+          value={stats.cancelled}
+          hint="Declined or expired"
+          icon={XCircle}
+          tone="danger"
+          loading={loading}
+        />
       </dl>
 
       {/* Upcoming Reservations */}

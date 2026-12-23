@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { extractErrorMessage, formatRelativeTime } from '../../utils/formatters';
 import Button from '../../components/ui/Button';
+import PageHeader from '../../components/ui/PageHeader';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 
 export default function NotificationsPage() {
@@ -85,24 +86,22 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-            Notifications
-          </h1>
-          <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-            {unreadCount > 0
-              ? `You have ${unreadCount} unread update${unreadCount > 1 ? 's' : ''}.`
-              : 'All booking and payment updates are caught up.'}
-          </p>
-        </div>
-        {unreadCount > 0 && (
-          <Button variant="secondary" size="sm" loading={markingAll} onClick={handleMarkAll}>
-            <CheckCheck className="h-4 w-4" aria-hidden="true" />
-            Mark all as read
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Notifications"
+        description={
+          unreadCount > 0
+            ? `You have ${unreadCount} unread update${unreadCount > 1 ? 's' : ''}.`
+            : 'All booking and payment updates are caught up.'
+        }
+        action={
+          unreadCount > 0 && (
+            <Button variant="secondary" size="sm" loading={markingAll} onClick={handleMarkAll}>
+              <CheckCheck className="h-4 w-4" aria-hidden="true" />
+              Mark all as read
+            </Button>
+          )
+        }
+      />
 
       {loading ? (
         <TableSkeleton rows={5} />
@@ -173,7 +172,7 @@ export default function NotificationsPage() {
                     disabled={busyId === item._id}
                     onClick={() => handleDelete(item._id)}
                     aria-label="Delete notification"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--status-cancelled-bg)] hover:text-[var(--status-cancelled-ink)]"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--status-cancelled-bg)] hover:text-[var(--status-cancelled-ink)]"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>

@@ -87,7 +87,7 @@ export default function PaymentPage() {
         email: user?.email || '',
       },
       theme: {
-        color: '#0F4C5C',
+        color: '#7057D9',
       },
       handler: async (response) => {
         setPaying(false);

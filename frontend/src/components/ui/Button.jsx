@@ -10,7 +10,7 @@ const VARIANTS = {
   ghost:
     'bg-transparent text-[var(--ink-secondary)] border border-transparent hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]',
   danger:
-    'bg-[var(--status-cancelled-ink)] text-white border border-transparent hover:opacity-90 active:scale-[0.99]',
+    'bg-[var(--danger-solid)] text-[var(--danger-solid-ink)] border border-transparent hover:bg-[var(--danger-solid-hover)] active:scale-[0.99]',
   dangerOutline:
     'bg-transparent text-[var(--status-cancelled-ink)] border border-[var(--status-cancelled-border)] hover:bg-[var(--status-cancelled-bg)]',
 };

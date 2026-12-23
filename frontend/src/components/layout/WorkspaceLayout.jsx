@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -21,21 +21,41 @@ import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { getInitials } from '../../utils/formatters';
 
-const STUDENT_NAV = [
-  { to: '/student/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { to: '/student/auditoriums', label: 'Auditoriums', icon: Building2 },
-  { to: '/student/my-bookings', label: 'My bookings', icon: CalendarDays },
-  { to: '/student/notifications', label: 'Notifications', icon: Bell, showBadge: true },
-  { to: '/student/profile', label: 'Account', icon: UserCircle2 },
+const STUDENT_GROUPS = [
+  {
+    label: 'Workspace',
+    items: [
+      { to: '/student/dashboard', label: 'Overview', icon: LayoutDashboard },
+      { to: '/student/auditoriums', label: 'Auditoriums', icon: Building2 },
+      { to: '/student/my-bookings', label: 'My bookings', icon: CalendarDays },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { to: '/student/notifications', label: 'Notifications', icon: Bell, showBadge: true },
+      { to: '/student/profile', label: 'Profile & session', icon: UserCircle2 },
+    ],
+  },
 ];
 
-const ADMIN_NAV = [
-  { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard },
-  { to: '/admin/bookings', label: 'Bookings', icon: ClipboardList },
-  { to: '/admin/auditoriums', label: 'Auditoriums', icon: Building2 },
-  { to: '/admin/auditoriums/new', label: 'Add venue', icon: PlusCircle },
-  { to: '/admin/notifications', label: 'Notifications', icon: Bell, showBadge: true },
-  { to: '/admin/profile', label: 'Account', icon: UserCircle2 },
+const ADMIN_GROUPS = [
+  {
+    label: 'Operations',
+    items: [
+      { to: '/admin/dashboard', label: 'Overview', icon: LayoutDashboard },
+      { to: '/admin/bookings', label: 'Bookings', icon: ClipboardList },
+      { to: '/admin/auditoriums', label: 'Auditoriums', icon: Building2 },
+      { to: '/admin/auditoriums/new', label: 'Add venue', icon: PlusCircle },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { to: '/admin/notifications', label: 'Notifications', icon: Bell, showBadge: true },
+      { to: '/admin/profile', label: 'Profile & session', icon: UserCircle2 },
+    ],
+  },
 ];
 
 export default function WorkspaceLayout({ role = 'student' }) {
@@ -45,8 +65,23 @@ export default function WorkspaceLayout({ role = 'student' }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navItems = role === 'admin' ? ADMIN_NAV : STUDENT_NAV;
-  const roleLabel = role === 'admin' ? 'Admin' : 'Student';
+  // Prevent background scroll and allow Escape to close mobile drawer
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileOpen]);
+
+  const navGroups = role === 'admin' ? ADMIN_GROUPS : STUDENT_GROUPS;
+  const roleLabel = role === 'admin' ? 'Administrator' : 'Student';
 
   const handleLogout = async () => {
     await logout();
@@ -85,48 +120,57 @@ export default function WorkspaceLayout({ role = 'student' }) {
         )}
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label={`${roleLabel} navigation`}>
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/admin/auditoriums'}
-              onClick={() => setMobileOpen(false)}
-              title={!isMobile && collapsed ? item.label : undefined}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-semibold'
-                    : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
-                } ${!isMobile && collapsed ? 'justify-center px-0' : ''}`
-              }
-            >
-              <div className="relative shrink-0">
-                <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                {item.showBadge && unreadCount > 0 && !isMobile && collapsed && (
-                  <span
-                    className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[var(--accent-primary)]"
-                    aria-label={`${unreadCount} unread notifications`}
-                  />
-                )}
-              </div>
-              {(isMobile || !collapsed) && (
-                <>
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  {item.showBadge && unreadCount > 0 && (
-                    <span className="font-mono-num rounded-full bg-[var(--accent-primary)] px-2 py-0.5 text-[11px] font-semibold leading-none text-white">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label={`${roleLabel} navigation`}>
+        {navGroups.map((group) => (
+          <div key={group.label} className="space-y-1">
+            {(isMobile || !collapsed) && (
+              <p className="mb-1.5 px-3 text-xs font-medium text-[var(--ink-tertiary)]">
+                {group.label}
+              </p>
+            )}
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/admin/auditoriums'}
+                  onClick={() => setMobileOpen(false)}
+                  title={!isMobile && collapsed ? item.label : undefined}
+                  className={({ isActive }) =>
+                    `group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] font-semibold'
+                        : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
+                    } ${!isMobile && collapsed ? 'justify-center px-0' : ''}`
+                  }
+                >
+                  <div className="relative shrink-0">
+                    <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    {item.showBadge && unreadCount > 0 && !isMobile && collapsed && (
+                      <span
+                        className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[var(--accent-primary)]"
+                        aria-label={`${unreadCount} unread notifications`}
+                      />
+                    )}
+                  </div>
+                  {(isMobile || !collapsed) && (
+                    <>
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {item.showBadge && unreadCount > 0 && (
+                        <span className="font-mono-num rounded-md bg-[var(--accent-primary)] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </NavLink>
-          );
-        })}
+                </NavLink>
+              );
+            })}
+          </div>
+        ))}
 
-        <div className="mt-6 border-t border-[var(--border-subtle)] pt-4">
+        <div className="border-t border-[var(--border-subtle)] pt-4">
           <Link
             to="/availability"
             onClick={() => setMobileOpen(false)}
@@ -147,13 +191,13 @@ export default function WorkspaceLayout({ role = 'student' }) {
             !isMobile && collapsed ? 'justify-center' : ''
           }`}
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary-subtle)] text-xs font-bold text-[var(--accent-primary)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary-subtle)] text-xs font-bold text-[var(--accent-primary)]">
             {getInitials(user?.name)}
           </div>
           {(isMobile || !collapsed) && (
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">{user?.name || 'Account'}</p>
-              <p className="truncate text-xs text-[var(--ink-tertiary)]">{roleLabel} account</p>
+              <p className="truncate text-xs text-[var(--ink-tertiary)]">{roleLabel}</p>
             </div>
           )}
         </div>
@@ -191,7 +235,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Workspace navigation">
-          <div className="fixed inset-0 bg-black/45" onClick={() => setMobileOpen(false)} aria-hidden="true" />
+          <div className="fixed inset-0 bg-[var(--overlay-backdrop)]" onClick={() => setMobileOpen(false)} aria-hidden="true" />
           <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-lg)]">
             <SidebarContent isMobile />
           </aside>
@@ -199,7 +243,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/92 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -209,12 +253,12 @@ export default function WorkspaceLayout({ role = 'student' }) {
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-            <div className="hidden items-center gap-2 text-xs font-medium text-[var(--ink-tertiary)] sm:flex">
+            <div className="hidden items-center gap-2 text-xs font-medium text-[var(--ink-secondary)] sm:flex">
               <span
-                className={`h-2 w-2 rounded-full ${connected ? 'bg-[#10b981]' : 'bg-[var(--border-strong)]'}`}
+                className={`h-2 w-2 rounded-full ${connected ? 'bg-[var(--accent-secondary)]' : 'bg-[var(--border-strong)]'}`}
                 aria-hidden="true"
               />
-              <span>{connected ? 'Live updates on' : 'Offline refresh mode'}</span>
+              <span>{connected ? 'Live updates connected' : 'Standard refresh mode'}</span>
             </div>
           </div>
 
