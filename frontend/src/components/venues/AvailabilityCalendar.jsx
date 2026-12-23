@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
-  CalendarDays,
   Clock,
   AlertCircle,
   CheckCircle2,
@@ -121,31 +120,14 @@ export default function AvailabilityCalendar({
 
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-sm)]"
+      className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]"
       aria-busy={loading}
     >
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
-            <CalendarDays className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-          </span>
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-bold text-[var(--ink-primary)]">
-                {currentMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
-              </h3>
-              <span className="font-mono-num rounded-full border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink-secondary)]">
-                {loading
-                  ? 'Syncing…'
-                  : `${bookings.length} reserved`}
-              </span>
-            </div>
-            <p className="text-xs text-[var(--ink-tertiary)]">
-              Select any date to inspect reserved windows
-            </p>
-          </div>
-        </div>
+      {/* Simplified Header: Month/Year + Today + Prev/Next only */}
+      <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+        <h3 className="text-base font-bold tracking-tight text-[var(--ink-primary)] sm:text-lg">
+          {currentMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
+        </h3>
 
         <div className="flex items-center gap-1.5">
           <button
@@ -158,7 +140,7 @@ export default function AvailabilityCalendar({
           <button
             type="button"
             onClick={goPrevMonth}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-all hover:border-[var(--accent-primary-border)] hover:bg-[var(--accent-primary-subtle)] hover:text-[var(--accent-primary)] active:scale-95"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
             aria-label="Previous month"
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -166,7 +148,7 @@ export default function AvailabilityCalendar({
           <button
             type="button"
             onClick={goNextMonth}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-all hover:border-[var(--accent-primary-border)] hover:bg-[var(--accent-primary-subtle)] hover:text-[var(--accent-primary)] active:scale-95"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
             aria-label="Next month"
           >
             <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -174,39 +156,19 @@ export default function AvailabilityCalendar({
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-[var(--border-subtle)] bg-[var(--surface-canvas)]/60 px-5 py-2.5 text-xs font-medium text-[var(--ink-secondary)]">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)]" />
-          Open
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-secondary)]" />
-          Has reserved slot(s)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)]" />
-          Selected
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-[var(--accent-primary)] bg-transparent" />
-          Today
-        </span>
-      </div>
-
-      {/* Grid with smooth month transition */}
-      <div className="overflow-hidden p-4 sm:p-5">
+      {/* Calendar Grid */}
+      <div className="overflow-hidden border-t border-[var(--border-subtle)] px-4 pb-5 pt-4 sm:px-6">
         {error && (
           <div
             role="alert"
             className="mb-4 flex items-center gap-2 rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--status-cancelled-ink)]"
           >
-            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center">
+        <div className="grid grid-cols-7 gap-1 text-center sm:gap-2">
           {WEEKDAYS.map((day) => (
             <div key={day} className="pb-2 text-xs font-semibold text-[var(--ink-tertiary)]">
               {day}
@@ -217,15 +179,15 @@ export default function AvailabilityCalendar({
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={monthKey}
-            initial={{ opacity: 0, x: direction * 18 }}
+            initial={{ opacity: 0, x: direction * 14 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: direction * -18 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-7 gap-1 sm:gap-1.5 text-center"
+            exit={{ opacity: 0, x: direction * -14 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="grid grid-cols-7 gap-1 text-center sm:gap-2"
           >
             {calendarCells.map((cell) => {
               if (cell.empty) {
-                return <div key={cell.key} className="h-11 sm:h-12" aria-hidden="true" />;
+                return <div key={cell.key} className="h-10 sm:h-12" aria-hidden="true" />;
               }
 
               const isPast = cell.dateKey < todayKey;
@@ -248,15 +210,15 @@ export default function AvailabilityCalendar({
                       ? ', past date (unavailable)'
                       : hasReservations
                       ? `, ${cell.slots.length} reserved slot${cell.slots.length > 1 ? 's' : ''}`
-                      : ', open'
+                      : ', available'
                   }${isToday ? ', today' : ''}`}
-                  className={`relative flex h-11 sm:h-12 flex-col items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 ${
+                  className={`relative flex h-10 flex-col items-center justify-center rounded-xl text-xs font-semibold transition-all duration-150 sm:h-12 sm:text-sm ${
                     isSelected
-                      ? 'bg-[var(--accent-primary)] text-white shadow-[0_6px_18px_rgba(79,70,229,0.32)]'
+                      ? 'bg-[var(--accent-primary)] text-white shadow-[0_6px_16px_rgba(79,70,229,0.28)]'
                       : isToday
-                      ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] ring-2 ring-inset ring-[var(--accent-primary)]/60'
+                      ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] ring-1 ring-inset ring-[var(--accent-primary)]'
                       : isPast
-                      ? 'cursor-not-allowed text-[var(--ink-tertiary)] opacity-70 line-through decoration-[var(--border-strong)]'
+                      ? 'cursor-not-allowed text-[var(--ink-tertiary)] opacity-55'
                       : hasReservations
                       ? 'bg-[var(--accent-secondary-subtle)] text-[var(--ink-primary)] hover:ring-1 hover:ring-[var(--accent-secondary)]'
                       : 'text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
@@ -276,46 +238,56 @@ export default function AvailabilityCalendar({
             })}
           </motion.div>
         </AnimatePresence>
+
+        {/* Minimal Legend */}
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs text-[var(--ink-secondary)]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)]" />
+            Available
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-secondary)]" />
+            Reserved
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-primary)]" />
+            Selected
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full border-2 border-[var(--accent-primary)] bg-transparent" />
+            Today
+          </span>
+        </div>
       </div>
 
-      {/* Selected Day Schedule Panel */}
-      <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm font-bold text-[var(--ink-primary)]">
-            {selectedDate ? `Schedule for ${formatDate(selectedDate)}` : 'Pick a date to see availability'}
-          </p>
-          {selectedDate && activeDaySlots.length > 0 && (
-            <span className="font-mono-num rounded-full bg-[var(--accent-secondary-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-secondary)]">
-              {activeDaySlots.length} reserved slot{activeDaySlots.length > 1 ? 's' : ''}
-            </span>
-          )}
-        </div>
+      {/* Selected Date Status Strip */}
+      {selectedDate && (
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-canvas)]/70 px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-bold text-[var(--ink-primary)]">
+              {formatDate(selectedDate)}
+            </p>
+            {activeDaySlots.length === 0 ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-confirmed-bg)] px-2.5 py-0.5 text-xs font-semibold text-[var(--status-confirmed-ink)]">
+                <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                Open all day
+              </span>
+            ) : (
+              <span className="font-mono-num rounded-full bg-[var(--accent-secondary-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-secondary)]">
+                {activeDaySlots.length} reserved
+              </span>
+            )}
+          </div>
 
-        {selectedDate && (
-          activeDaySlots.length === 0 ? (
-            <div className="mt-3 flex items-start gap-3 rounded-xl border border-[var(--status-confirmed-border)] bg-[var(--status-confirmed-bg)] px-4 py-3">
-              <CheckCircle2
-                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-confirmed-ink)]"
-                aria-hidden="true"
-              />
-              <div>
-                <p className="text-sm font-semibold text-[var(--status-confirmed-ink)]">
-                  Open all day
-                </p>
-                <p className="text-xs text-[var(--ink-secondary)]">
-                  No approved or confirmed bookings on this date — all standard hours are available.
-                </p>
-              </div>
-            </div>
-          ) : (
+          {activeDaySlots.length > 0 && (
             <ul className="mt-3 space-y-2">
               {activeDaySlots.map((slot, idx) => (
                 <li
                   key={slot._id || idx}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-3 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3.5 py-2.5 text-sm"
                 >
                   <span className="inline-flex items-center gap-2 font-mono-num font-semibold text-[var(--ink-primary)]">
-                    <Clock className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
+                    <Clock className="h-4 w-4 text-[var(--accent-secondary)]" strokeWidth={1.75} aria-hidden="true" />
                     {formatTime12h(slot.startTime)} – {formatTime12h(slot.endTime)}
                   </span>
                   <span
@@ -325,18 +297,14 @@ export default function AvailabilityCalendar({
                         : 'bg-[var(--status-approved-bg)] text-[var(--status-approved-ink)]'
                     }`}
                   >
-                    {slot.status === 'confirmed' ? 'Confirmed' : 'Approved hold'}
+                    {slot.status === 'confirmed' ? 'Confirmed' : 'Hold'}
                   </span>
                 </li>
               ))}
             </ul>
-          )
-        )}
-
-        <p className="mt-3 text-xs leading-snug text-[var(--ink-tertiary)]">
-          For privacy, requester details are hidden. Final availability is verified server-side on submission.
-        </p>
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
