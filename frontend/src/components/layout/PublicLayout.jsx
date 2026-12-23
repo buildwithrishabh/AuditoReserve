@@ -59,7 +59,7 @@ export default function PublicLayout() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+    <div className="flex min-h-dvh flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-xl focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -68,10 +68,10 @@ export default function PublicLayout() {
       </a>
 
       <header
-        className={`sticky top-0 z-40 border-b transition-all duration-300 ${
+        className={`sticky top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-200 ${
           scrolled
-            ? 'border-[var(--border-subtle)] bg-[var(--surface-elevated)]/80 shadow-[var(--shadow-xs)] backdrop-blur-md'
-            : 'border-transparent bg-[var(--surface-canvas)]/70 backdrop-blur-sm'
+            ? 'border-[var(--border-subtle)] bg-[var(--surface-elevated)]/85 shadow-[var(--shadow-xs)] backdrop-blur-md'
+            : 'border-transparent bg-[var(--surface-canvas)]'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -91,7 +91,7 @@ export default function PublicLayout() {
                   onClick={(e) => handleNavClick(e, item)}
                   className={`relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'text-[var(--accent-primary)]'
+                      ? 'text-[var(--accent-primary-text)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
@@ -132,11 +132,11 @@ export default function PublicLayout() {
                 </Link>
                 <Link to="/register">
                   <Button
-                    variant="primary"
+                    variant="secondary"
                     size="sm"
-                    className="btn-sheen h-9 rounded-xl px-4 shadow-[0_2px_10px_rgba(79,70,229,0.28)] hover:shadow-[0_4px_16px_rgba(79,70,229,0.38)]"
+                    className="h-9 rounded-xl px-4"
                   >
-                    Get started
+                    Create account
                   </Button>
                 </Link>
               </>
@@ -171,7 +171,7 @@ export default function PublicLayout() {
                     onClick={(e) => handleNavClick(e, item)}
                     className={`rounded-xl px-3 py-2.5 text-sm font-semibold ${
                       isActive
-                        ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
+                        ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-text)]'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
                     }`}
                   >
@@ -204,7 +204,7 @@ export default function PublicLayout() {
                   </Link>
                   <Link to="/register" onClick={() => setMobileOpen(false)}>
                     <Button className="w-full rounded-xl" variant="primary">
-                      Get started
+                      Create account
                     </Button>
                   </Link>
                 </>
@@ -232,7 +232,7 @@ export default function PublicLayout() {
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Explore</h3>
               <ul className="mt-3.5 space-y-2.5 text-sm">
                 <li>
-                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
+                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
                     Auditoriums
                   </Link>
                 </li>
@@ -240,7 +240,7 @@ export default function PublicLayout() {
                   <Link
                     to="/#how-it-works"
                     onClick={(e) => handleNavClick(e, { to: '/#how-it-works', hash: 'how-it-works' })}
-                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]"
                   >
                     How it works
                   </Link>
@@ -252,17 +252,17 @@ export default function PublicLayout() {
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Account</h3>
               <ul className="mt-3.5 space-y-2.5 text-sm">
                 <li>
-                  <Link to="/login" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
+                  <Link to="/login" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
                     Sign in
                   </Link>
                 </li>
                 <li>
-                  <Link to="/register" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
+                  <Link to="/register" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
                     Create account
                   </Link>
                 </li>
                 <li>
-                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
+                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
                     Reset password
                   </Link>
                 </li>
@@ -270,15 +270,11 @@ export default function PublicLayout() {
             </div>
 
             <div className="sm:col-span-2 lg:col-span-4">
-              <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5 shadow-[var(--shadow-xs)]">
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-indigo-500/80 via-violet-500/70 to-indigo-400/50"
-                />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+              <div className="border-t border-[var(--border-subtle)] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+                <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
                   Booking policy
                 </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
                   Students may hold up to 3 pending requests simultaneously. Approved bookings are held for 12 hours while payment is completed.
                 </p>
               </div>

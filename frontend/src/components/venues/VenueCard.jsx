@@ -13,7 +13,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
     : 0;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[var(--accent-primary-border)] hover:shadow-[var(--shadow-md)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--accent-primary-border)] hover:shadow-[var(--shadow-md)]">
       <Link
         to={`${linkPrefix}/${venue._id}`}
         className="relative block overflow-hidden bg-[var(--surface-subtle)]"
@@ -42,7 +42,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
           <h3 className="line-clamp-1 text-lg font-bold leading-snug tracking-tight text-[var(--ink-primary)]">
             <Link
               to={`${linkPrefix}/${venue._id}`}
-              className="transition-colors hover:text-[var(--accent-primary)] focus-visible:outline-2"
+              className="transition-colors hover:text-[var(--accent-primary-text)] focus-visible:outline-2"
             >
               {venue.name}
             </Link>
@@ -51,7 +51,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
 
         {/* Capacity & amenity pills */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="font-mono-num inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-primary)]">
+          <span className="font-mono-num inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-primary-text)]">
             <Users className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
             {Number(venue?.capacity || 0).toLocaleString('en-IN')} seats
           </span>
@@ -76,7 +76,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
           <div className="border-t border-[var(--border-subtle)] pt-4">
             <Link
               to={`${linkPrefix}/${venue._id}`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-primary-hover)]"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary-text)] transition-colors hover:opacity-80"
             >
               <span>Check calendar</span>
               <ArrowRight
