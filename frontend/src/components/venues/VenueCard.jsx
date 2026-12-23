@@ -1,36 +1,45 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Users } from 'lucide-react';
 import VenueImage from '../ui/VenueImage';
 import { formatCurrency } from '../../utils/formatters';
 
 export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
   const imageSrc = Array.isArray(venue?.images) ? venue.images[0] : null;
   const amenities = Array.isArray(venue?.amenities)
-    ? venue.amenities.filter(Boolean).slice(0, 2)
+    ? venue.amenities.filter(Boolean).slice(0, 3)
     : [];
-  const metaParts = [
-    `${Number(venue?.capacity || 0).toLocaleString('en-IN')} seats`,
-    ...amenities,
-  ];
+  const extraCount = Array.isArray(venue?.amenities)
+    ? Math.max(0, venue.amenities.filter(Boolean).length - 3)
+    : 0;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] transition-colors duration-200 hover:border-[var(--accent-primary-border)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] transition-all duration-300 ease-out hover:-translate-y-1 hover:border-[var(--accent-primary-border)] hover:shadow-[var(--shadow-md)]">
       <Link
         to={`${linkPrefix}/${venue._id}`}
-        className="block overflow-hidden bg-[var(--surface-subtle)]"
+        className="relative block overflow-hidden bg-[var(--surface-subtle)]"
         aria-label={`View ${venue.name}`}
       >
-        <VenueImage
-          src={imageSrc}
-          alt={venue.name}
-          aspect="aspect-[16/10]"
-          className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-        />
+        <div className="overflow-hidden">
+          <VenueImage
+            src={imageSrc}
+            alt={venue.name}
+            aspect="aspect-[16/10]"
+            className="transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+          />
+        </div>
+
+        {/* Floating hourly rate pill */}
+        <div className="absolute right-3 top-3 rounded-xl border border-white/25 bg-slate-950/70 px-3 py-1.5 backdrop-blur-md">
+          <p className="font-mono-num text-xs font-bold leading-none text-white sm:text-sm">
+            {formatCurrency(venue.basePrice)}
+            <span className="text-[11px] font-medium text-white/75">/hr</span>
+          </p>
+        </div>
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-1 text-base font-bold leading-snug text-[var(--ink-primary)]">
+          <h3 className="line-clamp-1 text-lg font-bold leading-snug tracking-tight text-[var(--ink-primary)]">
             <Link
               to={`${linkPrefix}/${venue._id}`}
               className="transition-colors hover:text-[var(--accent-primary)] focus-visible:outline-2"
@@ -38,28 +47,45 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
               {venue.name}
             </Link>
           </h3>
-          <p className="font-mono-num shrink-0 text-sm font-bold text-[var(--ink-primary)]">
-            {formatCurrency(venue.basePrice)}
-            <span className="text-xs font-normal text-[var(--ink-tertiary)]">/hr</span>
-          </p>
         </div>
 
-        <p className="mt-1.5 line-clamp-1 text-xs font-medium text-[var(--ink-secondary)]">
-          {metaParts.join(' · ')}
-        </p>
+        {/* Capacity & amenity pills */}
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <span className="font-mono-num inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-primary)]">
+            <Users className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
+            {Number(venue?.capacity || 0).toLocaleString('en-IN')} seats
+          </span>
 
-        <div className="mt-auto pt-4">
-          <Link
-            to={`${linkPrefix}/${venue._id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-primary-hover)]"
-          >
-            <span>Check calendar</span>
-            <ArrowRight
-              className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-          </Link>
+          {amenities.map((item) => (
+            <span
+              key={item}
+              className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]"
+            >
+              {item}
+            </span>
+          ))}
+
+          {extraCount > 0 && (
+            <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2 py-0.5 text-xs font-medium text-[var(--ink-tertiary)]">
+              +{extraCount}
+            </span>
+          )}
+        </div>
+
+        <div className="mt-auto pt-5">
+          <div className="border-t border-[var(--border-subtle)] pt-4">
+            <Link
+              to={`${linkPrefix}/${venue._id}`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] transition-colors hover:text-[var(--accent-primary-hover)]"
+            >
+              <span>Check calendar</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
       </div>
     </article>

@@ -182,12 +182,44 @@
 
 /* Faint dot-grid pattern masked softly at edges */
 .bg-dot-grid {
-  background-image: radial-gradient(rgba(81, 67, 217, 0.14) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(79, 70, 229, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 .dark .bg-dot-grid {
-  background-image: radial-gradient(rgba(129, 140, 248, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(129, 140, 248, 0.16) 1px, transparent 1px);
+}
+
+/* Soft hero radial mask so ambient grid fades into the page */
+.hero-grid-mask {
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
+}
+
+/* Subtle glossy sheen hover effect for primary CTAs */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  transform: translateX(-160%) skewX(-20deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-sheen:hover::after {
+  transform: translateX(320%) skewX(-20deg);
 }
 
 /* Slow GPU-accelerated mesh drift for hero background */
@@ -209,6 +241,15 @@
   }
 }
 
+@keyframes meshDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, 16px, 0) scale(1.05);
+  }
+}
+
 .animate-mesh-a {
   animation: meshDriftA 18s ease-in-out infinite;
   will-change: transform;
@@ -217,6 +258,27 @@
 .animate-mesh-b {
   animation: meshDriftB 22s ease-in-out infinite;
   will-change: transform;
+}
+
+.animate-mesh-c {
+  animation: meshDriftC 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Subtle pulsing live indicator */
+@keyframes softPing {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%, 100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-soft-ping {
+  animation: softPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Reduced motion */
@@ -228,8 +290,13 @@
     scroll-behavior: auto !important;
   }
   .animate-mesh-a,
-  .animate-mesh-b {
+  .animate-mesh-b,
+  .animate-mesh-c,
+  .animate-soft-ping {
     animation: none !important;
+  }
+  .btn-sheen::after {
+    display: none;
   }
 }
 

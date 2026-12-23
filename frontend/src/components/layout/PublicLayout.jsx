@@ -68,10 +68,10 @@ export default function PublicLayout() {
       </a>
 
       <header
-        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-200 ${
+        className={`sticky top-0 z-40 border-b transition-all duration-300 ${
           scrolled
-            ? 'border-[var(--border-subtle)] bg-[var(--surface-elevated)]/85 shadow-[var(--shadow-xs)]'
-            : 'border-transparent bg-[var(--surface-elevated)]/75'
+            ? 'border-[var(--border-subtle)] bg-[var(--surface-elevated)]/80 shadow-[var(--shadow-xs)] backdrop-blur-md'
+            : 'border-transparent bg-[var(--surface-canvas)]/70 backdrop-blur-sm'
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -131,7 +131,11 @@ export default function PublicLayout() {
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button variant="primary" size="sm" className="rounded-xl">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="btn-sheen h-9 rounded-xl px-4 shadow-[0_2px_10px_rgba(79,70,229,0.28)] hover:shadow-[0_4px_16px_rgba(79,70,229,0.38)]"
+                  >
                     Get started
                   </Button>
                 </Link>
@@ -215,18 +219,18 @@ export default function PublicLayout() {
       </main>
 
       <footer className="mt-auto border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-            <div className="md:col-span-5">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:items-start">
+            <div className="sm:col-span-2 lg:col-span-4">
               <BrandMark />
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
+              <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
                 Check real-time hall availability, submit booking requests, pay securely online, and download verified PDF receipts for campus events.
               </p>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Explore</h3>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="mt-3.5 space-y-2.5 text-sm">
                 <li>
                   <Link to="/auditoriums" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
                     Auditoriums
@@ -244,9 +248,9 @@ export default function PublicLayout() {
               </ul>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="lg:col-span-2">
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Account</h3>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul className="mt-3.5 space-y-2.5 text-sm">
                 <li>
                   <Link to="/login" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
                     Sign in
@@ -265,17 +269,23 @@ export default function PublicLayout() {
               </ul>
             </div>
 
-            <div className="md:col-span-3">
-              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
-                <h3 className="text-xs font-semibold text-[var(--ink-primary)]">Booking policy</h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            <div className="sm:col-span-2 lg:col-span-4">
+              <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5 shadow-[var(--shadow-xs)]">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-indigo-500/80 via-violet-500/70 to-indigo-400/50"
+                />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ink-primary)]">
+                  Booking policy
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                   Students may hold up to 3 pending requests simultaneously. Approved bookings are held for 12 hours while payment is completed.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-tertiary)] sm:flex-row sm:items-center">
+          <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-tertiary)] sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} AuditoReserve. Campus auditorium reservations.</p>
             <p>All schedules displayed in local campus time (IST).</p>
           </div>
