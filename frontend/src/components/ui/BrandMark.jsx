@@ -25,11 +25,11 @@ export default function BrandMark({ compact = false }) {
           strokeLinecap="round"
         />
         <path d="M6.5 22H25.5" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" />
-        <circle cx="16" cy="17" r="1.75" fill="#7CE0D9" />
+        <circle cx="16" cy="17" r="1.75" fill="#F2C97D" />
       </svg>
       {!compact && (
         <span className="text-[17px] font-bold tracking-tight text-[var(--ink-primary)]">
-          Audito<span className="text-[var(--accent-primary)]">Reserve</span>
+          AuditoReserve
         </span>
       )}
     </span>

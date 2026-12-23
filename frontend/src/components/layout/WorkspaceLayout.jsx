@@ -13,7 +13,6 @@ import {
   PanelLeftOpen,
   ClipboardList,
   PlusCircle,
-  CalendarSearch,
 } from 'lucide-react';
 import BrandMark from '../ui/BrandMark';
 import ThemeToggle from '../ui/ThemeToggle';
@@ -170,19 +169,6 @@ export default function WorkspaceLayout({ role = 'student' }) {
           </div>
         ))}
 
-        <div className="border-t border-[var(--border-subtle)] pt-4">
-          <Link
-            to="/availability"
-            onClick={() => setMobileOpen(false)}
-            title={!isMobile && collapsed ? 'Public calendar' : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] ${
-              !isMobile && collapsed ? 'justify-center px-0' : ''
-            }`}
-          >
-            <CalendarSearch className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {(isMobile || !collapsed) && <span className="truncate">Public calendar</span>}
-          </Link>
-        </div>
       </nav>
 
       <div className="border-t border-[var(--border-subtle)] p-3">

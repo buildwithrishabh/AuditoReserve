@@ -12,7 +12,6 @@ import ProtectedRoute from './components/layout/ProtectedRoute';
 import HomePage from './pages/public/HomePage';
 import AuditoriumsPage from './pages/public/AuditoriumsPage';
 import AuditoriumDetailPage from './pages/public/AuditoriumDetailPage';
-import AvailabilityPage from './pages/public/AvailabilityPage';
 import HowItWorksPage from './pages/public/HowItWorksPage';
 import NotFoundPage from './pages/public/NotFoundPage';
 
@@ -51,7 +50,7 @@ export default function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/auditoriums" element={<AuditoriumsPage />} />
                   <Route path="/auditoriums/:id" element={<AuditoriumDetailPage />} />
-                  <Route path="/availability" element={<AvailabilityPage />} />
+                  <Route path="/availability" element={<Navigate to="/auditoriums" replace />} />
                   <Route path="/how-it-works" element={<HowItWorksPage />} />
                 </Route>
 

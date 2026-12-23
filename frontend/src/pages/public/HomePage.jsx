@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Calendar,
+  ArrowRight,
   Search,
+  Users,
   ShieldCheck,
   Clock,
   FileCheck2,
-  ArrowRight,
-  Users,
+  Building2,
 } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage, formatCurrency, toDateKey } from '../../utils/formatters';
@@ -53,7 +53,7 @@ export default function HomePage() {
     loadVenues();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const handleQuickSearch = (e) => {
+  const handleFindSlots = (e) => {
     e.preventDefault();
     if (selectedVenueId) {
       const params = selectedDate ? `?date=${encodeURIComponent(selectedDate)}` : '';
@@ -63,47 +63,48 @@ export default function HomePage() {
     navigate('/auditoriums');
   };
 
-  const heroVenue = venues.find((v) => Array.isArray(v.images) && v.images[0]) || venues[0] || null;
-  const featured = venues.slice(0, 6);
+  const leadVenue = venues.find((v) => Array.isArray(v.images) && v.images[0]) || venues[0] || null;
+  const secondaryVenues = venues.filter((v) => v._id !== leadVenue?._id).slice(0, 2);
+  const gridVenues = venues.slice(0, 6);
   const workspacePath = isAdmin ? '/admin/dashboard' : '/student/dashboard';
 
   return (
     <div>
-      {/* Image-Led Split Hero */}
+      {/* Full-Width Real-World Booking Hero */}
       <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left: Editorial Copy & Booking Finder */}
-            <div className="lg:col-span-6">
-              <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-5xl sm:leading-[1.08]">
-                Book the right campus auditorium, without the guesswork.
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+            {/* Left column */}
+            <div className="lg:col-span-5">
+              <h1 className="text-3xl font-bold leading-[1.1] tracking-tight text-[var(--ink-primary)] sm:text-4xl lg:text-[2.95rem]">
+                Find and book campus auditoriums.
               </h1>
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)]">
-                Browse real university halls, compare seating and hourly tariffs, inspect live slot availability, and download official booking receipts in one place.
+              <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)]">
+                Pick a hall to view its real-time calendar, submit your event request, and receive verified confirmation receipts after approval.
               </p>
 
-              {/* Compact Interactive Finder */}
+              {/* Inline Venue Finder */}
               <form
-                onSubmit={handleQuickSearch}
-                className="mt-7 space-y-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] p-3 sm:p-3.5"
+                onSubmit={handleFindSlots}
+                className="mt-7 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] p-3"
               >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="space-y-2.5">
                   <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2">
                     <label
-                      htmlFor="hero-venue"
+                      htmlFor="home-venue"
                       className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
                     >
-                      Auditorium
+                      Select auditorium
                     </label>
                     <select
-                      id="hero-venue"
+                      id="home-venue"
                       value={selectedVenueId}
                       onChange={(e) => setSelectedVenueId(e.target.value)}
                       disabled={loading || venues.length === 0}
                       className="mt-0.5 w-full bg-transparent text-sm font-medium text-[var(--ink-primary)] focus:outline-none"
                     >
                       {venues.length === 0 ? (
-                        <option value="">All auditoriums</option>
+                        <option value="">Browse all halls</option>
                       ) : (
                         venues.map((v) => (
                           <option key={v._id} value={v._id}>
@@ -116,13 +117,13 @@ export default function HomePage() {
 
                   <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-3 py-2">
                     <label
-                      htmlFor="hero-date"
+                      htmlFor="home-date"
                       className="block text-[11px] font-semibold text-[var(--ink-secondary)]"
                     >
-                      Event date
+                      Preferred date
                     </label>
                     <input
-                      id="hero-date"
+                      id="home-date"
                       type="date"
                       min={toDateKey(new Date())}
                       value={selectedDate}
@@ -132,76 +133,85 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <Button type="submit" variant="primary" size="lg" className="flex-1 sm:flex-none">
-                    <Search className="h-4 w-4" aria-hidden="true" />
-                    Check availability
-                  </Button>
-                  <Link to="/auditoriums">
-                    <Button type="button" variant="secondary" size="lg">
-                      Explore all halls
-                    </Button>
-                  </Link>
-                </div>
+                <Button type="submit" variant="primary" size="lg" className="mt-3 w-full">
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                  Open hall calendar
+                </Button>
               </form>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--ink-secondary)] sm:text-sm">
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
-                  Conflict-protected slots
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                  12-hour payment hold
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <FileCheck2 className="h-4 w-4 text-[var(--accent-secondary)]" aria-hidden="true" />
-                  Official PDF receipts
-                </span>
-              </div>
+              <p className="mt-4 text-xs text-[var(--ink-tertiary)]">
+                Every hall displays its own live availability calendar on its detail page.
+              </p>
             </div>
 
-            {/* Right: Lead Venue Showcase Photograph */}
-            <div className="lg:col-span-6">
+            {/* Right column: Editorial Venue Photography Collage */}
+            <div className="lg:col-span-7">
               {loading ? (
-                <div className="skeleton-pulse aspect-[4/3] w-full rounded-xl" />
-              ) : heroVenue ? (
-                <Link
-                  to={`/auditoriums/${heroVenue._id}`}
-                  className="group relative block overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] shadow-[var(--shadow-md)]"
-                >
-                  <VenueImage
-                    src={Array.isArray(heroVenue.images) ? heroVenue.images[0] : null}
-                    alt={heroVenue.name}
-                    aspect="aspect-[4/3]"
-                    className="transition-transform duration-500 group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 pt-12 text-white">
-                    <div className="flex flex-wrap items-end justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-lg font-bold leading-tight">{heroVenue.name}</p>
-                        <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-white/90">
+                <div className="skeleton-pulse aspect-[16/10] w-full rounded-xl" />
+              ) : leadVenue ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                  <Link
+                    to={`/auditoriums/${leadVenue._id}`}
+                    className={`group relative block overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] ${
+                      secondaryVenues.length > 0 ? 'sm:col-span-8' : 'sm:col-span-12'
+                    }`}
+                  >
+                    <VenueImage
+                      src={Array.isArray(leadVenue.images) ? leadVenue.images[0] : null}
+                      alt={leadVenue.name}
+                      aspect={secondaryVenues.length > 0 ? 'aspect-[4/3] sm:h-full sm:aspect-auto min-h-[260px]' : 'aspect-[16/10]'}
+                      className="transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-4 sm:p-5 text-white">
+                      <p className="text-lg font-bold leading-tight">{leadVenue.name}</p>
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-white/90">
+                        <span className="inline-flex items-center gap-1">
                           <Users className="h-3.5 w-3.5" aria-hidden="true" />
                           <span className="font-mono-num">
-                            {Number(heroVenue.capacity || 0).toLocaleString('en-IN')}
+                            {Number(leadVenue.capacity || 0).toLocaleString('en-IN')}
                           </span>{' '}
                           seats
-                        </p>
+                        </span>
+                        <span className="font-mono-num rounded-md bg-white/95 px-2.5 py-0.5 text-xs font-bold text-[#141715]">
+                          {formatCurrency(leadVenue.basePrice)}/hr
+                        </span>
                       </div>
-                      <span className="font-mono-num rounded-lg bg-white/95 px-3 py-1 text-sm font-bold text-[#20212B]">
-                        {formatCurrency(heroVenue.basePrice)}/hr
-                      </span>
                     </div>
-                  </div>
-                </Link>
+                  </Link>
+
+                  {secondaryVenues.length > 0 && (
+                    <div className="grid grid-cols-2 gap-3 sm:col-span-4 sm:grid-cols-1">
+                      {secondaryVenues.map((venue) => (
+                        <Link
+                          key={venue._id}
+                          to={`/auditoriums/${venue._id}`}
+                          className="group relative block overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)]"
+                        >
+                          <VenueImage
+                            src={Array.isArray(venue.images) ? venue.images[0] : null}
+                            alt={venue.name}
+                            aspect="aspect-[4/3]"
+                            className="transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 text-white">
+                            <p className="truncate text-sm font-semibold">{venue.name}</p>
+                            <p className="font-mono-num text-[11px] text-white/85">
+                              {formatCurrency(venue.basePrice)}/hr
+                            </p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ) : (
-                <div className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-8 text-center">
-                  <Calendar className="h-10 w-10 text-[var(--accent-primary)]/70" aria-hidden="true" />
-                  <p className="mt-3 text-base font-semibold text-[var(--ink-primary)]">
-                    Campus venue showcase
+                <div className="flex aspect-[16/10] w-full flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-8 text-center">
+                  <Building2 className="h-9 w-9 text-[var(--ink-tertiary)]" aria-hidden="true" />
+                  <p className="mt-3 text-sm font-semibold text-[var(--ink-primary)]">
+                    No venues published yet
                   </p>
-                  <p className="mt-1 max-w-xs text-sm text-[var(--ink-secondary)]">
-                    Uploaded auditorium photographs will appear here automatically once published by an administrator.
+                  <p className="mt-1 max-w-xs text-xs text-[var(--ink-secondary)]">
+                    Photos uploaded by administrators appear automatically in this showcase.
                   </p>
                 </div>
               )}
@@ -210,22 +220,55 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured Marketplace Strip */}
+      {/* Subtle Policy Facts Row */}
+      <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-canvas)]">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-[var(--border-subtle)] px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
+          <div className="flex items-start gap-3 py-5 sm:pr-6">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">No double bookings</p>
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                Overlapping slots are blocked automatically on submission and approval.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 py-5 sm:px-6">
+            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">12-hour payment hold</p>
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                Pay online after admin approval to lock your slot permanently.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 py-5 sm:pl-6">
+            <FileCheck2 className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-[var(--ink-primary)]">Verified PDF receipts</p>
+              <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                Download official payment vouchers directly from your bookings page.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Venues Directory */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-        <div className="flex flex-col justify-between gap-3 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              Available auditoriums
+              Campus auditoriums
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Compare capacity, hourly rate, and installed equipment at a glance.
+              Open any auditorium to inspect amenities, check its monthly calendar, and submit a request.
             </p>
           </div>
           <Link
             to="/auditoriums"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
           >
-            View all venues
+            View all halls
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
@@ -239,18 +282,18 @@ export default function HomePage() {
             </div>
           ) : error ? (
             <ErrorState title="Could not load auditoriums" message={error} onRetry={loadVenues} />
-          ) : featured.length === 0 ? (
+          ) : gridVenues.length === 0 ? (
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-6 py-14 text-center">
               <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                No auditoriums have been added yet
+                No auditoriums are listed yet
               </p>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                Sign in as an administrator to publish campus halls and start accepting bookings.
+                Sign in as an administrator to add campus venues.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((venue) => (
+              {gridVenues.map((venue) => (
                 <VenueCard key={venue._id} venue={venue} />
               ))}
             </div>
@@ -258,70 +301,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Editorial Process Strip (no repetitive card boxes!) */}
+      {/* Clean Bottom CTA Band */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-                From open date to confirmed receipt
-              </h2>
-              <p className="mt-1.5 max-w-xl text-sm text-[var(--ink-secondary)]">
-                Every request moves through one transparent workflow enforced by server-side checks.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              <Link to={isAuthenticated ? workspacePath : '/register'}>
-                <Button variant="primary">
-                  {isAuthenticated ? 'Open dashboard' : 'Create student account'}
-                </Button>
-              </Link>
-              <Link to="/availability">
-                <Button variant="secondary">
-                  <Calendar className="h-4 w-4" aria-hidden="true" />
-                  Open schedule
-                </Button>
-              </Link>
-            </div>
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-12 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-2xl">
+              Planning an event this semester?
+            </h2>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+              Create an account with your university email to submit up to 3 pending requests at once.
+            </p>
           </div>
-
-          <ol className="mt-10 grid grid-cols-1 gap-8 border-t border-[var(--border-subtle)] pt-8 md:grid-cols-3">
-            <li>
-              <span className="font-mono-num text-xs font-semibold text-[var(--accent-primary)]">
-                Step 1
-              </span>
-              <h3 className="mt-2 text-base font-semibold text-[var(--ink-primary)]">
-                Inspect live availability
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Open any hall or the public calendar to see reserved time windows before requesting a slot.
-              </p>
-            </li>
-
-            <li>
-              <span className="font-mono-num text-xs font-semibold text-[var(--accent-secondary)]">
-                Step 2
-              </span>
-              <h3 className="mt-2 text-base font-semibold text-[var(--ink-primary)]">
-                Submit for admin review
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Send your date, time window, and event purpose. Students may hold up to 3 pending requests at a time.
-              </p>
-            </li>
-
-            <li>
-              <span className="font-mono-num text-xs font-semibold text-[var(--status-confirmed-ink)]">
-                Step 3
-              </span>
-              <h3 className="mt-2 text-base font-semibold text-[var(--ink-primary)]">
-                Pay within 12 hours & download PDF
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Once approved, complete payment via Razorpay to lock your slot and download your verified receipt.
-              </p>
-            </li>
-          </ol>
+          <div className="flex flex-wrap gap-2.5">
+            <Link to={isAuthenticated ? workspacePath : '/register'}>
+              <Button variant="primary" size="lg">
+                {isAuthenticated ? 'Go to dashboard' : 'Create account'}
+              </Button>
+            </Link>
+            <Link to="/how-it-works">
+              <Button variant="secondary" size="lg">
+                Read booking rules
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
     </div>

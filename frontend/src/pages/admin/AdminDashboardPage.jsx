@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, PlusCircle, ClipboardList, Building2, CalendarDays, Clock, IndianRupee } from 'lucide-react';
+import {
+  ArrowRight,
+  PlusCircle,
+  ClipboardList,
+  Building2,
+  CalendarDays,
+  Clock,
+  IndianRupee,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react';
 import { auditoriumApi, bookingApi } from '../../api/endpoints';
+import { useToast } from '../../context/ToastContext';
 import {
   extractErrorMessage,
   formatCurrency,
@@ -12,15 +23,20 @@ import {
 } from '../../utils/formatters';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
+import Modal from '../../components/ui/Modal';
 import PageHeader from '../../components/ui/PageHeader';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 
 export default function AdminDashboardPage() {
+  const toast = useToast();
   const [bookings, setBookings] = useState([]);
   const [totalBookings, setTotalBookings] = useState(0);
   const [venues, setVenues] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [actionTarget, setActionTarget] = useState(null);
+  const [processing, setProcessing] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -43,6 +59,27 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const executeDecision = async () => {
+    if (!actionTarget) return;
+    setProcessing(true);
+    try {
+      const { booking, nextStatus } = actionTarget;
+      const res = await bookingApi.updateStatus(booking._id, nextStatus);
+      toast.success(
+        res?.message ||
+          (nextStatus === 'approved'
+            ? 'Booking approved and payment request sent.'
+            : 'Booking request declined.')
+      );
+      setActionTarget(null);
+      loadData();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Failed to update booking status.'));
+    } finally {
+      setProcessing(false);
+    }
+  };
 
   const metrics = useMemo(() => {
     let pending = 0;
@@ -76,29 +113,29 @@ export default function AdminDashboardPage() {
   const isTruncated = totalBookings > bookings.length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
       <PageHeader
         title="Operations overview"
-        description="Monitor pending requests, confirmed schedule load, and campus venue inventory."
+        description="Review incoming booking requests, monitor active payment holds, and manage campus venues."
         action={
           <>
             <Link to="/admin/bookings">
               <Button variant="secondary" size="sm">
                 <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                Review queue
+                Full queue
               </Button>
             </Link>
             <Link to="/admin/auditoriums/new">
               <Button variant="primary" size="sm">
                 <PlusCircle className="h-4 w-4" aria-hidden="true" />
-                Add auditorium
+                Add venue
               </Button>
             </Link>
           </>
         }
       />
 
-      {/* Operations KPI Strip (distinct from student cards) */}
+      {/* Operations KPI Strip */}
       <div>
         <dl className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] min-[480px]:grid-cols-2 min-[480px]:divide-y-0 lg:grid-cols-4 lg:divide-x">
           <div className="p-4 sm:p-5">
@@ -109,7 +146,7 @@ export default function AdminDashboardPage() {
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
               {loading ? '—' : metrics.pending}
             </dd>
-            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">Awaiting decision</p>
+            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">Needs decision</p>
           </div>
 
           <div className="border-t border-[var(--border-subtle)] p-4 min-[480px]:border-l min-[480px]:border-t-0 sm:p-5">
@@ -120,7 +157,7 @@ export default function AdminDashboardPage() {
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--status-approved-ink)]">
               {loading ? '—' : metrics.approved}
             </dd>
-            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">12-hour holds active</p>
+            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">12-hour holds</p>
           </div>
 
           <div className="border-t border-[var(--border-subtle)] p-4 lg:border-t-0 sm:p-5">
@@ -132,7 +169,7 @@ export default function AdminDashboardPage() {
               {loading ? '—' : formatCurrency(metrics.confirmedValue)}
             </dd>
             <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">
-              {loading ? '' : `${metrics.confirmed} confirmed booking${metrics.confirmed === 1 ? '' : 's'}`}
+              {loading ? '' : `${metrics.confirmed} confirmed`}
             </p>
           </div>
 
@@ -144,7 +181,7 @@ export default function AdminDashboardPage() {
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
               {loading ? '—' : venues.length}
             </dd>
-            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">Published on portal</p>
+            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">Published halls</p>
           </div>
         </dl>
         {isTruncated && (
@@ -157,8 +194,8 @@ export default function AdminDashboardPage() {
       {error && <ErrorState title="Could not load dashboard" message={error} onRetry={loadData} />}
 
       {!error && (
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-          {/* Pending Queue Preview */}
+        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
+          {/* Actionable Pending Queue */}
           <section className="space-y-3 lg:col-span-7">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
@@ -166,10 +203,10 @@ export default function AdminDashboardPage() {
               </h2>
               <Link
                 to="/admin/bookings?status=pending"
-                className="inline-flex items-center gap-1 text-sm font-medium text-[var(--accent-primary)] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 Open full queue
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             </div>
 
@@ -179,35 +216,49 @@ export default function AdminDashboardPage() {
               <EmptyState
                 icon={ClipboardList}
                 title="Queue is clear"
-                description="No booking requests are currently waiting for administrative review."
+                description="No booking requests are waiting for review right now."
               />
             ) : (
-              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
                 {pendingQueue.map((booking) => (
-                  <li key={booking._id} className="flex flex-col justify-between gap-2 p-4 sm:flex-row sm:items-center">
-                    <div className="min-w-0">
-                      <p className="font-medium text-[var(--ink-primary)]">
-                        {booking.auditorium?.name || 'Auditorium'}{' '}
-                        <span className="font-mono-num text-xs text-[var(--ink-tertiary)]">
-                          {shortBookingRef(booking._id)}
-                        </span>
-                      </p>
-                      <p className="text-xs text-[var(--ink-secondary)]">
-                        {booking.user?.name || 'Student'} ·{' '}
-                        <span className="font-mono-num">
-                          {formatDate(booking.bookingDate)} ({formatTime12h(booking.startTime)}–{formatTime12h(booking.endTime)})
-                        </span>
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <span className="font-mono-num text-sm font-medium text-[var(--ink-primary)]">
+                  <li key={booking._id} className="space-y-3 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                          {booking.auditorium?.name || 'Auditorium'}{' '}
+                          <span className="font-mono-num text-xs font-normal text-[var(--ink-tertiary)]">
+                            {shortBookingRef(booking._id)}
+                          </span>
+                        </p>
+                        <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
+                          {booking.user?.name || 'Student'} ·{' '}
+                          <span className="font-mono-num">
+                            {formatDate(booking.bookingDate)} ({formatTime12h(booking.startTime)}–{formatTime12h(booking.endTime)})
+                          </span>
+                        </p>
+                        <p className="mt-1 line-clamp-1 text-xs text-[var(--ink-tertiary)]">
+                          {booking.purpose}
+                        </p>
+                      </div>
+                      <span className="font-mono-num shrink-0 text-sm font-semibold text-[var(--ink-primary)]">
                         {formatCurrency(booking.totalPrice)}
                       </span>
-                      <Link to={`/admin/bookings?status=pending`}>
-                        <Button variant="secondary" size="sm">
-                          Review
-                        </Button>
-                      </Link>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => setActionTarget({ booking, nextStatus: 'approved' })}
+                      >
+                        Approve
+                      </Button>
+                      <Button
+                        variant="dangerOutline"
+                        size="sm"
+                        onClick={() => setActionTarget({ booking, nextStatus: 'cancelled' })}
+                      >
+                        Decline
+                      </Button>
                     </div>
                   </li>
                 ))}
@@ -215,7 +266,7 @@ export default function AdminDashboardPage() {
             )}
           </section>
 
-          {/* Upcoming Confirmed */}
+          {/* Upcoming Confirmed Schedule */}
           <section className="space-y-3 lg:col-span-5">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
@@ -226,7 +277,7 @@ export default function AdminDashboardPage() {
                 className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               >
                 <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Venues
+                Manage venues
               </Link>
             </div>
 
@@ -239,11 +290,11 @@ export default function AdminDashboardPage() {
                 description="Confirmed bookings for today and future dates will appear here."
               />
             ) : (
-              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
                 {upcomingConfirmed.map((booking) => (
                   <li key={booking._id} className="space-y-1 p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="truncate text-sm font-medium text-[var(--ink-primary)]">
+                      <p className="truncate text-sm font-semibold text-[var(--ink-primary)]">
                         {booking.auditorium?.name}
                       </p>
                       <StatusBadge status="confirmed" compact />
@@ -261,6 +312,49 @@ export default function AdminDashboardPage() {
           </section>
         </div>
       )}
+
+      {/* Quick Approve / Decline Confirmation */}
+      <Modal
+        open={Boolean(actionTarget)}
+        onClose={() => !processing && setActionTarget(null)}
+        title={
+          actionTarget?.nextStatus === 'approved'
+            ? 'Approve this booking request?'
+            : 'Decline this booking request?'
+        }
+        description={
+          actionTarget?.nextStatus === 'approved'
+            ? 'Approving creates a Razorpay order, notifies the student with a 12-hour deadline, and declines overlapping pending requests.'
+            : 'Declining marks this request cancelled and notifies the student.'
+        }
+        footer={
+          <>
+            <Button variant="secondary" disabled={processing} onClick={() => setActionTarget(null)}>
+              Cancel
+            </Button>
+            {actionTarget?.nextStatus === 'approved' ? (
+              <Button variant="primary" loading={processing} onClick={executeDecision}>
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                Confirm approval
+              </Button>
+            ) : (
+              <Button variant="danger" loading={processing} onClick={executeDecision}>
+                <XCircle className="h-4 w-4" aria-hidden="true" />
+                Confirm decline
+              </Button>
+            )}
+          </>
+        }
+      >
+        {actionTarget && (
+          <p className="text-sm text-[var(--ink-secondary)]">
+            <strong className="text-[var(--ink-primary)]">{actionTarget.booking.auditorium?.name}</strong> for{' '}
+            <strong className="text-[var(--ink-primary)]">{actionTarget.booking.user?.name}</strong> on{' '}
+            <span className="font-mono-num">{formatDate(actionTarget.booking.bookingDate)}</span> (
+            {formatTime12h(actionTarget.booking.startTime)}–{formatTime12h(actionTarget.booking.endTime)}).
+          </p>
+        )}
+      </Modal>
     </div>
   );
 }

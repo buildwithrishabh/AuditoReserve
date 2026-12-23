@@ -8,7 +8,6 @@ import { useAuth } from '../../context/AuthContext';
 
 const NAV_LINKS = [
   { to: '/auditoriums', label: 'Auditoriums' },
-  { to: '/availability', label: 'Calendar' },
   { to: '/how-it-works', label: 'How it works' },
 ];
 
@@ -177,11 +176,6 @@ export default function PublicLayout() {
                 <li>
                   <Link to="/auditoriums" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
                     Auditoriums
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/availability" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
-                    Availability calendar
                   </Link>
                 </li>
                 <li>
