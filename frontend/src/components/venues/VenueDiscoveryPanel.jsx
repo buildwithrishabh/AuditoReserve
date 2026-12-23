@@ -1,15 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, Building2 } from 'lucide-react';
+import { Search, SlidersHorizontal, Building2, X } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage } from '../../utils/formatters';
 import VenueCard from './VenueCard';
 import { EmptyState, ErrorState, VenueCardSkeleton } from '../ui/Feedback';
 import Button from '../ui/Button';
 
+const CAPACITY_CHIPS = [
+  { value: '', label: 'All sizes' },
+  { value: '100', label: '100+ seats' },
+  { value: '250', label: '250+ seats' },
+  { value: '500', label: '500+ seats' },
+  { value: '1000', label: '1,000+ seats' },
+];
+
 export default function VenueDiscoveryPanel({
   linkPrefix = '/auditoriums',
-  title = 'Campus Auditoriums',
-  subtitle = 'Browse verified university venues with live slot availability and transparent hourly pricing.',
+  title = 'Campus auditoriums',
+  subtitle = 'Browse university venues by capacity, hourly pricing, and installed equipment.',
 }) {
   const [venues, setVenues] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -69,74 +77,94 @@ export default function VenueDiscoveryPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
             {title}
           </h1>
-          <p className="mt-1.5 max-w-2xl text-sm text-[var(--ink-secondary)] sm:text-base">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--ink-secondary)]">
             {subtitle}
           </p>
         </div>
         {!loading && !error && (
-          <p className="font-mono-num text-xs text-[var(--ink-tertiary)]">
-            Showing {filteredVenues.length} of {venues.length} venues
+          <p className="font-mono-num text-xs font-medium text-[var(--ink-tertiary)]">
+            {filteredVenues.length} of {venues.length} venue{venues.length === 1 ? '' : 's'}
           </p>
         )}
       </div>
 
-      {/* Filters Toolbar */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3 sm:grid-cols-12">
-        <div className="relative sm:col-span-6">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by venue name, amenity, or description..."
-            aria-label="Search auditoriums"
-            className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18"
-          />
+      {/* Marketplace Search & Sort */}
+      <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+          <div className="relative sm:col-span-8">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search venue name, amenity (e.g. Dolby, Projector), or description…"
+              aria-label="Search auditoriums"
+              className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18"
+            />
+          </div>
+
+          <div className="flex items-center gap-2 sm:col-span-4">
+            <SlidersHorizontal className="hidden h-4 w-4 shrink-0 text-[var(--ink-tertiary)] sm:block" aria-hidden="true" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort venues"
+              className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18"
+            >
+              <option value="newest">Newest added</option>
+              <option value="price-asc">Price: Low to high</option>
+              <option value="price-desc">Price: High to low</option>
+              <option value="capacity-desc">Largest capacity</option>
+              <option value="name-asc">Name (A–Z)</option>
+            </select>
+          </div>
         </div>
 
-        <div className="sm:col-span-3">
-          <select
-            value={minCapacity}
-            onChange={(e) => setMinCapacity(e.target.value)}
-            aria-label="Minimum seating capacity"
-            className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18"
-          >
-            <option value="">Any capacity</option>
-            <option value="100">100+ seats</option>
-            <option value="250">250+ seats</option>
-            <option value="500">500+ seats</option>
-            <option value="1000">1,000+ seats</option>
-          </select>
-        </div>
+        {/* One-tap capacity filter pills */}
+        <div className="flex flex-wrap items-center gap-2 pt-0.5" role="group" aria-label="Filter by seating capacity">
+          {CAPACITY_CHIPS.map((chip) => {
+            const active = minCapacity === chip.value;
+            return (
+              <button
+                key={chip.value || 'all'}
+                type="button"
+                onClick={() => setMinCapacity(chip.value)}
+                aria-pressed={active}
+                className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  active
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
 
-        <div className="flex items-center gap-2 sm:col-span-3">
-          <SlidersHorizontal className="hidden h-4 w-4 shrink-0 text-[var(--ink-tertiary)] sm:block" aria-hidden="true" />
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label="Sort venues"
-            className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18"
-          >
-            <option value="newest">Newest added</option>
-            <option value="price-asc">Price: Low to high</option>
-            <option value="price-desc">Price: High to low</option>
-            <option value="capacity-desc">Largest capacity</option>
-            <option value="name-asc">Name (A–Z)</option>
-          </select>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--ink-tertiary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Content */}
+      {/* Results */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <VenueCardSkeleton key={idx} />
           ))}
@@ -149,7 +177,7 @@ export default function VenueDiscoveryPanel({
           title={hasFilters ? 'No matching auditoriums' : 'No auditoriums listed yet'}
           description={
             hasFilters
-              ? 'Try clearing your search term or lowering the minimum capacity filter.'
+              ? 'Try clearing your search term or selecting a smaller minimum capacity.'
               : 'Administrators have not added any campus venues yet. Check back shortly.'
           }
           action={
@@ -161,7 +189,7 @@ export default function VenueDiscoveryPanel({
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredVenues.map((venue) => (
             <VenueCard key={venue._id} venue={venue} linkPrefix={linkPrefix} />
           ))}

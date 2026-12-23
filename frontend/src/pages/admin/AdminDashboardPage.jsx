@@ -13,7 +13,6 @@ import {
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
 import PageHeader from '../../components/ui/PageHeader';
-import StatCard from '../../components/ui/StatCard';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 
 export default function AdminDashboardPage() {
@@ -99,41 +98,54 @@ export default function AdminDashboardPage() {
         }
       />
 
-      {/* Real Operational Metrics */}
+      {/* Operations KPI Strip (distinct from student cards) */}
       <div>
-        <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-          <StatCard
-            label="Pending review"
-            value={metrics.pending}
-            hint="Needs decision"
-            icon={ClipboardList}
-            tone="violet"
-            loading={loading}
-          />
-          <StatCard
-            label="Awaiting payment"
-            value={metrics.approved}
-            hint="Approved holds"
-            icon={Clock}
-            tone="warning"
-            loading={loading}
-          />
-          <StatCard
-            label="Confirmed value"
-            value={formatCurrency(metrics.confirmedValue)}
-            hint={loading ? '' : `${metrics.confirmed} confirmed booking${metrics.confirmed === 1 ? '' : 's'}`}
-            icon={IndianRupee}
-            tone="success"
-            loading={loading}
-          />
-          <StatCard
-            label="Active venues"
-            value={venues.length}
-            hint="Listed on portal"
-            icon={Building2}
-            tone="teal"
-            loading={loading}
-          />
+        <dl className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] min-[480px]:grid-cols-2 min-[480px]:divide-y-0 lg:grid-cols-4 lg:divide-x">
+          <div className="p-4 sm:p-5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+              <ClipboardList className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              Pending review
+            </dt>
+            <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+              {loading ? '—' : metrics.pending}
+            </dd>
+            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">Awaiting decision</p>
+          </div>
+
+          <div className="border-t border-[var(--border-subtle)] p-4 min-[480px]:border-l min-[480px]:border-t-0 sm:p-5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+              <Clock className="h-3.5 w-3.5 text-[var(--status-approved-ink)]" aria-hidden="true" />
+              Awaiting payment
+            </dt>
+            <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--status-approved-ink)]">
+              {loading ? '—' : metrics.approved}
+            </dd>
+            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">12-hour holds active</p>
+          </div>
+
+          <div className="border-t border-[var(--border-subtle)] p-4 lg:border-t-0 sm:p-5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+              <IndianRupee className="h-3.5 w-3.5 text-[var(--status-confirmed-ink)]" aria-hidden="true" />
+              Confirmed value
+            </dt>
+            <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+              {loading ? '—' : formatCurrency(metrics.confirmedValue)}
+            </dd>
+            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">
+              {loading ? '' : `${metrics.confirmed} confirmed booking${metrics.confirmed === 1 ? '' : 's'}`}
+            </p>
+          </div>
+
+          <div className="border-t border-[var(--border-subtle)] p-4 min-[480px]:border-l lg:border-t-0 sm:p-5">
+            <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
+              <Building2 className="h-3.5 w-3.5 text-[var(--accent-secondary)]" aria-hidden="true" />
+              Active venues
+            </dt>
+            <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
+              {loading ? '—' : venues.length}
+            </dd>
+            <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">Published on portal</p>
+          </div>
         </dl>
         {isTruncated && (
           <p className="mt-2 text-xs text-[var(--ink-tertiary)]">
