@@ -15,6 +15,7 @@ export default function ResetPasswordPage() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -107,15 +108,31 @@ export default function ResetPasswordPage() {
               </button>
             </div>
           </div>
-          <Input
-            label="Confirm new password"
-            type={showPassword ? 'text' : 'password'}
-            autoComplete="new-password"
-            required
-            placeholder="Re-enter your new password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
+          <div className="space-y-1.5">
+            <label htmlFor="reset-confirm-password" className="block text-sm font-medium text-[var(--ink-primary)]">
+              Confirm new password <span className="text-[var(--status-cancelled-ink)]" aria-hidden="true">*</span>
+            </label>
+            <div className="relative">
+              <input
+                id="reset-confirm-password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                required
+                placeholder="Re-enter your new password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+              >
+                {showConfirmPassword ? <EyeOff className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> : <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />}
+              </button>
+            </div>
+          </div>
           <Button type="submit" variant="primary" size="lg" className="w-full rounded-xl" loading={submitting}>
             Update password
           </Button>

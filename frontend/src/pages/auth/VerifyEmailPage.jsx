@@ -5,6 +5,7 @@ import AuthShell from './AuthShell';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { authApi } from '../../api/endpoints';
+import { UNIVERSITY_DOMAIN } from '../../utils/constants';
 import { extractErrorMessage } from '../../utils/formatters';
 
 export default function VerifyEmailPage() {
@@ -80,7 +81,7 @@ export default function VerifyEmailPage() {
           </div>
           <p className="text-sm text-[var(--ink-secondary)]">{message}</p>
           <Link to="/login">
-            <Button variant="primary" className="w-full">
+            <Button variant="primary" size="lg" className="w-full rounded-xl">
               Continue to sign in
             </Button>
           </Link>
@@ -104,12 +105,12 @@ export default function VerifyEmailPage() {
             </p>
             <Input
               type="email"
-              placeholder="you@tmu.ac.in"
+              placeholder={UNIVERSITY_DOMAIN ? `you@${UNIVERSITY_DOMAIN}` : 'you@university.edu'}
               required
               value={resendEmail}
               onChange={(e) => setResendEmail(e.target.value)}
             />
-            <Button type="submit" variant="secondary" className="w-full" loading={resending}>
+            <Button type="submit" variant="secondary" className="w-full rounded-xl" loading={resending}>
               Resend verification email
             </Button>
             {resendNotice && (

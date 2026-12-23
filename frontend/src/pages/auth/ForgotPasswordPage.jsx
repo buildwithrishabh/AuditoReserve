@@ -5,6 +5,7 @@ import AuthShell from './AuthShell';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { authApi } from '../../api/endpoints';
+import { UNIVERSITY_DOMAIN } from '../../utils/constants';
 import { extractErrorMessage } from '../../utils/formatters';
 
 export default function ForgotPasswordPage() {
@@ -72,7 +73,7 @@ export default function ForgotPasswordPage() {
             label="Registered email"
             type="email"
             required
-            placeholder="you@tmu.ac.in"
+            placeholder={UNIVERSITY_DOMAIN ? `you@${UNIVERSITY_DOMAIN}` : 'you@university.edu'}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);

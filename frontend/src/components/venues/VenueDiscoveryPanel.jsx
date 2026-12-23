@@ -24,6 +24,12 @@ const SORT_OPTIONS = [
   { value: 'name-asc', label: 'Name (A–Z)', description: 'Alphabetical order' },
 ];
 
+function getTimestamp(value) {
+  if (!value) return 0;
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 export default function VenueDiscoveryPanel({
   linkPrefix = '/auditoriums',
   title = 'Campus auditoriums',
@@ -70,58 +76,65 @@ export default function VenueDiscoveryPanel({
     });
 
     const sorted = [...result];
-    if (sortBy === 'price-asc') sorted.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0));
-    if (sortBy === 'price-desc') sorted.sort((a, b) => (b.basePrice || 0) - (a.basePrice || 0));
-    if (sortBy === 'capacity-desc') sorted.sort((a, b) => (b.capacity || 0) - (a.capacity || 0));
-    if (sortBy === 'name-asc') sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    if (sortBy === 'newest') {
+      sorted.sort((a, b) => getTimestamp(b.createdAt) - getTimestamp(a.createdAt));
+    } else if (sortBy === 'price-asc') {
+      sorted.sort((a, b) => (a.basePrice || 0) - (b.basePrice || 0));
+    } else if (sortBy === 'price-desc') {
+      sorted.sort((a, b) => (b.basePrice || 0) - (a.basePrice || 0));
+    } else if (sortBy === 'capacity-desc') {
+      sorted.sort((a, b) => (b.capacity || 0) - (a.capacity || 0));
+    } else if (sortBy === 'name-asc') {
+      sorted.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+    }
     return sorted;
   }, [venues, query, minCapacity, sortBy]);
 
-  const hasFilters = Boolean(query.trim() || minCapacity || sortBy !== 'newest');
+  // Keep sorting state separate from active filters
+  const hasFilters = Boolean(query.trim() || minCapacity);
 
-  const resetFilters = () => {
+  const clearFilters = () => {
     setQuery('');
     setMinCapacity('');
-    setSortBy('newest');
   };
 
   return (
     <div className="space-y-6">
-      {/* Polished Header Band */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 sm:p-7">
-        <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:linear-gradient(to_left,black,transparent)]" aria-hidden="true" />
-        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              {title}
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-[var(--ink-secondary)]">
-              {subtitle}
-            </p>
-          </div>
-          {!loading && !error && (
-            <span className="font-mono-num inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
-              {filteredVenues.length} of {venues.length} venue{venues.length === 1 ? '' : 's'} available
-            </span>
-          )}
+      {/* Clean Editorial Header */}
+      <header className="flex flex-col justify-between gap-2 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+            {title}
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-[var(--ink-secondary)]">
+            {subtitle}
+          </p>
         </div>
-      </div>
+        {!loading && !error && (
+          <p className="font-mono-num shrink-0 text-sm font-medium text-[var(--ink-secondary)]">
+            {hasFilters
+              ? `${filteredVenues.length} of ${venues.length} venues`
+              : `${venues.length} ${venues.length === 1 ? 'venue' : 'venues'} available`}
+          </p>
+        )}
+      </header>
 
-      {/* Unified Elevated Filter & Sort Toolbar */}
-      <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-sm)]">
+      {/* Single Compact Filter & Sort Bar */}
+      <div className="space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div className="relative sm:col-span-8">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
+              strokeWidth={1.75}
               aria-hidden="true"
             />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search venue name, amenity (e.g. Dolby, Projector), or description…"
+              placeholder="Search hall name or amenity..."
               aria-label="Search auditoriums"
-              className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-10 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-colors focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
+              className="h-10 w-full min-w-0 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] pl-10 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
           </div>
 
@@ -132,13 +145,13 @@ export default function VenueDiscoveryPanel({
               onChange={setSortBy}
               icon={SlidersHorizontal}
               menuAlign="right"
-              buttonClassName="rounded-xl bg-[var(--surface-canvas)]"
+              buttonClassName="rounded-xl bg-[var(--surface-elevated)]"
             />
           </div>
         </div>
 
-        {/* Sliding layoutId Capacity Pills */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-0.5" role="group" aria-label="Filter by seating capacity">
+        {/* Capacity Pills + Responsive Clear Filters */}
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by seating capacity">
           {CAPACITY_CHIPS.map((chip) => {
             const active = minCapacity === chip.value;
             return (
@@ -168,11 +181,11 @@ export default function VenueDiscoveryPanel({
           {hasFilters && (
             <button
               type="button"
-              onClick={resetFilters}
-              className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)] sm:ml-auto"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset filters
+              <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Clear filters
             </button>
           )}
         </div>
@@ -198,8 +211,8 @@ export default function VenueDiscoveryPanel({
           }
           action={
             hasFilters ? (
-              <Button variant="secondary" size="sm" onClick={resetFilters}>
-                Reset filters
+              <Button variant="secondary" size="sm" className="rounded-xl" onClick={clearFilters}>
+                Clear filters
               </Button>
             ) : null
           }

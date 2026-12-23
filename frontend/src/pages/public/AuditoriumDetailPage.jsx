@@ -50,8 +50,9 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   const [selectedDate, setSelectedDate] = useState(() => {
+    const todayKey = toDateKey(new Date());
     const paramDate = searchParams.get('date');
-    if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) {
+    if (paramDate && /^\d{4}-\d{2}-\d{2}$/.test(paramDate) && paramDate >= todayKey) {
       return paramDate;
     }
     const tomorrow = new Date();
@@ -202,12 +203,14 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
           Back to auditoriums
         </Link>
         <div className="flex items-center gap-2">
-          <a
-            href="#booking-panel"
-            className="inline-flex h-9 items-center rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] lg:hidden"
-          >
-            Request booking
-          </a>
+          {!isAdmin && (
+            <a
+              href="#booking-panel"
+              className="inline-flex h-9 items-center rounded-xl bg-[var(--accent-primary)] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] lg:hidden"
+            >
+              Request booking
+            </a>
+          )}
           {isAdmin && (
             <Link to={`/admin/auditoriums/${venue._id}/edit`}>
               <Button variant="secondary" size="sm" className="rounded-xl">
@@ -267,19 +270,17 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
                 <h1 className="text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
                   {venue.name}
                 </h1>
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[var(--ink-secondary)]">
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-[var(--ink-secondary)]">
                   <span className="inline-flex items-center gap-1.5">
                     <Users className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
                     <span className="font-mono-num">{Number(venue.capacity || 0).toLocaleString('en-IN')}</span> seats
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[var(--status-confirmed-ink)]">
-                    <ShieldCheck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    Admin-reviewed
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-[var(--accent-secondary)]">
-                    <FileCheck2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    Instant PDF receipt
-                  </span>
+                  {images.length > 0 && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Images className="h-4 w-4 text-[var(--ink-tertiary)]" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="font-mono-num">{images.length}</span> photo{images.length > 1 ? 's' : ''}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -335,14 +336,9 @@ export default function AuditoriumDetailPage({ inWorkspace = false }) {
         <aside id="booking-panel" className="scroll-mt-20 lg:col-span-5">
           <div className="sticky top-24 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-md)]">
             <div className="p-6">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-xl font-bold tracking-tight text-[var(--ink-primary)]">
-                  Request this venue
-                </h2>
-                <span className="font-mono-num text-sm font-bold text-[var(--accent-primary)]">
-                  {formatCurrency(venue.basePrice)}/hr
-                </span>
-              </div>
+              <h2 className="text-xl font-bold tracking-tight text-[var(--ink-primary)]">
+                Request this venue
+              </h2>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                 Slots are locked after admin approval and payment.
               </p>

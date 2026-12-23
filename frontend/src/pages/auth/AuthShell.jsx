@@ -5,13 +5,7 @@ import ThemeToggle from '../../components/ui/ThemeToggle';
 
 export default function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
-      {/* Subtle Ambient Background */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div className="bg-dot-grid absolute inset-0 opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_75%)]" />
-        <div className="absolute left-1/2 top-0 h-[420px] w-[700px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/16" />
-      </div>
-
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       {/* Consistent Minimal Header: Brand Left, Browse Venues + Theme Toggle Right */}
       <header className="relative z-20 flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
