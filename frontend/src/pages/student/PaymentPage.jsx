@@ -22,6 +22,7 @@ import {
   shortBookingRef,
 } from '../../utils/formatters';
 import Button from '../../components/ui/Button';
+import CountdownTimer from '../../components/ui/CountdownTimer';
 import { ErrorState, LoadingScreen } from '../../components/ui/Feedback';
 
 export default function PaymentPage() {
@@ -36,14 +37,17 @@ export default function PaymentPage() {
   const [paying, setPaying] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [paidSuccess, setPaidSuccess] = useState(false);
-  const [, setTick] = useState(0);
+  const [isExpired, setIsExpired] = useState(false);
 
   const loadOrder = useCallback(async () => {
     setLoading(true);
     setError('');
+    setIsExpired(false);
     try {
       const res = await paymentApi.createOrder(bookingId);
       setOrderData(res);
+      const cd = getCountdown(res?.booking?.paymentDeadline);
+      setIsExpired(Boolean(cd?.expired));
     } catch (err) {
       setError(extractErrorMessage(err, 'Payment order could not be initialized.'));
     } finally {
@@ -54,12 +58,6 @@ export default function PaymentPage() {
   useEffect(() => {
     loadOrder();
   }, [loadOrder]);
-
-  useEffect(() => {
-    if (!orderData?.booking?.paymentDeadline || paidSuccess) return;
-    const interval = window.setInterval(() => setTick((t) => t + 1), 1000);
-    return () => window.clearInterval(interval);
-  }, [orderData?.booking?.paymentDeadline, paidSuccess]);
 
   const handlePayNow = async () => {
     if (!orderData?.order || !orderData?.key) {
@@ -176,7 +174,6 @@ export default function PaymentPage() {
   }
 
   const booking = orderData.booking;
-  const countdown = getCountdown(booking.paymentDeadline);
 
   return (
     <div className="max-w-2xl space-y-6">
@@ -184,7 +181,7 @@ export default function PaymentPage() {
         to="/student/my-bookings"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
       >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
         Back to my bookings
       </Link>
 
@@ -197,25 +194,28 @@ export default function PaymentPage() {
         </p>
       </div>
 
-      {countdown && (
+      {booking.paymentDeadline && (
         <div
           className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
-            countdown.expired
+            isExpired
               ? 'border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] text-[var(--status-cancelled-ink)]'
               : 'border-[var(--status-approved-border)] bg-[var(--status-approved-bg)] text-[var(--status-approved-ink)]'
           }`}
         >
           <span className="inline-flex items-center gap-2 font-medium">
-            {countdown.expired ? (
+            {isExpired ? (
               <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
               <Clock className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
-            {countdown.expired ? 'Payment deadline has expired' : 'Payment deadline countdown'}
+            {isExpired ? 'Payment deadline has expired' : 'Payment deadline countdown'}
           </span>
-          <span className="font-mono-num font-semibold">
-            {countdown.expired ? formatDateTime(booking.paymentDeadline) : countdown.label}
-          </span>
+          <CountdownTimer
+            deadline={booking.paymentDeadline}
+            expiredLabel={formatDateTime(booking.paymentDeadline)}
+            onExpire={() => setIsExpired(true)}
+            className="font-mono-num font-semibold"
+          />
         </div>
       )}
 
@@ -263,7 +263,7 @@ export default function PaymentPage() {
           size="lg"
           className="w-full rounded-xl"
           loading={paying || verifying}
-          disabled={countdown?.expired}
+          disabled={isExpired}
           onClick={handlePayNow}
         >
           <CreditCard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -272,7 +272,7 @@ export default function PaymentPage() {
             : `Pay ${formatCurrency(booking.totalPrice)} via Razorpay`}
         </Button>
 
-        {countdown?.expired && (
+        {isExpired && (
           <p
             role="status"
             className="rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-2.5 text-center text-xs font-medium text-[var(--status-cancelled-ink)]"

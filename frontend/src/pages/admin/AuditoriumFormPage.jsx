@@ -7,6 +7,7 @@ import { SUGGESTED_AMENITIES } from '../../utils/constants';
 import { extractErrorMessage, formatCurrency } from '../../utils/formatters';
 import { Input, Textarea } from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
+import Modal from '../../components/ui/Modal';
 import VenueImage from '../../components/ui/VenueImage';
 import { ErrorState, LoadingScreen } from '../../components/ui/Feedback';
 
@@ -37,6 +38,7 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
 
   // Preview URLs for newly selected local files
   const newPreviews = useMemo(
@@ -221,8 +223,9 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
         <Link
           to="/admin/auditoriums"
           onClick={(e) => {
-            if (isDirty && !window.confirm('You have unsaved changes. Leave this page?')) {
+            if (isDirty) {
               e.preventDefault();
+              setConfirmLeaveOpen(true);
             }
           }}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -532,6 +535,36 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
           </div>
         </aside>
       </div>
+
+      <Modal
+        open={confirmLeaveOpen}
+        onClose={() => setConfirmLeaveOpen(false)}
+        title="Discard unsaved changes?"
+        description="You have unsaved edits on this auditorium. Leaving now will discard them."
+        maxWidth="max-w-md"
+        footer={
+          <>
+            <Button variant="secondary" className="rounded-xl" onClick={() => setConfirmLeaveOpen(false)}>
+              Keep editing
+            </Button>
+            <Button
+              variant="danger"
+              className="rounded-xl"
+              onClick={() => {
+                setConfirmLeaveOpen(false);
+                setIsDirty(false);
+                navigate('/admin/auditoriums');
+              }}
+            >
+              Discard & leave
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-[var(--ink-secondary)]">
+          Click <strong>Keep editing</strong> to return to the form and save your changes.
+        </p>
+      </Modal>
     </div>
   );
 }

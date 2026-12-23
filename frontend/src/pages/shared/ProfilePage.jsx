@@ -75,7 +75,7 @@ export default function ProfilePage() {
       {/* Profile Summary Card */}
       <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-xs)]">
         <div className="flex flex-wrap items-center gap-4 border-b border-[var(--border-subtle)] pb-6">
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5143D9] to-[#6C5CE7] text-xl font-bold text-white shadow-[var(--shadow-sm)]">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-primary)] text-xl font-bold text-white shadow-[var(--shadow-sm)]">
             {getInitials(user?.name)}
           </div>
           <div className="min-w-0">

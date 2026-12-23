@@ -118,20 +118,12 @@ export default function AdminDashboardPage() {
         title="Operations overview"
         description="Review incoming booking requests, monitor active payment holds, and manage campus venues."
         action={
-          <>
-            <Link to="/admin/bookings">
-              <Button variant="secondary" size="sm">
-                <ClipboardList className="h-4 w-4" aria-hidden="true" />
-                Full queue
-              </Button>
-            </Link>
-            <Link to="/admin/auditoriums/new">
-              <Button variant="primary" size="sm">
-                <PlusCircle className="h-4 w-4" aria-hidden="true" />
-                Add venue
-              </Button>
-            </Link>
-          </>
+          <Link to="/admin/auditoriums/new">
+            <Button variant="primary" size="sm" className="rounded-xl">
+              <PlusCircle className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              Add venue
+            </Button>
+          </Link>
         }
       />
 
@@ -248,6 +240,7 @@ export default function AdminDashboardPage() {
                       <Button
                         variant="primary"
                         size="sm"
+                        className="rounded-xl"
                         onClick={() => setActionTarget({ booking, nextStatus: 'approved' })}
                       >
                         Approve
@@ -255,6 +248,7 @@ export default function AdminDashboardPage() {
                       <Button
                         variant="dangerOutline"
                         size="sm"
+                        className="rounded-xl"
                         onClick={() => setActionTarget({ booking, nextStatus: 'cancelled' })}
                       >
                         Decline

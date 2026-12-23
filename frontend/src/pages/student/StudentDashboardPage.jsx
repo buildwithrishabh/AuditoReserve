@@ -18,12 +18,12 @@ import {
   formatCurrency,
   formatDate,
   formatTime12h,
-  getCountdown,
   shortBookingRef,
   toDateKey,
 } from '../../utils/formatters';
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
+import CountdownTimer from '../../components/ui/CountdownTimer';
 import PageHeader from '../../components/ui/PageHeader';
 import StatCard from '../../components/ui/StatCard';
 import { ErrorState, TableSkeleton } from '../../components/ui/Feedback';
@@ -32,17 +32,19 @@ import ReceiptModal from '../../components/bookings/ReceiptModal';
 export default function StudentDashboardPage() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState([]);
+  const [totalBookings, setTotalBookings] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [receiptBookingId, setReceiptBookingId] = useState(null);
-  const [, setTick] = useState(0);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const res = await bookingApi.getMyBookings({ page: 1, limit: 50 });
-      setBookings(res?.bookings || []);
+      const list = res?.bookings || [];
+      setBookings(list);
+      setTotalBookings(res?.pagination?.totalItems ?? list.length);
     } catch (err) {
       setError(extractErrorMessage(err, 'Failed to load your bookings overview.'));
     } finally {
@@ -53,13 +55,6 @@ export default function StudentDashboardPage() {
   useEffect(() => {
     loadBookings();
   }, [loadBookings]);
-
-  const hasPaymentDue = bookings.some((b) => b.status === 'approved');
-  useEffect(() => {
-    if (!hasPaymentDue) return;
-    const interval = window.setInterval(() => setTick((t) => t + 1), 1000);
-    return () => window.clearInterval(interval);
-  }, [hasPaymentDue]);
 
   const stats = useMemo(() => {
     const counts = { pending: 0, approved: 0, confirmed: 0, cancelled: 0 };
@@ -118,76 +113,80 @@ export default function StudentDashboardPage() {
             </h2>
           </div>
           <div className="mt-3 divide-y divide-[var(--status-approved-border)]/70">
-            {paymentDueList.map((booking) => {
-              const countdown = getCountdown(booking.paymentDeadline);
-              return (
-                <div
-                  key={booking._id}
-                  className="flex flex-col justify-between gap-3 py-3 first:pt-1 last:pb-0 sm:flex-row sm:items-center"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[var(--ink-primary)]">
-                      {booking.auditorium?.name || 'Auditorium'}
-                    </p>
-                    <p className="font-mono-num mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--status-approved-ink)]">
-                      <span>{formatDate(booking.bookingDate)}</span>
-                      <span>
-                        {formatTime12h(booking.startTime)}–{formatTime12h(booking.endTime)}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-semibold">
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                        {countdown ? (countdown.expired ? 'Expired' : countdown.label) : 'Due soon'}
-                      </span>
-                    </p>
-                  </div>
-                  <Link to={`/student/payment/${booking._id}`}>
-                    <Button variant="primary" size="sm" className="rounded-xl">
-                      Pay {formatCurrency(booking.totalPrice)}
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Button>
-                  </Link>
+            {paymentDueList.map((booking) => (
+              <div
+                key={booking._id}
+                className="flex flex-col justify-between gap-3 py-3 first:pt-1 last:pb-0 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--ink-primary)]">
+                    {booking.auditorium?.name || 'Auditorium'}
+                  </p>
+                  <p className="font-mono-num mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--status-approved-ink)]">
+                    <span>{formatDate(booking.bookingDate)}</span>
+                    <span>
+                      {formatTime12h(booking.startTime)}–{formatTime12h(booking.endTime)}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold">
+                      <Clock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      <CountdownTimer deadline={booking.paymentDeadline} />
+                    </span>
+                  </p>
                 </div>
-              );
-            })}
+                <Link to={`/student/payment/${booking._id}`}>
+                  <Button variant="primary" size="sm" className="rounded-xl">
+                    Pay {formatCurrency(booking.totalPrice)}
+                    <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                  </Button>
+                </Link>
+              </div>
+            ))}
           </div>
         </section>
       )}
 
       {/* 4-Card KPI Row */}
-      <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-        <StatCard
-          label="Pending review"
-          value={stats.pending}
-          hint="Max 3 active"
-          icon={Clock}
-          tone="violet"
-          loading={loading}
-        />
-        <StatCard
-          label="Payment due"
-          value={stats.approved}
-          hint="12-hour hold"
-          icon={AlertTriangle}
-          tone="warning"
-          loading={loading}
-        />
-        <StatCard
-          label="Confirmed"
-          value={stats.confirmed}
-          hint="Receipt ready"
-          icon={CheckCircle2}
-          tone="success"
-          loading={loading}
-        />
-        <StatCard
-          label="Cancelled"
-          value={stats.cancelled}
-          hint="Declined or expired"
-          icon={XCircle}
-          tone="danger"
-          loading={loading}
-        />
-      </dl>
+      <div>
+        <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+          <StatCard
+            label="Pending review"
+            value={stats.pending}
+            hint="Max 3 active"
+            icon={Clock}
+            tone="violet"
+            loading={loading}
+          />
+          <StatCard
+            label="Payment due"
+            value={stats.approved}
+            hint="12-hour hold"
+            icon={AlertTriangle}
+            tone="warning"
+            loading={loading}
+          />
+          <StatCard
+            label="Confirmed"
+            value={stats.confirmed}
+            hint="Receipt ready"
+            icon={CheckCircle2}
+            tone="success"
+            loading={loading}
+          />
+          <StatCard
+            label="Cancelled"
+            value={stats.cancelled}
+            hint="Declined or expired"
+            icon={XCircle}
+            tone="danger"
+            loading={loading}
+          />
+        </dl>
+        {totalBookings > bookings.length && (
+          <p className="mt-2 text-xs text-[var(--ink-tertiary)]">
+            Counts reflect your latest {bookings.length} of {totalBookings} total bookings.
+          </p>
+        )}
+      </div>
 
       {/* Main Balanced Two-Column Grid */}
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">

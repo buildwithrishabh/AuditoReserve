@@ -202,7 +202,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
               isNarrow ? 'justify-center' : ''
             }`}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#5143D9] to-[#6C5CE7] text-xs font-bold text-white shadow-[var(--shadow-xs)]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)] text-xs font-bold text-white shadow-[var(--shadow-xs)]">
               {getInitials(user?.name)}
             </div>
             {!isNarrow && (
