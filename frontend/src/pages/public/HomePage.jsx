@@ -9,6 +9,8 @@ import {
   Send,
   CreditCard,
   FileDown,
+  ShieldCheck,
+  Clock,
 } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage, formatCurrency, toDateKey } from '../../utils/formatters';
@@ -67,23 +69,29 @@ const HOW_IT_WORKS_STEPS = [
   },
 ];
 
+const HERO_ASSURANCES = [
+  { icon: CalendarDays, label: 'No login needed to check dates' },
+  { icon: Clock, label: '12-hour hold after approval' },
+  { icon: ShieldCheck, label: 'Server-side overlap protection' },
+];
+
 const EASE_OUT = [0.16, 1, 0.3, 1];
 
 const heroItemVariants = (delay = 0, shouldReduceMotion = false) => ({
-  hidden: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
+  hidden: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, delay, ease: EASE_OUT },
+    transition: { duration: 0.38, delay, ease: EASE_OUT },
   },
 });
 
 const sectionReveal = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.45, ease: EASE_OUT },
+    transition: { duration: 0.42, ease: EASE_OUT },
   },
 };
 
@@ -91,17 +99,17 @@ const staggerContainer = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.07,
     },
   },
 };
 
 const cardItem = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: EASE_OUT },
+    transition: { duration: 0.38, ease: EASE_OUT },
   },
 };
 
@@ -180,8 +188,8 @@ export default function HomePage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-[var(--surface-canvas)]">
-        {/* 1. Centered Hero Section — Calm, solid ink, single primary action */}
-        <section className="py-16 sm:py-20 lg:py-24">
+        {/* 1. Centered Hero — Surface-elevated band with tool directly below copy */}
+        <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] py-16 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
               <motion.h1
@@ -194,71 +202,25 @@ export default function HomePage() {
               </motion.h1>
 
               <motion.p
-                variants={heroItemVariants(0.08, prefersReducedMotion)}
+                variants={heroItemVariants(0.06, prefersReducedMotion)}
                 initial="hidden"
                 animate="visible"
-                className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
+                className="mx-auto mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
               >
                 Compare seating, hourly rates, and open dates across campus halls. Submit a request for admin approval and download your verified PDF receipt.
               </motion.p>
-
-              <motion.div
-                variants={heroItemVariants(0.14, prefersReducedMotion)}
-                initial="hidden"
-                animate="visible"
-                className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
-              >
-                <Link to="/auditoriums" className="w-full sm:w-auto">
-                  <Button
-                    variant="secondary"
-                    size="lg"
-                    className="h-12 w-full rounded-xl px-6 text-sm font-semibold sm:w-auto"
-                  >
-                    Browse auditoriums
-                  </Button>
-                </Link>
-                {isAuthenticated ? (
-                  <Link
-                    to={workspacePath}
-                    className="group inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] sm:w-auto"
-                  >
-                    <span>Open dashboard</span>
-                    <ArrowRight
-                      className="h-4 w-4 text-[var(--accent-primary-text)] transition-transform duration-200 group-hover:translate-x-1"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  </Link>
-                ) : (
-                  <a
-                    href="#how-it-works"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    className="group inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-xl px-5 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] sm:w-auto"
-                  >
-                    <span>See how it works</span>
-                    <ArrowRight
-                      className="h-4 w-4 text-[var(--accent-primary-text)] transition-transform duration-200 group-hover:translate-x-1"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  </a>
-                )}
-              </motion.div>
             </div>
 
-            {/* Elevated Floating Slot Checker Bar — Single Primary Action */}
+            {/* Primary Task Above the Fold: Elevated Slot Checker Bar */}
             <motion.form
               onSubmit={handleFindSlots}
-              variants={heroItemVariants(0.2, prefersReducedMotion)}
+              variants={heroItemVariants(0.12, prefersReducedMotion)}
               initial="hidden"
               animate="visible"
-              className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-2 shadow-[var(--shadow-md)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-3"
+              className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] p-2 shadow-[var(--shadow-md)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5"
             >
               <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center">
-                <div className="min-h-14 rounded-xl px-2 py-1 transition-colors duration-150 hover:bg-[var(--surface-subtle)]/70 focus-within:bg-[var(--surface-subtle)]/70 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-5 md:rounded-r-none md:border-r md:border-[var(--border-subtle)] md:pr-3">
+                <div className="min-h-14 rounded-xl bg-[var(--surface-elevated)] px-2 py-1 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-5 md:rounded-r-none md:ring-0 md:border-r md:border-[var(--border-subtle)] md:bg-transparent md:hover:bg-[var(--surface-elevated)]/70">
                   <CustomDropdown
                     compact
                     label="Auditorium"
@@ -271,10 +233,13 @@ export default function HomePage() {
                   />
                 </div>
 
-                <div className="flex min-h-14 items-center gap-2.5 rounded-xl px-3.5 py-2 transition-colors duration-150 hover:bg-[var(--surface-subtle)]/70 focus-within:bg-[var(--surface-subtle)]/70 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-4">
+                <div className="flex min-h-14 items-center gap-2.5 rounded-xl bg-[var(--surface-elevated)] px-3.5 py-2 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-4 md:bg-transparent md:ring-0 md:hover:bg-[var(--surface-elevated)]/70">
                   <Calendar className="h-4 w-4 shrink-0 text-[var(--accent-primary-text)]" strokeWidth={1.75} aria-hidden="true" />
                   <div className="min-w-0 flex-1">
-                    <label htmlFor="dock-date" className="block text-xs font-semibold text-[var(--ink-tertiary)]">
+                    <label
+                      htmlFor="dock-date"
+                      className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-tertiary)]"
+                    >
                       Event date
                     </label>
                     <input
@@ -300,40 +265,64 @@ export default function HomePage() {
                 </div>
               </div>
             </motion.form>
+
+            {/* Quiet Secondary Links & Factual Assurances */}
+            <motion.div
+              variants={heroItemVariants(0.18, prefersReducedMotion)}
+              initial="hidden"
+              animate="visible"
+              className="mx-auto mt-6 flex max-w-4xl flex-col items-center gap-5"
+            >
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold">
+                <Link
+                  to="/auditoriums"
+                  className="group inline-flex items-center gap-1.5 text-[var(--accent-primary-text)] transition-opacity hover:opacity-80"
+                >
+                  <span>Browse all auditoriums</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </Link>
+                <span aria-hidden="true" className="hidden h-3.5 w-px bg-[var(--border-strong)] sm:inline-block" />
+                {isAuthenticated ? (
+                  <Link
+                    to={workspacePath}
+                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+                  >
+                    Open {isAdmin ? 'admin console' : 'dashboard'}
+                  </Link>
+                ) : (
+                  <a
+                    href="#how-it-works"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
+                  >
+                    See how it works
+                  </a>
+                )}
+              </div>
+
+              <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-[var(--ink-tertiary)]">
+                {HERO_ASSURANCES.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li key={item.label} className="inline-flex items-center gap-1.5">
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary-text)]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </motion.div>
           </div>
         </section>
 
-        {/* 2. Policy Facts Strip — Clean Hairline Dividers (No Fake Hover Lift) */}
-        <motion.section
-          variants={sectionReveal}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="border-y border-[var(--border-subtle)] bg-[var(--surface-elevated)]"
-        >
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
-              {BOOKING_FACTS.map((item, idx) => (
-                <div
-                  key={item.title}
-                  className={idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'}
-                >
-                  <p className="font-mono-num text-2xl font-extrabold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-                    {item.metric}
-                  </p>
-                  <h2 className="mt-1.5 text-sm font-bold text-[var(--ink-primary)]">
-                    {item.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {item.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </motion.section>
-
-        {/* 3. Featured Auditoriums */}
+        {/* 2. Featured Auditoriums — Visual centerpiece immediately below the hero */}
         <motion.section
           variants={sectionReveal}
           initial="hidden"
@@ -352,11 +341,11 @@ export default function HomePage() {
             </div>
             <Link
               to="/auditoriums"
-              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary-text)] transition-colors hover:opacity-80"
+              className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary-text)] transition-opacity hover:opacity-80"
             >
               <span>View all halls</span>
               <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
                 strokeWidth={1.75}
                 aria-hidden="true"
               />
@@ -399,11 +388,38 @@ export default function HomePage() {
           </div>
         </motion.section>
 
-        {/* 4. How Booking Works — Solid Progress Line & Static Step Containers */}
-        <section
-          id="how-it-works"
-          className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]"
+        {/* 3. Policy Facts Strip — Clean Hairline Dividers */}
+        <motion.section
+          variants={sectionReveal}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          className="border-y border-[var(--border-subtle)] bg-[var(--surface-elevated)]"
         >
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
+              {BOOKING_FACTS.map((item, idx) => (
+                <div
+                  key={item.title}
+                  className={idx === 0 ? 'md:pr-10' : idx === 1 ? 'md:px-10' : 'md:pl-10'}
+                >
+                  <p className="font-mono-num text-3xl font-extrabold tracking-tight text-[var(--ink-primary)]">
+                    {item.metric}
+                  </p>
+                  <h2 className="mt-2 text-sm font-bold text-[var(--ink-primary)]">
+                    {item.title}
+                  </h2>
+                  <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+                    {item.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 4. How Booking Works — Open Editorial Timeline (No Extra Nested Card Boxes) */}
+        <section id="how-it-works" className="bg-[var(--surface-canvas)]">
           <div
             ref={stepsRef}
             className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
@@ -423,16 +439,16 @@ export default function HomePage() {
               </p>
             </motion.div>
 
-            <div className="relative mt-10 lg:mt-12">
+            <div className="relative mt-12">
               {/* Desktop horizontal connector track + animated solid progress line */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute left-10 right-10 top-6 hidden h-px bg-[var(--border-subtle)] lg:block"
+                className="pointer-events-none absolute left-6 right-12 top-6 hidden h-px bg-[var(--border-subtle)] lg:block"
               >
                 <motion.div
                   initial={{ scaleX: prefersReducedMotion ? 1 : 0 }}
                   animate={stepsInView ? { scaleX: 1 } : {}}
-                  transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.1 }}
+                  transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.1 }}
                   style={{ transformOrigin: '0% 50%' }}
                   className="h-full w-full bg-[var(--accent-primary)]"
                 />
@@ -441,12 +457,12 @@ export default function HomePage() {
               {/* Mobile vertical connector track + animated solid progress line */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-10 left-[23px] top-6 w-px bg-[var(--border-subtle)] lg:hidden"
+                className="pointer-events-none absolute bottom-8 left-[23px] top-6 w-px bg-[var(--border-subtle)] lg:hidden"
               >
                 <motion.div
                   initial={{ scaleY: prefersReducedMotion ? 1 : 0 }}
                   animate={stepsInView ? { scaleY: 1 } : {}}
-                  transition={{ duration: 0.75, ease: EASE_OUT, delay: 0.1 }}
+                  transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.1 }}
                   style={{ transformOrigin: '50% 0%' }}
                   className="h-full w-full bg-[var(--accent-primary)]"
                 />
@@ -457,7 +473,7 @@ export default function HomePage() {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.2 }}
-                className="grid grid-cols-1 gap-5 lg:grid-cols-4 lg:gap-6"
+                className="grid grid-cols-1 gap-8 lg:grid-cols-4 lg:gap-8"
               >
                 {HOW_IT_WORKS_STEPS.map((item) => {
                   const Icon = item.icon;
@@ -467,18 +483,18 @@ export default function HomePage() {
                       variants={cardItem}
                       className="relative flex items-start gap-4 lg:flex-col lg:gap-5"
                     >
-                      <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent-primary-border)] bg-[var(--surface-canvas)] text-[var(--accent-primary-text)]">
+                      <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary-border)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)]">
                         <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                       </div>
 
-                      <div className="w-full flex-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-5">
-                        <span className="font-mono-num inline-flex rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[var(--accent-primary-text)]">
+                      <div className="min-w-0 pt-0.5 lg:pt-0">
+                        <span className="font-mono-num text-xs font-bold tracking-wide text-[var(--accent-primary-text)]">
                           STEP {item.step}
                         </span>
-                        <h3 className="mt-3 text-base font-bold text-[var(--ink-primary)]">
+                        <h3 className="mt-1.5 text-base font-bold text-[var(--ink-primary)]">
                           {item.title}
                         </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                        <p className="mt-1.5 max-w-[30ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
                           {item.description}
                         </p>
                       </div>
@@ -489,6 +505,40 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* 5. Closing Action Band — Clear next step at bottom of scroll */}
+        <motion.section
+          variants={sectionReveal}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.25 }}
+          className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]"
+        >
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center lg:px-8 lg:py-16">
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+                Ready to reserve a hall?
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
+                Browse open dates across campus auditoriums or sign in to submit your next event request.
+              </p>
+            </div>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+              <Link to="/auditoriums" className="w-full sm:w-auto">
+                <Button variant="primary" size="lg" className="h-11 w-full rounded-xl px-6 sm:w-auto">
+                  Browse auditoriums
+                </Button>
+              </Link>
+              {!isAuthenticated && (
+                <Link to="/register" className="w-full sm:w-auto">
+                  <Button variant="secondary" size="lg" className="h-11 w-full rounded-xl px-6 sm:w-auto">
+                    Create account
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        </motion.section>
       </div>
     </MotionConfig>
   );

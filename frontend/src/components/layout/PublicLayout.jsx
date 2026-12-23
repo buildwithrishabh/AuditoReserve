@@ -75,7 +75,7 @@ export default function PublicLayout() {
         }`}
       >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="shrink-0 rounded-xl focus-visible:outline-2" aria-label="AuditoReserve home">
+          <Link to="/" className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4" aria-label="AuditoReserve home">
             <BrandMark />
           </Link>
 
@@ -89,7 +89,7 @@ export default function PublicLayout() {
                   key={item.to}
                   to={item.to}
                   onClick={(e) => handleNavClick(e, item)}
-                  className={`relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
+                  className={`relative whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     isActive
                       ? 'text-[var(--accent-primary-text)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -282,7 +282,7 @@ export default function PublicLayout() {
           </div>
 
           <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-tertiary)] sm:flex-row sm:items-center">
-            <p>© {new Date().getFullYear()} AuditoReserve. Campus auditorium reservations.</p>
+            <p className="font-mono-num">© {new Date().getFullYear()} AuditoReserve. Campus auditorium reservations.</p>
             <p>All schedules displayed in local campus time (IST).</p>
           </div>
         </div>

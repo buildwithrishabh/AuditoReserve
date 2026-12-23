@@ -100,19 +100,19 @@ export default function CustomDropdown({
         aria-controls={listboxId}
         onClick={() => !disabled && setOpen((prev) => !prev)}
         onKeyDown={handleKeyDown}
-        className={`group flex w-full items-center justify-between gap-2 rounded-xl text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/25 disabled:opacity-55 ${
+        className={`group flex w-full items-center justify-between gap-2 rounded-xl text-left transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] disabled:opacity-55 ${
           compact
-            ? 'px-2 py-1 hover:bg-[var(--surface-subtle)]/70'
+            ? 'px-2.5 py-1.5 hover:bg-[var(--surface-subtle)]/70'
             : 'h-10 border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3 hover:border-[var(--accent-primary-border)]'
         } ${buttonClassName}`}
       >
         <span className="flex min-w-0 items-center gap-2.5">
           {Icon && (
-            <Icon className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
+            <Icon className="h-4 w-4 shrink-0 text-[var(--accent-primary-text)]" strokeWidth={1.75} aria-hidden="true" />
           )}
           <span className="min-w-0 flex-1">
             {label && compact && (
-              <span id={labelId} className="block text-xs font-semibold text-[var(--ink-tertiary)]">
+              <span id={labelId} className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-tertiary)]">
                 {label}
               </span>
             )}
@@ -129,7 +129,7 @@ export default function CustomDropdown({
         </span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-[var(--ink-tertiary)] transition-transform duration-150 ${
-            open ? 'rotate-180 text-[var(--accent-primary)]' : ''
+            open ? 'rotate-180 text-[var(--accent-primary-text)]' : ''
           }`}
           aria-hidden="true"
         />

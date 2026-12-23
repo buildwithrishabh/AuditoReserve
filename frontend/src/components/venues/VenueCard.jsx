@@ -29,8 +29,8 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
         </div>
 
         {/* Floating hourly rate pill */}
-        <div className="absolute right-3 top-3 rounded-xl border border-white/25 bg-slate-950/70 px-3 py-1.5 backdrop-blur-md">
-          <p className="font-mono-num text-xs font-bold leading-none text-white sm:text-sm">
+        <div className="absolute right-3 top-3 rounded-lg border border-white/15 bg-slate-950/80 px-2.5 py-1 backdrop-blur-sm">
+          <p className="font-mono-num text-xs font-bold leading-snug text-white sm:text-sm">
             {formatCurrency(venue.basePrice)}
             <span className="text-[11px] font-medium text-white/75">/hr</span>
           </p>
@@ -39,7 +39,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-1 text-lg font-bold leading-snug tracking-tight text-[var(--ink-primary)]">
+          <h3 className="line-clamp-1 text-lg font-bold leading-snug tracking-tight text-[var(--ink-primary)]" title={venue.name}>
             <Link
               to={`${linkPrefix}/${venue._id}`}
               className="transition-colors hover:text-[var(--accent-primary-text)] focus-visible:outline-2"
