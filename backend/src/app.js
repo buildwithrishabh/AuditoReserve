@@ -5,6 +5,8 @@ const morgan = require("morgan");
 const dotenv = require("dotenv");
 const cookieParser = require("cookie-parser");
 const { slidingWindowLimiter } = require("./middlewares/rateLimiter");
+const { isOriginAllowed } = require("./config/cors");
+const { csrfProtection } = require("./middlewares/csrfMiddleware");
 
 // Load env vars
 dotenv.config();
@@ -30,35 +32,12 @@ app.use(
   }),
 );
 
-// Dynamic CORS allowing FRONTEND_URL, localhost, and all Vercel deployments (*.vercel.app)
-const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  "http://localhost:5173",
-  "http://localhost:3000",
-  "https://audito-reserve.vercel.app",
-]
-  .filter(Boolean)
-  .flatMap((url) => url.split(",").map((s) => s.trim().replace(/\/$/, "")));
-
+// Strict CORS allow-list shared with Socket.IO (no arbitrary *.vercel.app wildcard)
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
-      if (!origin) return callback(null, true);
-
-      // Check configured origins
-      if (allowedOrigins.includes(origin)) {
+      if (isOriginAllowed(origin)) {
         return callback(null, true);
-      }
-
-      // Automatically permit any Vercel deployment (*.vercel.app)
-      try {
-        const hostname = new URL(origin).hostname;
-        if (hostname === "vercel.app" || hostname.endsWith(".vercel.app")) {
-          return callback(null, true);
-        }
-      } catch (err) {
-        // invalid URL
       }
 
       logger.warn(`CORS blocked request from origin: ${origin}`);
@@ -81,6 +60,9 @@ app.use(
 );
 
 app.use(cookieParser());
+
+// Defense-in-depth CSRF protection for cookie-authenticated state-changing requests
+app.use("/api", csrfProtection);
 
 if (process.env.NODE_ENV === "production") {
   app.use(morgan("combined", { stream: logger.stream }));

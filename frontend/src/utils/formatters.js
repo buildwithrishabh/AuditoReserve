@@ -169,7 +169,10 @@ export function extractErrorMessage(error, fallback = 'Something went wrong. Ple
   if (Array.isArray(data?.errors) && data.errors[0]?.message) {
     return data.errors[0].message;
   }
-  if (error.message === 'Network Error') {
+  if (error.code === 'ECONNABORTED' || /timeout/i.test(error.message || '')) {
+    return 'Request timed out. Please check your connection and try again.';
+  }
+  if (error.message === 'Network Error' || error.code === 'ERR_NETWORK') {
     return 'Unable to reach the server. Please check your connection and confirm the backend is running.';
   }
   return error.message || fallback;

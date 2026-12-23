@@ -18,11 +18,15 @@ export function setOnUnauthorized(callback) {
   onUnauthorizedCallback = callback;
 }
 
+const DEFAULT_TIMEOUT_MS = 15000;
+
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: DEFAULT_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
   },
 });
 
@@ -64,7 +68,15 @@ apiClient.interceptors.response.use(
       try {
         if (!refreshPromise) {
           refreshPromise = axios
-            .post(`${API_BASE_URL}/auth/refresh`, {}, { withCredentials: true })
+            .post(
+              `${API_BASE_URL}/auth/refresh`,
+              {},
+              {
+                withCredentials: true,
+                timeout: DEFAULT_TIMEOUT_MS,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+              }
+            )
             .finally(() => {
               refreshPromise = null;
             });

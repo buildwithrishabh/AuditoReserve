@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { Building2 } from 'lucide-react';
 
-export default function VenueImage({ src, alt, aspect = 'aspect-[16/10]', className = '' }) {
+export default function VenueImage({
+  src,
+  alt,
+  aspect = 'aspect-[16/10]',
+  className = '',
+  priority = false,
+}) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
@@ -24,7 +30,9 @@ export default function VenueImage({ src, alt, aspect = 'aspect-[16/10]', classN
       <img
         src={src}
         alt={alt}
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        decoding={priority ? 'sync' : 'async'}
+        fetchpriority={priority ? 'high' : 'auto'}
         onError={() => setFailed(true)}
         className="h-full w-full object-cover"
       />

@@ -4,33 +4,11 @@ const { parseCookie } = require("cookie");
 const logger = require("./logger");
 const redisClient = require("./redis");
 const { createAdapter } = require("@socket.io/redis-adapter");
+const { isOriginAllowed } = require("./cors");
 
 let io;
 let pubClient;
 let subClient;
-
-const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  "http://localhost:5173",
-  "http://localhost:3000",
-  "https://audito-reserve.vercel.app",
-]
-  .filter(Boolean)
-  .flatMap((url) => url.split(",").map((s) => s.trim().replace(/\/$/, "")));
-
-const isOriginAllowed = (origin) => {
-  if (!origin) return true;
-  if (allowedOrigins.includes(origin)) return true;
-  try {
-    const hostname = new URL(origin).hostname;
-    if (hostname === "vercel.app" || hostname.endsWith(".vercel.app")) {
-      return true;
-    }
-  } catch (err) {
-    // invalid URL
-  }
-  return false;
-};
 
 const initSocket = (server) => {
   io = new Server(server, {

@@ -269,6 +269,7 @@ export default function HomePage() {
                     src={Array.isArray(leadVenue.images) ? leadVenue.images[0] : null}
                     alt={leadVenue.name}
                     aspect="aspect-[4/3]"
+                    priority
                     className="transition-transform duration-700 ease-out group-hover:scale-105"
                   />
 
