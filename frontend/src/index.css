@@ -3,141 +3,132 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   AuditoReserve Design System
-   Palette: Crisp Off-White (#F8F8F6) + Deep Spruce (#14532D) + Warm Amber
-   Dedicated Dark Mode: Slate-Forest Charcoal (#0E1210 / #151B18)
-   Zero violet/purple AI clichés; grounded architectural hospitality feel.
+   AuditoReserve Design System — Bookinga-Inspired Modern Booking UI
+   Pure White (#FFFFFF) + Airy Mist (#F5F6FB) + Royal Indigo (#5143D9)
+   Dedicated Dark Mode: Deep Indigo-Slate (#0E1019 / #161926)
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
   /* Surfaces */
-  --surface-canvas: #f8f8f6;
+  --surface-canvas: #f5f6fb;
   --surface-elevated: #ffffff;
-  --surface-subtle: #f0f0ec;
-  --surface-inset: #e6e6e0;
-  --surface-inverse: #141715;
+  --surface-subtle: #eff1f8;
+  --surface-inset: #e6e9f4;
+  --surface-inverse: #111322;
 
-  /* Typography Ink */
-  --ink-primary: #141715;
-  --ink-secondary: #525954;
-  --ink-tertiary: #6e7570;
+  /* Ink */
+  --ink-primary: #111322;
+  --ink-secondary: #5c6074;
+  --ink-tertiary: #7b8096;
   --ink-inverse: #ffffff;
 
   /* Borders */
-  --border-subtle: #e3e4df;
-  --border-strong: #cdd0c9;
-  --border-focus: #166534;
+  --border-subtle: #e7e9f2;
+  --border-strong: #d4d8e8;
+  --border-focus: #5143d9;
 
-  /* Brand Accents — Deep Spruce Green */
-  --accent-primary: #14532d;
-  --accent-primary-hover: #0f3f22;
-  --accent-primary-subtle: #edf5ef;
-  --accent-primary-border: #bdd9c4;
+  /* Brand Accent — Royal Electric Indigo (Bookinga reference) */
+  --accent-primary: #5143d9;
+  --accent-primary-hover: #4032c4;
+  --accent-primary-subtle: #eeecfc;
+  --accent-primary-border: #d0cbf6;
   --accent-primary-ink: #ffffff;
 
-  /* Secondary — Slate Teal */
-  --accent-secondary: #1e6070;
-  --accent-secondary-subtle: #ebf3f5;
-  --accent-secondary-border: #bcd4da;
+  /* Secondary — Clear Teal */
+  --accent-secondary: #0f8a82;
+  --accent-secondary-subtle: #e8f6f5;
+  --accent-secondary-border: #b8e1de;
 
   /* Semantic Status (WCAG AA >= 4.5:1) */
-  --status-pending-bg: #eef3f7;
-  --status-pending-border: #c5d4e2;
-  --status-pending-ink: #1e4b73;
+  --status-pending-bg: #eeecfc;
+  --status-pending-border: #d0cbf6;
+  --status-pending-ink: #4335c4;
 
-  --status-approved-bg: #fdf6e8;
-  --status-approved-border: #eed39e;
-  --status-approved-ink: #925406;
+  --status-approved-bg: #fff5e5;
+  --status-approved-border: #f5d399;
+  --status-approved-ink: #9c5700;
 
-  --status-confirmed-bg: #eaf5ee;
-  --status-confirmed-border: #b3d9c0;
-  --status-confirmed-ink: #14532d;
+  --status-confirmed-bg: #e7f6f0;
+  --status-confirmed-border: #b3e0ce;
+  --status-confirmed-ink: #0f6b4b;
 
-  --status-cancelled-bg: #fbedee;
-  --status-cancelled-border: #f0c2c6;
-  --status-cancelled-ink: #a62632;
+  --status-cancelled-bg: #fdecef;
+  --status-cancelled-border: #f5c0c8;
+  --status-cancelled-ink: #b82c3a;
 
-  --danger-solid: #b82d39;
-  --danger-solid-hover: #9c232e;
+  --danger-solid: #c93342;
+  --danger-solid-hover: #ae2735;
   --danger-solid-ink: #ffffff;
 
-  /* Backdrop */
-  --overlay-backdrop: rgba(15, 22, 18, 0.44);
+  --overlay-backdrop: rgba(17, 19, 34, 0.45);
 
   /* Typography */
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Elevation — reserved for floating layers */
-  --shadow-xs: 0 1px 2px rgba(20, 23, 21, 0.04);
-  --shadow-sm: 0 4px 12px rgba(20, 23, 21, 0.06), 0 1px 3px rgba(20, 23, 21, 0.03);
-  --shadow-md: 0 12px 30px rgba(20, 23, 21, 0.08), 0 2px 8px rgba(20, 23, 21, 0.04);
-  --shadow-lg: 0 20px 48px rgba(20, 23, 21, 0.14);
+  /* Soft Airy Shadows */
+  --shadow-xs: 0 2px 6px rgba(17, 19, 34, 0.04);
+  --shadow-sm: 0 6px 18px rgba(17, 19, 34, 0.06), 0 1px 3px rgba(17, 19, 34, 0.03);
+  --shadow-md: 0 14px 36px rgba(17, 19, 34, 0.09), 0 3px 10px rgba(17, 19, 34, 0.04);
+  --shadow-lg: 0 24px 56px rgba(17, 19, 34, 0.14);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Surfaces — Deep Slate-Forest Charcoal */
-  --surface-canvas: #0e1210;
-  --surface-elevated: #151b18;
-  --surface-subtle: #1d2521;
-  --surface-inset: #25302a;
-  --surface-inverse: #f1f5f2;
+  /* Dedicated Dark Mode — Deep Indigo-Slate */
+  --surface-canvas: #0e1019;
+  --surface-elevated: #161926;
+  --surface-subtle: #1f2334;
+  --surface-inset: #282e44;
+  --surface-inverse: #f4f5fb;
 
-  /* Ink */
-  --ink-primary: #f1f5f2;
-  --ink-secondary: #a1aea6;
-  --ink-tertiary: #78867d;
-  --ink-inverse: #0e1210;
+  --ink-primary: #f4f5fb;
+  --ink-secondary: #a4a9c0;
+  --ink-tertiary: #797f99;
+  --ink-inverse: #0e1019;
 
-  /* Borders */
-  --border-subtle: #26312b;
-  --border-strong: #34433b;
-  --border-focus: #34b37a;
+  --border-subtle: #252a3f;
+  --border-strong: #353b57;
+  --border-focus: #8478f5;
 
-  /* Brand Accents — Luminous Emerald Spruce */
-  --accent-primary: #1f8f5f;
-  --accent-primary-hover: #28a670;
-  --accent-primary-subtle: #122a1f;
-  --accent-primary-border: #1f4d39;
+  --accent-primary: #6c5ce7;
+  --accent-primary-hover: #7f71ec;
+  --accent-primary-subtle: #201c40;
+  --accent-primary-border: #3c3475;
   --accent-primary-ink: #ffffff;
 
-  /* Secondary */
-  --accent-secondary: #3aa3b8;
-  --accent-secondary-subtle: #11292e;
-  --accent-secondary-border: #1f4b54;
+  --accent-secondary: #22b8ae;
+  --accent-secondary-subtle: #102a29;
+  --accent-secondary-border: #1d4e4c;
 
-  /* Semantic Status */
-  --status-pending-bg: #122230;
-  --status-pending-border: #23415c;
-  --status-pending-ink: #93c4f5;
+  --status-pending-bg: #201c40;
+  --status-pending-border: #3c3475;
+  --status-pending-ink: #bcb3fc;
 
-  --status-approved-bg: #291f0e;
-  --status-approved-border: #594119;
-  --status-approved-ink: #f6c978;
+  --status-approved-bg: #2b200e;
+  --status-approved-border: #5c4218;
+  --status-approved-ink: #f7cb75;
 
-  --status-confirmed-bg: #112b1e;
-  --status-confirmed-border: #1e5238;
-  --status-confirmed-ink: #72e0a8;
+  --status-confirmed-bg: #102a20;
+  --status-confirmed-border: #1d523d;
+  --status-confirmed-ink: #72e2b6;
 
-  --status-cancelled-bg: #2d1518;
-  --status-cancelled-border: #61262d;
-  --status-cancelled-ink: #f79ca4;
+  --status-cancelled-bg: #2e151a;
+  --status-cancelled-border: #632632;
+  --status-cancelled-ink: #f79aa5;
 
-  --danger-solid: #c93b47;
-  --danger-solid-hover: #d84c58;
+  --danger-solid: #d13d4b;
+  --danger-solid-hover: #df4e5c;
   --danger-solid-ink: #ffffff;
 
-  /* Backdrop */
-  --overlay-backdrop: rgba(4, 8, 6, 0.7);
+  --overlay-backdrop: rgba(6, 7, 13, 0.72);
 
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.42);
-  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.52);
-  --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.68);
+  --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.52);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.68);
 }
 
 @layer base {
