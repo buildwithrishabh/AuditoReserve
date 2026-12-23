@@ -56,7 +56,6 @@ describe("Unit: Socket.io Configuration & Security", () => {
       ["configured FRONTEND_URL", process.env.FRONTEND_URL],
       ["localhost:5173", "http://localhost:5173"],
       ["localhost:3000", "http://localhost:3000"],
-      ["Vercel preview deployment", "https://auditoreserve-pr-42.vercel.app"],
     ])("allows %s", (_label, origin) => {
       const cb = jest.fn();
       capturedServerOptions.cors.origin(origin, cb);
@@ -65,6 +64,7 @@ describe("Unit: Socket.io Configuration & Security", () => {
 
     it.each([
       ["untrusted external domain", "https://evil.example.com"],
+      ["unconfigured Vercel preview deployment", "https://auditoreserve-pr-42.vercel.app"],
       ["lookalike suffix domain", "https://notvercel.app"],
       ["malformed origin URL", "not-a-valid-url"],
     ])("blocks %s", (_label, origin) => {

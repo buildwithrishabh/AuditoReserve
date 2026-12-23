@@ -2,13 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
-  Search,
   MapPin,
   Calendar,
-  Users,
-  ShieldCheck,
-  Clock,
-  FileCheck2,
   CalendarDays,
   ArrowRight,
   Building2,
@@ -25,28 +20,25 @@ import VenueCard from '../../components/venues/VenueCard';
 import VenueImage from '../../components/ui/VenueImage';
 import { ErrorState, VenueCardSkeleton } from '../../components/ui/Feedback';
 
-// Reduced from 6 cards to 3 meaningful open-editorial feature highlights
-const FEATURE_HIGHLIGHTS = [
+// Three concrete campus booking facts matching backend rules
+const BOOKING_FACTS = [
   {
-    title: 'Live calendars & conflict protection',
+    metric: '12 hrs',
+    title: 'Payment hold window',
     description:
-      'Inspect open slots in real time with server-side overlap locking so no two events ever collide.',
-    icon: ShieldCheck,
-    tone: 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]',
+      'Approved slots are held for 12 hours while you complete online payment securely.',
   },
   {
-    title: 'Fast approvals & 12-hour hold',
+    metric: '3 max',
+    title: 'Pending requests',
     description:
-      'Track admin review updates live and confirm approved bookings securely online via Razorpay.',
-    icon: Clock,
-    tone: 'bg-[var(--status-approved-bg)] text-[var(--status-approved-ink)]',
+      'Each student account can hold up to 3 pending requests simultaneously.',
   },
   {
-    title: 'Verified halls & instant receipts',
+    metric: '0 overlaps',
+    title: 'Automatic conflict locking',
     description:
-      'Compare seating capacity, hourly rates, and equipment — then download verified PDF vouchers.',
-    icon: FileCheck2,
-    tone: 'bg-[var(--accent-secondary-subtle)] text-[var(--accent-secondary)]',
+      'Server-side overlap checks prevent double bookings and auto-decline conflicting requests.',
   },
 ];
 
@@ -78,11 +70,11 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 const sectionReveal = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.42, ease: [0.16, 1, 0.3, 1] },
+    transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
   },
 };
 
@@ -134,8 +126,6 @@ export default function HomePage() {
     [venues]
   );
 
-  const selectedVenueObj = venues.find((v) => v._id === selectedVenueId) || null;
-
   const handleFindSlots = (e) => {
     e.preventDefault();
     if (selectedVenueId) {
@@ -152,49 +142,41 @@ export default function HomePage() {
 
   return (
     <div className="bg-[var(--surface-canvas)]">
-      {/* 1. Hero Section */}
-      <section className="relative overflow-x-clip border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="bg-dot-grid absolute inset-0 opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_25%,transparent_80%)]" />
-          <div className="animate-mesh-a absolute -left-28 -top-28 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/18" />
-          <div className="animate-mesh-b absolute -right-24 top-10 h-96 w-96 rounded-full bg-teal-500/8 blur-3xl dark:bg-teal-500/14" />
-        </div>
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* 1. Clean Hero Section (No decorative dot grids or blur blobs) */}
+      <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] pb-12 pt-10 sm:pb-16 sm:pt-14 lg:pb-20 lg:pt-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-            {/* Left Copy */}
+            {/* Left Copy — Solid High-Contrast Headline */}
             <div className="lg:col-span-6">
               <motion.h1
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
                 className="text-4xl font-bold leading-[1.06] tracking-tight text-[var(--ink-primary)] sm:text-5xl lg:text-[3.5rem]"
               >
-                Book campus{' '}
-                <span className="text-[var(--accent-primary)]">auditoriums</span>{' '}
-                without the back-and-forth.
+                Book campus auditoriums without the back-and-forth.
               </motion.h1>
 
               <motion.p
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
                 className="mt-5 max-w-lg text-base leading-relaxed text-[var(--ink-secondary)]"
               >
                 Check live calendars, compare capacity and hourly rates, request event slots, and download verified PDF receipts in one calm platform.
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.4, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                 className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center"
               >
                 <Link to="/auditoriums" className="w-full sm:w-auto">
                   <Button
                     variant="primary"
                     size="lg"
-                    className="w-full rounded-xl px-6 shadow-[var(--shadow-sm)] sm:w-auto"
+                    className="w-full rounded-xl px-6 shadow-[var(--shadow-xs)] sm:w-auto"
                   >
                     Browse auditoriums
                   </Button>
@@ -225,9 +207,9 @@ export default function HomePage() {
 
             {/* Right Venue Showcase */}
             <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
               className="relative lg:col-span-6"
             >
               {loading ? (
@@ -235,7 +217,7 @@ export default function HomePage() {
               ) : leadVenue ? (
                 <Link
                   to={`/auditoriums/${leadVenue._id}`}
-                  className="group relative block overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] shadow-[var(--shadow-lg)] transition-transform duration-300 hover:-translate-y-0.5"
+                  className="group relative block overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] shadow-[var(--shadow-md)] transition-transform duration-300 hover:-translate-y-0.5"
                 >
                   <VenueImage
                     src={Array.isArray(leadVenue.images) ? leadVenue.images[0] : null}
@@ -245,7 +227,7 @@ export default function HomePage() {
                     className="transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   />
 
-                  <div className="absolute right-4 top-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/92 px-3.5 py-2 text-right shadow-[var(--shadow-sm)] backdrop-blur-md">
+                  <div className="absolute right-4 top-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/95 px-3.5 py-2 text-right shadow-[var(--shadow-xs)]">
                     <p className="font-mono-num text-sm font-bold text-[var(--accent-primary)]">
                       {formatCurrency(leadVenue.basePrice)}/hr
                     </p>
@@ -263,7 +245,7 @@ export default function HomePage() {
                 </Link>
               ) : (
                 <div className="flex aspect-[16/11] w-full flex-col items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-8 text-center">
-                  <Building2 className="h-10 w-10 text-[var(--accent-primary)]/60" strokeWidth={1.75} aria-hidden="true" />
+                  <Building2 className="h-10 w-10 text-[var(--ink-tertiary)]" strokeWidth={1.75} aria-hidden="true" />
                   <p className="mt-3 text-base font-semibold text-[var(--ink-primary)]">
                     Campus venue showcase
                   </p>
@@ -275,13 +257,13 @@ export default function HomePage() {
             </motion.div>
           </div>
 
-          {/* Cleaner Search Bar */}
+          {/* Simplified Search Bar: Auditorium + Event Date + Check Availability CTA */}
           <form
             onSubmit={handleFindSlots}
-            className="relative z-20 mx-auto mt-10 max-w-5xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-2.5 shadow-[var(--shadow-md)] sm:p-3"
+            className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-3 shadow-[var(--shadow-sm)]"
           >
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center">
-              <div className="rounded-xl px-2 py-1 transition-colors hover:bg-[var(--surface-subtle)]/50 md:col-span-5 md:border-r md:border-[var(--border-subtle)]">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center md:gap-2">
+              <div className="rounded-xl px-2 py-1 transition-colors hover:bg-[var(--surface-subtle)]/60 md:col-span-5 md:border-r md:border-[var(--border-subtle)]">
                 <CustomDropdown
                   compact
                   label="Auditorium"
@@ -294,7 +276,7 @@ export default function HomePage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2.5 rounded-xl px-3.5 py-2 transition-colors hover:bg-[var(--surface-subtle)]/50 md:col-span-4 md:border-r md:border-[var(--border-subtle)]">
+              <div className="flex items-center gap-2.5 rounded-xl px-3.5 py-2 transition-colors hover:bg-[var(--surface-subtle)]/60 md:col-span-4">
                 <Calendar className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <label htmlFor="dock-date" className="block text-xs font-semibold text-[var(--ink-tertiary)]">
@@ -311,27 +293,14 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-xl px-3.5 py-1.5 md:col-span-3">
-                <div className="flex items-center gap-2.5">
-                  <Users className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
-                  <div>
-                    <p className="text-xs font-semibold text-[var(--ink-tertiary)]">Seats</p>
-                    <p className="font-mono-num text-sm font-semibold text-[var(--ink-primary)]">
-                      {selectedVenueObj
-                        ? Number(selectedVenueObj.capacity || 0).toLocaleString('en-IN')
-                        : 'Any'}
-                    </p>
-                  </div>
-                </div>
-
+              <div className="md:col-span-3 md:pl-1">
                 <Button
                   type="submit"
                   variant="primary"
-                  size="icon"
-                  aria-label="Open venue calendar and availability"
-                  className="h-11 w-11 rounded-full shadow-[var(--shadow-sm)]"
+                  size="lg"
+                  className="w-full rounded-xl px-5"
                 >
-                  <Search className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+                  Check Availability
                 </Button>
               </div>
             </div>
@@ -339,7 +308,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. Three Feature Highlights — Open Editorial Strip (No Card Boxes) */}
+      {/* 2. Three Concrete Campus Booking Facts (Editorial Strip, No Icon Squares) */}
       <motion.section
         variants={sectionReveal}
         initial="hidden"
@@ -348,32 +317,22 @@ export default function HomePage() {
         className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16"
       >
         <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
-          {FEATURE_HIGHLIGHTS.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className={`flex items-start gap-4 ${
-                  idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'
-                }`}
-              >
-                <span
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${item.tone}`}
-                  aria-hidden="true"
-                >
-                  <Icon className="h-5 w-5" strokeWidth={1.75} />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-base font-bold tracking-tight text-[var(--ink-primary)]">
-                    {item.title}
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+          {BOOKING_FACTS.map((item, idx) => (
+            <div
+              key={item.metric}
+              className={idx === 0 ? 'md:pr-8' : idx === 1 ? 'md:px-8' : 'md:pl-8'}
+            >
+              <p className="font-mono-num text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+                {item.metric}
+              </p>
+              <h2 className="mt-1.5 text-sm font-bold text-[var(--ink-primary)]">
+                {item.title}
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
+                {item.description}
+              </p>
+            </div>
+          ))}
         </div>
       </motion.section>
 
@@ -391,7 +350,7 @@ export default function HomePage() {
               Featured auditoriums
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Transparent hourly rates, installed equipment, and live availability.
+              Transparent hourly rates, seating capacity, and live availability.
             </p>
           </div>
           <Link
@@ -431,7 +390,7 @@ export default function HomePage() {
         </div>
       </motion.section>
 
-      {/* 4. How It Works — Connected Horizontal Timeline (Vertical on Mobile, No Cards) */}
+      {/* 4. How It Works — Individual Connector Segments (No Overshoot on Desktop or Mobile) */}
       <motion.section
         id="how-it-works"
         variants={sectionReveal}
@@ -450,33 +409,39 @@ export default function HomePage() {
             </p>
           </div>
 
-          <ol className="relative mt-10 grid grid-cols-1 gap-8 lg:grid-cols-4 lg:gap-6">
-            {/* Continuous horizontal connector line on desktop */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none hidden lg:block lg:absolute lg:left-6 lg:right-16 lg:top-6 lg:border-t lg:border-dashed lg:border-[var(--border-strong)]"
-            />
-            {/* Continuous vertical connector line on mobile/tablet */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-6 left-6 top-6 border-l border-dashed border-[var(--border-strong)] lg:hidden"
-            />
-
-            {HOW_IT_WORKS_STEPS.map((item) => {
+          <ol className="mt-10 grid grid-cols-1 lg:grid-cols-4">
+            {HOW_IT_WORKS_STEPS.map((item, idx) => {
               const Icon = item.icon;
+              const isLast = idx === HOW_IT_WORKS_STEPS.length - 1;
               return (
                 <li
                   key={item.step}
-                  className="relative flex items-start gap-4 lg:flex-col lg:items-start lg:gap-4"
+                  className={`relative flex items-start gap-4 lg:flex-col lg:gap-4 ${
+                    !isLast ? 'pb-8 lg:pb-0 lg:pr-6' : ''
+                  }`}
                 >
-                  {/* Numbered circular timeline node */}
-                  <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent-primary-border)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
-                      <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
+                  {/* Vertical connector segment (mobile/tablet only, stops exactly at next node) */}
+                  {!isLast && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-0 left-6 top-12 w-px border-l border-dashed border-[var(--border-strong)] lg:hidden"
+                    />
+                  )}
+
+                  {/* Node + horizontal connector segment (desktop only, stops exactly at next node) */}
+                  <div className="relative flex items-center lg:w-full">
+                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)] text-[var(--accent-primary)]">
+                      <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+                    </div>
+                    {!isLast && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none hidden h-px flex-1 border-t border-dashed border-[var(--border-strong)] lg:block lg:ml-3 lg:-mr-6"
+                      />
+                    )}
                   </div>
 
-                  <div className="min-w-0 pt-0.5 lg:pt-1">
+                  <div className="min-w-0 pt-0.5 lg:pt-0">
                     <span className="font-mono-num text-xs font-bold tracking-wide text-[var(--accent-primary)]">
                       STEP {item.step}
                     </span>

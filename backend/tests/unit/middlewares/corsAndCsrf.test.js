@@ -34,8 +34,7 @@ describe("Unit: Strict CORS allow-list", () => {
   const originalEnv = process.env;
 
   beforeEach(() => {
-    process.env = { ...originalEnv };
-    delete process.env.ALLOW_VERCEL_PREVIEWS;
+    process.env = { ...originalEnv, FRONTEND_URL: "https://auditoreserve.pages.dev/" };
   });
 
   afterAll(() => {
@@ -47,28 +46,30 @@ describe("Unit: Strict CORS allow-list", () => {
     expect(isOriginAllowed(null)).toBe(true);
   });
 
-  test("allows exact default and configured FRONTEND_URL origins", () => {
-    process.env.FRONTEND_URL = "https://campus.example.edu/";
-    expect(isOriginAllowed("https://audito-reserve.vercel.app")).toBe(true);
+  test("allows exact local defaults and configured FRONTEND_URL origins", () => {
     expect(isOriginAllowed("http://localhost:5173")).toBe(true);
-    expect(isOriginAllowed("https://campus.example.edu")).toBe(true);
+    expect(isOriginAllowed("http://localhost:3000")).toBe(true);
+    expect(isOriginAllowed("https://auditoreserve.pages.dev")).toBe(true);
   });
 
-  test("blocks arbitrary *.vercel.app origins", () => {
-    expect(isOriginAllowed("https://evil-app.vercel.app")).toBe(false);
-    expect(isOriginAllowed("https://audito-reserve.vercel.app.evil.com")).toBe(false);
-  });
-
-  test("only allows project-slug previews when ALLOW_VERCEL_PREVIEWS=true", () => {
-    expect(isOriginAllowed("https://audito-reserve-pr-42.vercel.app")).toBe(false);
-    process.env.ALLOW_VERCEL_PREVIEWS = "true";
-    expect(isOriginAllowed("https://audito-reserve-pr-42.vercel.app")).toBe(true);
-    expect(isOriginAllowed("https://evil-app.vercel.app")).toBe(false);
-    expect(isOriginAllowed("http://audito-reserve-pr-42.vercel.app")).toBe(false);
+  test("blocks unconfigured origins including vercel.app and spoofed domains", () => {
+    expect(isOriginAllowed("https://audito-reserve.vercel.app")).toBe(false);
+    expect(isOriginAllowed("https://evil-app.pages.dev")).toBe(false);
+    expect(isOriginAllowed("https://auditoreserve.pages.dev.evil.com")).toBe(false);
   });
 });
 
 describe("Unit: CSRF Protection Middleware", () => {
+  const originalEnv = process.env;
+
+  beforeEach(() => {
+    process.env = { ...originalEnv, FRONTEND_URL: "https://auditoreserve.pages.dev" };
+  });
+
+  afterAll(() => {
+    process.env = originalEnv;
+  });
+
   test("skips safe methods", () => {
     const req = createMockReq({ method: "GET", cookies: { accessToken: "abc" } });
     const res = createMockRes();
@@ -90,7 +91,7 @@ describe("Unit: CSRF Protection Middleware", () => {
       method: "POST",
       cookies: { accessToken: "abc" },
       headers: {
-        Origin: "https://evil-app.vercel.app",
+        Origin: "https://evil-app.pages.dev",
         "X-Requested-With": "XMLHttpRequest",
       },
     });
@@ -121,7 +122,7 @@ describe("Unit: CSRF Protection Middleware", () => {
     const req = createMockReq({
       method: "POST",
       cookies: { refreshToken: "ref" },
-      headers: { Origin: "https://audito-reserve.vercel.app" },
+      headers: { Origin: "https://auditoreserve.pages.dev" },
     });
     const res = createMockRes();
     const next = jest.fn();
@@ -135,7 +136,7 @@ describe("Unit: CSRF Protection Middleware", () => {
       method: "POST",
       cookies: { accessToken: "abc" },
       headers: {
-        Origin: "https://audito-reserve.vercel.app",
+        Origin: "https://auditoreserve.pages.dev",
         "X-Requested-With": "XMLHttpRequest",
       },
     });

@@ -194,6 +194,7 @@ describe("Integration: Auth Routes (/api/auth)", () => {
 
       const res = await request(app)
         .post("/api/auth/refresh")
+        .set("X-Requested-With", "XMLHttpRequest")
         .set("Cookie", [`refreshToken=${refreshToken}`]);
 
       expect(res.status).toBe(200);
@@ -223,6 +224,7 @@ describe("Integration: Auth Routes (/api/auth)", () => {
 
       const res = await request(app)
         .post("/api/auth/refresh")
+        .set("X-Requested-With", "XMLHttpRequest")
         .set("Cookie", [`refreshToken=${fakeRefreshToken}`]);
 
       expect(res.status).toBe(403);
@@ -236,6 +238,7 @@ describe("Integration: Auth Routes (/api/auth)", () => {
 
       const res = await request(app)
         .post("/api/auth/logout")
+        .set("X-Requested-With", "XMLHttpRequest")
         .set("Cookie", [`refreshToken=${refreshToken}`]);
 
       expect(res.status).toBe(200);

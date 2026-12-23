@@ -233,7 +233,11 @@ export default function PublicLayout() {
                   </Link>
                 </li>
                 <li>
-                  <Link to="/how-it-works" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
+                  <Link
+                    to="/#how-it-works"
+                    onClick={(e) => handleNavClick(e, { to: '/#how-it-works', hash: 'how-it-works' })}
+                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]"
+                  >
                     How it works
                   </Link>
                 </li>
