@@ -74,7 +74,7 @@ export default function HowItWorksPage() {
         {STEPS.map((item) => (
           <li
             key={item.number}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6"
+            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-xs)]"
           >
             <span className="font-mono-num text-xs font-semibold text-[var(--accent-primary)]">
               STEP {item.number}
@@ -89,7 +89,7 @@ export default function HowItWorksPage() {
         ))}
       </ol>
 
-      <section className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 sm:p-8">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-xs)] sm:p-8">
         <h2 className="text-xl font-semibold text-[var(--ink-primary)]">
           Operational rules enforced by the system
         </h2>
@@ -98,8 +98,8 @@ export default function HowItWorksPage() {
             const Icon = rule.icon;
             return (
               <div key={rule.title} className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
+                  <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div>
                   <h3 className="text-sm font-semibold text-[var(--ink-primary)]">{rule.title}</h3>
@@ -117,9 +117,9 @@ export default function HowItWorksPage() {
         </p>
         <div className="flex gap-3">
           <Link to="/auditoriums">
-            <Button variant="primary">
+            <Button variant="primary" className="rounded-xl">
               Browse auditoriums
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             </Button>
           </Link>
         </div>

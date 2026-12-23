@@ -128,14 +128,14 @@ export default function AvailabilityCalendar({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]">
-            <CalendarDays className="h-5 w-5" aria-hidden="true" />
+            <CalendarDays className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-bold text-[var(--ink-primary)]">
                 {currentMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
               </h3>
-              <span className="font-mono-num rounded-full border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-secondary)]">
+              <span className="font-mono-num rounded-full border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink-secondary)]">
                 {loading
                   ? 'Syncing…'
                   : `${bookings.length} reserved`}
@@ -161,7 +161,7 @@ export default function AvailabilityCalendar({
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-all hover:border-[var(--accent-primary-border)] hover:bg-[var(--accent-primary-subtle)] hover:text-[var(--accent-primary)] active:scale-95"
             aria-label="Previous month"
           >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -169,7 +169,7 @@ export default function AvailabilityCalendar({
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--ink-secondary)] transition-all hover:border-[var(--accent-primary-border)] hover:bg-[var(--accent-primary-subtle)] hover:text-[var(--accent-primary)] active:scale-95"
             aria-label="Next month"
           >
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -237,21 +237,26 @@ export default function AvailabilityCalendar({
                 <button
                   key={cell.dateKey}
                   type="button"
-                  disabled={isPast && !onSelectDate}
-                  onClick={() => onSelectDate?.(cell.dateKey)}
+                  disabled={isPast}
+                  aria-disabled={isPast}
+                  onClick={() => {
+                    if (!isPast) onSelectDate?.(cell.dateKey);
+                  }}
                   aria-pressed={isSelected}
                   aria-label={`${formatDate(cell.dateObj)}${
-                    hasReservations
+                    isPast
+                      ? ', past date (unavailable)'
+                      : hasReservations
                       ? `, ${cell.slots.length} reserved slot${cell.slots.length > 1 ? 's' : ''}`
                       : ', open'
                   }${isToday ? ', today' : ''}`}
                   className={`relative flex h-11 sm:h-12 flex-col items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 ${
                     isSelected
-                      ? 'bg-[var(--accent-primary)] text-white shadow-[0_6px_18px_rgba(81,67,217,0.32)]'
+                      ? 'bg-[var(--accent-primary)] text-white shadow-[0_6px_18px_rgba(79,70,229,0.32)]'
                       : isToday
                       ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] ring-2 ring-inset ring-[var(--accent-primary)]/60'
                       : isPast
-                      ? 'text-[var(--ink-tertiary)]/50 hover:bg-[var(--surface-subtle)]'
+                      ? 'cursor-not-allowed text-[var(--ink-tertiary)] opacity-70 line-through decoration-[var(--border-strong)]'
                       : hasReservations
                       ? 'bg-[var(--accent-secondary-subtle)] text-[var(--ink-primary)] hover:ring-1 hover:ring-[var(--accent-secondary)]'
                       : 'text-[var(--ink-primary)] hover:bg-[var(--surface-subtle)]'
@@ -328,7 +333,7 @@ export default function AvailabilityCalendar({
           )
         )}
 
-        <p className="mt-3 text-[11px] leading-snug text-[var(--ink-tertiary)]">
+        <p className="mt-3 text-xs leading-snug text-[var(--ink-tertiary)]">
           For privacy, requester details are hidden. Final availability is verified server-side on submission.
         </p>
       </div>

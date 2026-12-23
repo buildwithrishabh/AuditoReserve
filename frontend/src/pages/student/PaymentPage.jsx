@@ -87,7 +87,7 @@ export default function PaymentPage() {
         email: user?.email || '',
       },
       theme: {
-        color: '#5143D9',
+        color: '#4F46E5',
       },
       handler: async (response) => {
         setPaying(false);
@@ -134,9 +134,9 @@ export default function PaymentPage() {
 
   if (paidSuccess) {
     return (
-      <div className="mx-auto max-w-lg rounded-lg border border-[var(--status-confirmed-border)] bg-[var(--surface-elevated)] p-8 text-center">
+      <div className="mx-auto max-w-lg rounded-2xl border border-[var(--status-confirmed-border)] bg-[var(--surface-elevated)] p-8 text-center shadow-[var(--shadow-xs)]">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed-ink)]">
-          <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+          <CheckCircle2 className="h-6 w-6" strokeWidth={1.75} aria-hidden="true" />
         </div>
         <h1 className="mt-4 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
           Reservation confirmed
@@ -145,11 +145,11 @@ export default function PaymentPage() {
           Your payment has been verified and your slot is locked on the campus schedule. You can now view or download your official PDF receipt.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button variant="primary" onClick={() => navigate(`/student/my-bookings?receipt=${bookingId}`)}>
+          <Button variant="primary" className="rounded-xl" onClick={() => navigate(`/student/my-bookings?receipt=${bookingId}`)}>
             View & download receipt
           </Button>
           <Link to="/student/dashboard">
-            <Button variant="secondary">Back to dashboard</Button>
+            <Button variant="secondary" className="rounded-xl">Back to dashboard</Button>
           </Link>
         </div>
       </div>
@@ -199,14 +199,18 @@ export default function PaymentPage() {
 
       {countdown && (
         <div
-          className={`flex flex-wrap items-center justify-between gap-2 rounded-md border px-4 py-3 text-sm ${
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm ${
             countdown.expired
               ? 'border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] text-[var(--status-cancelled-ink)]'
               : 'border-[var(--status-approved-border)] bg-[var(--status-approved-bg)] text-[var(--status-approved-ink)]'
           }`}
         >
           <span className="inline-flex items-center gap-2 font-medium">
-            {countdown.expired ? <AlertTriangle className="h-4 w-4" /> : <Clock className="h-4 w-4" />}
+            {countdown.expired ? (
+              <AlertTriangle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Clock className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            )}
             {countdown.expired ? 'Payment deadline has expired' : 'Payment deadline countdown'}
           </span>
           <span className="font-mono-num font-semibold">
@@ -215,7 +219,7 @@ export default function PaymentPage() {
         </div>
       )}
 
-      <div className="space-y-5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6">
+      <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-xs)]">
         <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-xs text-[var(--ink-tertiary)]">Event Date</dt>
@@ -257,19 +261,28 @@ export default function PaymentPage() {
         <Button
           variant="primary"
           size="lg"
-          className="w-full"
+          className="w-full rounded-xl"
           loading={paying || verifying}
           disabled={countdown?.expired}
           onClick={handlePayNow}
         >
-          <CreditCard className="h-4 w-4" aria-hidden="true" />
+          <CreditCard className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           {verifying
             ? 'Verifying payment signature...'
             : `Pay ${formatCurrency(booking.totalPrice)} via Razorpay`}
         </Button>
 
+        {countdown?.expired && (
+          <p
+            role="status"
+            className="rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-2.5 text-center text-xs font-medium text-[var(--status-cancelled-ink)]"
+          >
+            This 12-hour payment hold has expired. Please submit a new booking request if you still need this auditorium.
+          </p>
+        )}
+
         <p className="flex items-center justify-center gap-1.5 text-xs text-[var(--ink-tertiary)]">
-          <ShieldCheck className="h-4 w-4 text-[var(--status-confirmed-ink)]" aria-hidden="true" />
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--status-confirmed-ink)]" strokeWidth={1.75} aria-hidden="true" />
           Verified server-side with HMAC-SHA256 signature validation and idempotency keys.
         </p>
       </div>

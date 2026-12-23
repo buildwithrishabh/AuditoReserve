@@ -119,13 +119,13 @@ export default function AdminAuditoriumsPage() {
                     {venue.amenities.slice(0, 4).map((item) => (
                       <span
                         key={item}
-                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]"
+                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--ink-secondary)]"
                       >
                         {item}
                       </span>
                     ))}
                     {venue.amenities.length > 4 && (
-                      <span className="px-1 py-0.5 text-[11px] text-[var(--ink-tertiary)]">
+                      <span className="px-1 py-0.5 text-xs text-[var(--ink-tertiary)]">
                         +{venue.amenities.length - 4} more
                       </span>
                     )}

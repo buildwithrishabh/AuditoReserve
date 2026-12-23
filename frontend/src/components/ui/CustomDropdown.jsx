@@ -112,7 +112,7 @@ export default function CustomDropdown({
           )}
           <span className="min-w-0 flex-1">
             {label && compact && (
-              <span id={labelId} className="block text-[11px] font-semibold text-[var(--ink-tertiary)]">
+              <span id={labelId} className="block text-xs font-semibold text-[var(--ink-tertiary)]">
                 {label}
               </span>
             )}

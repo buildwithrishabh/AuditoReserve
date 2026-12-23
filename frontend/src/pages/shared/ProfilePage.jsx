@@ -117,7 +117,7 @@ export default function ProfilePage() {
         <div className="mt-5 flex items-start gap-3 rounded-xl border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)]/55 p-3.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
           <p>
-            Profile editing and multi-device session listing are not exposed by the backend API. Contact campus administration if your account name or role needs an update.
+            Need to update your name, university email, or role? Contact campus administration for assistance.
           </p>
         </div>
       </section>

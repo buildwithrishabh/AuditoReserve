@@ -332,7 +332,7 @@ export default function HomePage() {
               <div className="flex items-center gap-2.5 rounded-xl px-4 py-2 transition-colors hover:bg-[var(--surface-subtle)]/50 md:col-span-4 md:border-r md:border-[var(--border-subtle)]">
                 <Calendar className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  <label htmlFor="dock-date" className="block text-[11px] font-semibold text-[var(--ink-tertiary)]">
+                  <label htmlFor="dock-date" className="block text-xs font-semibold text-[var(--ink-tertiary)]">
                     Event date
                   </label>
                   <input
@@ -350,7 +350,7 @@ export default function HomePage() {
                 <div className="flex items-center gap-2.5">
                   <Users className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
                   <div>
-                    <p className="text-[11px] font-semibold text-[var(--ink-tertiary)]">Seats</p>
+                    <p className="text-xs font-semibold text-[var(--ink-tertiary)]">Seats</p>
                     <p className="font-mono-num text-sm font-semibold text-[var(--ink-primary)]">
                       {selectedVenueObj
                         ? Number(selectedVenueObj.capacity || 0).toLocaleString('en-IN')
@@ -444,7 +444,7 @@ export default function HomePage() {
                   />
                 )}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-num inline-flex items-center rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-primary)]">
+                  <span className="font-mono-num inline-flex items-center rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-primary)]">
                     {item.step}
                   </span>
                   <span

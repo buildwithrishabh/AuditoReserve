@@ -27,13 +27,13 @@
   /* Refined Hairline Borders */
   --border-subtle: rgba(15, 23, 42, 0.08);
   --border-strong: rgba(15, 23, 42, 0.14);
-  --border-focus: #5143d9;
+  --border-focus: #4f46e5;
 
-  /* Brand Accent — Royal Electric Indigo */
-  --accent-primary: #5143d9;
-  --accent-primary-hover: #4032c4;
-  --accent-primary-subtle: #eeecfc;
-  --accent-primary-border: rgba(81, 67, 217, 0.24);
+  /* Brand Accent — Royal Indigo */
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #4338ca;
+  --accent-primary-subtle: #eef2ff;
+  --accent-primary-border: rgba(79, 70, 229, 0.24);
   --accent-primary-ink: #ffffff;
 
   /* Secondary — Clear Teal */
@@ -85,17 +85,17 @@
   --surface-inverse: #f8fafc;
 
   --ink-primary: #f8fafc;
-  --ink-secondary: #a8b3c7;
-  --ink-tertiary: #7b879e;
+  --ink-secondary: #cbd5e1;
+  --ink-tertiary: #94a3b8;
   --ink-inverse: #0b0f19;
 
   --border-subtle: rgba(148, 163, 184, 0.14);
   --border-strong: rgba(148, 163, 184, 0.24);
   --border-focus: #818cf8;
 
-  --accent-primary: #6c5ce7;
-  --accent-primary-hover: #7f71ec;
-  --accent-primary-subtle: rgba(108, 92, 231, 0.18);
+  --accent-primary: #6366f1;
+  --accent-primary-hover: #818cf8;
+  --accent-primary-subtle: rgba(99, 102, 241, 0.18);
   --accent-primary-border: rgba(129, 140, 248, 0.34);
   --accent-primary-ink: #ffffff;
 

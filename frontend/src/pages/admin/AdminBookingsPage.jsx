@@ -492,8 +492,8 @@ export default function AdminBookingsPage() {
               {formatTime12h(actionTarget.booking.startTime)} – {formatTime12h(actionTarget.booking.endTime)}).
             </p>
             {actionTarget.nextStatus === 'cancelled' && (
-              <p className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 text-xs text-[var(--ink-tertiary)]">
-                Note: The backend status endpoint accepts status changes only (no decline-reason field is stored by the API).
+              <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 text-xs text-[var(--ink-secondary)]">
+                The requester will be notified automatically by email and in-app notification once declined.
               </p>
             )}
           </div>

@@ -127,7 +127,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
           {navGroups.map((group) => (
             <div key={group.label} className="space-y-1">
               {!isNarrow && (
-                <p className="mb-1.5 px-3 text-[11px] font-semibold text-[var(--ink-tertiary)]">
+                <p className="mb-1.5 px-3 text-xs font-semibold text-[var(--ink-tertiary)]">
                   {group.label}
                 </p>
               )}

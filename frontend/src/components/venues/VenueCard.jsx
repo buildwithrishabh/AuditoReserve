@@ -22,8 +22,8 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
           aspect="aspect-[16/10]"
           className="transition-transform duration-500 ease-out group-hover:scale-105"
         />
-        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[var(--surface-elevated)]/88 px-2.5 py-1 text-xs font-semibold text-[var(--ink-primary)] shadow-[var(--shadow-xs)] backdrop-blur-md">
-          <Users className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/92 px-2.5 py-1 text-xs font-semibold text-[var(--ink-primary)] shadow-[var(--shadow-xs)] ring-1 ring-black/5 backdrop-blur-md">
+          <Users className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
           <span className="font-mono-num">{Number(venue.capacity || 0).toLocaleString('en-IN')}</span> seats
         </span>
       </Link>
@@ -57,7 +57,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
                   key={item}
                   className="inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]"
                 >
-                  <Icon className="h-3 w-3 shrink-0 text-[var(--accent-primary)]/80" aria-hidden="true" />
+                  <Icon className="h-3 w-3 shrink-0 text-[var(--accent-primary)]/80" strokeWidth={1.75} aria-hidden="true" />
                   <span className="truncate">{item}</span>
                 </span>
               );
@@ -78,6 +78,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
             <span>View calendar & book</span>
             <ArrowUpRight
               className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              strokeWidth={1.75}
               aria-hidden="true"
             />
           </Link>

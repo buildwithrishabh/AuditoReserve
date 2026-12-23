@@ -20,7 +20,7 @@ export default function StatusBadge({ status, compact = false, className = '' })
 
   return (
     <span
-      className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium ${TONE_STYLES[meta.tone] || TONE_STYLES.pending} ${className}`}
+      className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium ${TONE_STYLES[meta.tone] || TONE_STYLES.pending} ${className}`}
     >
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
       <span className="truncate">{compact ? meta.shortLabel : meta.label}</span>
