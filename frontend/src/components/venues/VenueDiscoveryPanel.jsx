@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal, Building2, X } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage } from '../../utils/formatters';
 import VenueCard from './VenueCard';
+import CustomDropdown from '../ui/CustomDropdown';
 import { EmptyState, ErrorState, VenueCardSkeleton } from '../ui/Feedback';
 import Button from '../ui/Button';
 
@@ -12,6 +14,14 @@ const CAPACITY_CHIPS = [
   { value: '250', label: '250+ seats' },
   { value: '500', label: '500+ seats' },
   { value: '1000', label: '1,000+ seats' },
+];
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Newest added', description: 'Most recently published' },
+  { value: 'price-asc', label: 'Price: Low to high', description: 'Lowest hourly tariff first' },
+  { value: 'price-desc', label: 'Price: High to low', description: 'Highest hourly tariff first' },
+  { value: 'capacity-desc', label: 'Capacity: High to low', description: 'Largest halls first' },
+  { value: 'name-asc', label: 'Name (A–Z)', description: 'Alphabetical order' },
 ];
 
 export default function VenueDiscoveryPanel({
@@ -67,7 +77,7 @@ export default function VenueDiscoveryPanel({
     return sorted;
   }, [venues, query, minCapacity, sortBy]);
 
-  const hasFilters = Boolean(query.trim() || minCapacity);
+  const hasFilters = Boolean(query.trim() || minCapacity || sortBy !== 'newest');
 
   const resetFilters = () => {
     setQuery('');
@@ -77,28 +87,32 @@ export default function VenueDiscoveryPanel({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-            {title}
-          </h1>
-          <p className="mt-1 max-w-2xl text-sm text-[var(--ink-secondary)]">
-            {subtitle}
-          </p>
+      {/* Polished Header Band */}
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 sm:p-7">
+        <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-45 [mask-image:linear-gradient(to_left,black,transparent)]" aria-hidden="true" />
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+              {title}
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm text-[var(--ink-secondary)]">
+              {subtitle}
+            </p>
+          </div>
+          {!loading && !error && (
+            <span className="font-mono-num inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]">
+              {filteredVenues.length} of {venues.length} venue{venues.length === 1 ? '' : 's'} available
+            </span>
+          )}
         </div>
-        {!loading && !error && (
-          <p className="font-mono-num text-xs font-medium text-[var(--ink-tertiary)]">
-            {filteredVenues.length} of {venues.length} venue{venues.length === 1 ? '' : 's'}
-          </p>
-        )}
       </div>
 
-      {/* Marketplace Search & Sort */}
-      <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5">
+      {/* Unified Elevated Filter & Sort Toolbar */}
+      <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-sm)]">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <div className="relative sm:col-span-8">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
               aria-hidden="true"
             />
             <input
@@ -107,29 +121,24 @@ export default function VenueDiscoveryPanel({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search venue name, amenity (e.g. Dolby, Projector), or description…"
               aria-label="Search auditoriums"
-              className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18"
+              className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-10 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-colors focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
             />
           </div>
 
-          <div className="flex items-center gap-2 sm:col-span-4">
-            <SlidersHorizontal className="hidden h-4 w-4 shrink-0 text-[var(--ink-tertiary)] sm:block" aria-hidden="true" />
-            <select
+          <div className="sm:col-span-4">
+            <CustomDropdown
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort venues"
-              className="h-10 w-full rounded-lg border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18"
-            >
-              <option value="newest">Newest added</option>
-              <option value="price-asc">Price: Low to high</option>
-              <option value="price-desc">Price: High to low</option>
-              <option value="capacity-desc">Largest capacity</option>
-              <option value="name-asc">Name (A–Z)</option>
-            </select>
+              options={SORT_OPTIONS}
+              onChange={setSortBy}
+              icon={SlidersHorizontal}
+              menuAlign="right"
+              buttonClassName="rounded-xl bg-[var(--surface-canvas)]"
+            />
           </div>
         </div>
 
-        {/* One-tap capacity filter pills */}
-        <div className="flex flex-wrap items-center gap-2 pt-0.5" role="group" aria-label="Filter by seating capacity">
+        {/* Sliding layoutId Capacity Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5" role="group" aria-label="Filter by seating capacity">
           {CAPACITY_CHIPS.map((chip) => {
             const active = minCapacity === chip.value;
             return (
@@ -138,13 +147,20 @@ export default function VenueDiscoveryPanel({
                 type="button"
                 onClick={() => setMinCapacity(chip.value)}
                 aria-pressed={active}
-                className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
-                    : 'border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]'
+                    ? 'text-[var(--accent-primary)]'
+                    : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
                 }`}
               >
-                {chip.label}
+                {active && (
+                  <motion.span
+                    layoutId="catalog-capacity-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 -z-0 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)]"
+                  />
+                )}
+                <span className="relative z-10">{chip.label}</span>
               </button>
             );
           })}
@@ -153,18 +169,18 @@ export default function VenueDiscoveryPanel({
             <button
               type="button"
               onClick={resetFilters}
-              className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[var(--ink-tertiary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+              className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
-              Clear filters
+              Reset filters
             </button>
           )}
         </div>
       </div>
 
-      {/* Results */}
+      {/* Results Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <VenueCardSkeleton key={idx} />
           ))}
@@ -183,13 +199,13 @@ export default function VenueDiscoveryPanel({
           action={
             hasFilters ? (
               <Button variant="secondary" size="sm" onClick={resetFilters}>
-                Clear filters
+                Reset filters
               </Button>
             ) : null
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredVenues.map((venue) => (
             <VenueCard key={venue._id} venue={venue} linkPrefix={linkPrefix} />
           ))}

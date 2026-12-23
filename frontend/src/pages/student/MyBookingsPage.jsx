@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, Receipt, CreditCard, XCircle, CalendarDays } from 'lucide-react';
+import {
+  Search,
+  Receipt,
+  CreditCard,
+  XCircle,
+  CalendarDays,
+  Building2,
+  Clock,
+  FileText,
+  Filter,
+  Calendar,
+} from 'lucide-react';
 import { bookingApi } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
 import { BOOKING_STATUS, STATUS_FILTERS } from '../../utils/constants';
@@ -18,8 +29,22 @@ import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import PageHeader from '../../components/ui/PageHeader';
 import Pagination from '../../components/ui/Pagination';
+import CustomDropdown from '../../components/ui/CustomDropdown';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 import ReceiptModal from '../../components/bookings/ReceiptModal';
+
+const PERIOD_OPTIONS = [
+  { value: 'all', label: 'All dates', description: 'Current page results' },
+  { value: 'upcoming', label: 'Upcoming only', description: 'Today & future events' },
+  { value: 'past', label: 'Past only', description: 'Completed dates' },
+];
+
+const NEXT_STEP_TONES = {
+  confirmed: 'border-[var(--status-confirmed-border)] bg-[var(--status-confirmed-bg)] text-[var(--status-confirmed-ink)]',
+  approved: 'border-[var(--status-approved-border)] bg-[var(--status-approved-bg)] text-[var(--status-approved-ink)]',
+  pending: 'border-[var(--status-pending-border)] bg-[var(--status-pending-bg)] text-[var(--status-pending-ink)]',
+  cancelled: 'border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] text-[var(--status-cancelled-ink)]',
+};
 
 export default function MyBookingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -28,7 +53,7 @@ export default function MyBookingsPage() {
   const [bookings, setBookings] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, totalItems: 0 });
   const [statusFilter, setStatusFilter] = useState('');
-  const [periodFilter, setPeriodFilter] = useState('all'); // all | upcoming | past
+  const [periodFilter, setPeriodFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
 
@@ -115,57 +140,51 @@ export default function MyBookingsPage() {
         description="Review every reservation request, pay approved holds, cancel eligible slots, or download receipts."
         action={
           <Link to="/student/auditoriums">
-            <Button variant="primary" size="sm">
+            <Button variant="primary" size="sm" className="rounded-xl">
               New booking request
             </Button>
           </Link>
         }
       />
 
-      {/* Filters */}
-      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 sm:grid-cols-12">
+      {/* Toolbar with Custom Animated Dropdowns */}
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-xs)] sm:grid-cols-12">
         <div className="relative sm:col-span-6">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
             aria-hidden="true"
           />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter by venue, purpose, or reference..."
+            placeholder="Filter by venue, purpose, or reference…"
             aria-label="Search my bookings"
-            className="h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/20"
+            className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-10 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20"
           />
         </div>
         <div className="sm:col-span-3">
-          <select
+          <CustomDropdown
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
+            options={STATUS_FILTERS}
+            onChange={(val) => {
+              setStatusFilter(val);
               setPage(1);
             }}
-            aria-label="Filter by status"
-            className="h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none"
-          >
-            {STATUS_FILTERS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+            icon={Filter}
+            menuAlign="right"
+            buttonClassName="rounded-xl bg-[var(--surface-canvas)]"
+          />
         </div>
         <div className="sm:col-span-3">
-          <select
+          <CustomDropdown
             value={periodFilter}
-            onChange={(e) => setPeriodFilter(e.target.value)}
-            aria-label="Filter by time period"
-            className="h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none"
-          >
-            <option value="all">All dates (current page)</option>
-            <option value="upcoming">Upcoming only</option>
-            <option value="past">Past only</option>
-          </select>
+            options={PERIOD_OPTIONS}
+            onChange={setPeriodFilter}
+            icon={Calendar}
+            menuAlign="right"
+            buttonClassName="rounded-xl bg-[var(--surface-canvas)]"
+          />
         </div>
       </div>
 
@@ -185,68 +204,71 @@ export default function MyBookingsPage() {
           }
           action={
             <Link to="/student/auditoriums">
-              <Button variant="primary" size="sm">
+              <Button variant="primary" size="sm" className="rounded-xl">
                 Browse auditoriums
               </Button>
             </Link>
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+        <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]">
           {/* Desktop Table */}
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 text-xs font-medium text-[var(--ink-secondary)]">
+              <thead className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/65 text-xs font-semibold text-[var(--ink-secondary)]">
                 <tr>
-                  <th className="px-4 py-3 font-semibold">Ref / Venue</th>
-                  <th className="px-4 py-3 font-semibold">Date & Slot</th>
-                  <th className="px-4 py-3 font-semibold">Purpose</th>
-                  <th className="px-4 py-3 font-semibold">Amount</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
+                  <th className="px-5 py-3.5">Ref / Venue</th>
+                  <th className="px-4 py-3.5">Date & slot</th>
+                  <th className="px-4 py-3.5">Purpose</th>
+                  <th className="px-4 py-3.5">Amount</th>
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
                 {visibleBookings.map((booking) => (
-                  <tr key={booking._id} className="hover:bg-[var(--surface-canvas)]/70">
-                    <td className="px-4 py-3.5">
+                  <tr
+                    key={booking._id}
+                    className="transition-colors hover:bg-[var(--surface-canvas)]/70"
+                  >
+                    <td className="px-5 py-4">
                       <button
                         type="button"
                         onClick={() => setSelectedBooking(booking)}
-                        className="text-left hover:text-[var(--accent-primary)]"
+                        className="text-left transition-colors hover:text-[var(--accent-primary)]"
                       >
-                        <p className="font-medium text-[var(--ink-primary)]">
+                        <p className="font-semibold text-[var(--ink-primary)]">
                           {booking.auditorium?.name || 'Auditorium'}
                         </p>
-                        <p className="font-mono-num text-xs text-[var(--ink-tertiary)]">
+                        <p className="font-mono mt-0.5 text-xs text-[var(--ink-tertiary)]">
                           {shortBookingRef(booking._id)}
                         </p>
                       </button>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <p className="font-mono-num text-xs font-medium text-[var(--ink-primary)]">
+                    <td className="px-4 py-4">
+                      <p className="font-mono-num text-xs font-semibold text-[var(--ink-primary)]">
                         {formatDate(booking.bookingDate)}
                       </p>
                       <p className="font-mono-num text-xs text-[var(--ink-secondary)]">
                         {formatTime12h(booking.startTime)} – {formatTime12h(booking.endTime)}
                       </p>
                     </td>
-                    <td className="max-w-[220px] px-4 py-3.5">
+                    <td className="max-w-[220px] px-4 py-4">
                       <p className="truncate text-[var(--ink-secondary)]" title={booking.purpose}>
                         {booking.purpose}
                       </p>
                     </td>
-                    <td className="font-mono-num whitespace-nowrap px-4 py-3.5 font-medium text-[var(--ink-primary)]">
+                    <td className="font-mono-num whitespace-nowrap px-4 py-4 font-bold text-[var(--ink-primary)]">
                       {formatCurrency(booking.totalPrice)}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-4 py-4">
                       <StatusBadge status={booking.status} compact />
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-1.5">
                         {booking.status === 'approved' && (
                           <Link to={`/student/payment/${booking._id}`}>
-                            <Button variant="primary" size="sm">
+                            <Button variant="primary" size="sm" className="rounded-lg">
                               <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                               Pay
                             </Button>
@@ -256,6 +278,7 @@ export default function MyBookingsPage() {
                           <Button
                             variant="secondary"
                             size="sm"
+                            className="rounded-lg"
                             onClick={() => setReceiptBookingId(booking._id)}
                           >
                             <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
@@ -266,6 +289,7 @@ export default function MyBookingsPage() {
                           <Button
                             variant="dangerOutline"
                             size="sm"
+                            className="rounded-lg"
                             onClick={() => setCancelTarget(booking)}
                           >
                             Cancel
@@ -274,6 +298,7 @@ export default function MyBookingsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          className="rounded-lg"
                           onClick={() => setSelectedBooking(booking)}
                         >
                           Details
@@ -291,11 +316,11 @@ export default function MyBookingsPage() {
             {visibleBookings.map((booking) => (
               <div key={booking._id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-medium text-[var(--ink-primary)]">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-[var(--ink-primary)]">
                       {booking.auditorium?.name || 'Auditorium'}
                     </p>
-                    <p className="font-mono-num text-xs text-[var(--ink-tertiary)]">
+                    <p className="font-mono text-xs text-[var(--ink-tertiary)]">
                       {shortBookingRef(booking._id)} · {formatDate(booking.bookingDate)}
                     </p>
                   </div>
@@ -305,7 +330,9 @@ export default function MyBookingsPage() {
                   {formatTime12h(booking.startTime)} – {formatTime12h(booking.endTime)} ·{' '}
                   <strong className="text-[var(--ink-primary)]">{formatCurrency(booking.totalPrice)}</strong>
                 </p>
-                <p className="line-clamp-2 text-xs text-[var(--ink-secondary)]">{booking.purpose}</p>
+                <p className="line-clamp-2 break-words [overflow-wrap:anywhere] text-xs text-[var(--ink-secondary)]">
+                  {booking.purpose}
+                </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   {booking.status === 'approved' && (
                     <Link to={`/student/payment/${booking._id}`}>
@@ -314,6 +341,7 @@ export default function MyBookingsPage() {
                   )}
                   {booking.status === 'confirmed' && (
                     <Button variant="secondary" size="sm" onClick={() => setReceiptBookingId(booking._id)}>
+                      <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
                       Receipt
                     </Button>
                   )}
@@ -339,7 +367,7 @@ export default function MyBookingsPage() {
         </div>
       )}
 
-      {/* Booking Details Modal */}
+      {/* Upgraded Booking Details Modal — ZERO Horizontal Overflow! */}
       <Modal
         open={Boolean(selectedBooking)}
         onClose={() => setSelectedBooking(null)}
@@ -365,6 +393,7 @@ export default function MyBookingsPage() {
                     setReceiptBookingId(id);
                   }}
                 >
+                  <Receipt className="h-4 w-4" aria-hidden="true" />
                   View receipt
                 </Button>
               )}
@@ -373,55 +402,81 @@ export default function MyBookingsPage() {
         }
       >
         {selectedBooking && (
-          <div className="space-y-4 text-sm">
-            <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0 space-y-4 overflow-x-hidden text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <StatusBadge status={selectedBooking.status} />
-              <span className="font-mono-num text-lg font-bold text-[var(--accent-primary)]">
+              <span className="font-mono-num text-xl font-bold text-[var(--accent-primary)]">
                 {formatCurrency(selectedBooking.totalPrice)}
               </span>
             </div>
-            <p className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              <strong className="text-[var(--ink-primary)]">Next step:</strong>{' '}
+
+            <div
+              className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+                NEXT_STEP_TONES[selectedBooking.status] || NEXT_STEP_TONES.pending
+              }`}
+            >
+              <strong className="font-bold">Next step:</strong>{' '}
               {BOOKING_STATUS[selectedBooking.status]?.nextStep}
-            </p>
+            </div>
+
+            {/* Structured 2x2 Info Grid with Lucide Icons */}
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-[var(--ink-tertiary)]">Auditorium</dt>
-                <dd className="font-medium text-[var(--ink-primary)]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-tertiary)]">
+                  <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Auditorium
+                </dt>
+                <dd className="mt-1 truncate font-semibold text-[var(--ink-primary)]">
                   {selectedBooking.auditorium?.name || '—'}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs text-[var(--ink-tertiary)]">Event Date</dt>
-                <dd className="font-mono-num font-medium text-[var(--ink-primary)]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-tertiary)]">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                  Event date
+                </dt>
+                <dd className="font-mono-num mt-1 font-semibold text-[var(--ink-primary)]">
                   {formatDate(selectedBooking.bookingDate)}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs text-[var(--ink-tertiary)]">Time Window</dt>
-                <dd className="font-mono-num font-medium text-[var(--ink-primary)]">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-tertiary)]">
+                  <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Time window
+                </dt>
+                <dd className="font-mono-num mt-1 font-semibold text-[var(--ink-primary)]">
                   {formatTime12h(selectedBooking.startTime)} – {formatTime12h(selectedBooking.endTime)}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs text-[var(--ink-tertiary)]">Submitted</dt>
-                <dd className="text-[var(--ink-primary)]">{formatDateTime(selectedBooking.createdAt)}</dd>
-              </div>
-              {selectedBooking.paymentDeadline && selectedBooking.status === 'approved' && (
-                <div className="sm:col-span-2">
-                  <dt className="text-xs text-[var(--status-approved-ink)]">Payment Deadline</dt>
-                  <dd className="font-mono-num font-semibold text-[var(--status-approved-ink)]">
-                    {formatDateTime(selectedBooking.paymentDeadline)}
-                  </dd>
-                </div>
-              )}
-              <div className="sm:col-span-2">
-                <dt className="text-xs text-[var(--ink-tertiary)]">Event Purpose</dt>
-                <dd className="mt-0.5 leading-relaxed text-[var(--ink-primary)]">
-                  {selectedBooking.purpose}
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3">
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink-tertiary)]">
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  Submitted
+                </dt>
+                <dd className="mt-1 text-xs font-semibold text-[var(--ink-primary)]">
+                  {formatDateTime(selectedBooking.createdAt)}
                 </dd>
               </div>
             </dl>
+
+            {selectedBooking.paymentDeadline && selectedBooking.status === 'approved' && (
+              <div className="rounded-xl border border-[var(--status-approved-border)] bg-[var(--status-approved-bg)] px-4 py-2.5 text-xs text-[var(--status-approved-ink)]">
+                <strong>Payment deadline:</strong>{' '}
+                <span className="font-mono-num font-semibold">
+                  {formatDateTime(selectedBooking.paymentDeadline)}
+                </span>
+              </div>
+            )}
+
+            {/* Event Purpose — Safe wrapping prevents horizontal scroll! */}
+            <div className="min-w-0">
+              <p className="mb-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+                Event purpose
+              </p>
+              <div className="max-h-28 overflow-y-auto overflow-x-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3.5 text-sm leading-relaxed text-[var(--ink-primary)] break-words [overflow-wrap:anywhere]">
+                {selectedBooking.purpose}
+              </div>
+            </div>
           </div>
         )}
       </Modal>

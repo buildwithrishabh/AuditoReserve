@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
 import BrandMark from '../ui/BrandMark';
 import Button from '../ui/Button';
@@ -14,7 +15,16 @@ const NAV_LINKS = [
 export default function PublicLayout() {
   const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const workspacePath = isAdmin ? '/admin/dashboard' : '/student/dashboard';
 
@@ -28,33 +38,47 @@ export default function PublicLayout() {
     <div className="flex min-h-screen flex-col bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-lg focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-xl focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
       >
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]/92 backdrop-blur-md">
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-200 ${
+          scrolled
+            ? 'border-[var(--border-subtle)] bg-[var(--surface-elevated)]/85 shadow-[var(--shadow-xs)]'
+            : 'border-transparent bg-[var(--surface-elevated)]/75'
+        }`}
+      >
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="shrink-0 rounded-lg focus-visible:outline-2" aria-label="AuditoReserve home">
+          <Link to="/" className="shrink-0 rounded-xl focus-visible:outline-2" aria-label="AuditoReserve home">
             <BrandMark />
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
+            {NAV_LINKS.map((item) => {
+              const isActive = location.pathname.startsWith(item.to);
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  className={`relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
-                      : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+                      ? 'text-[var(--accent-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="public-nav-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-full bg-[var(--accent-primary-subtle)]"
+                    />
+                  )}
+                  {item.label}
+                </NavLink>
+              );
+            })}
           </nav>
 
           <div className="hidden items-center gap-2 md:flex">
@@ -62,7 +86,7 @@ export default function PublicLayout() {
             {isAuthenticated ? (
               <>
                 <Link to={workspacePath}>
-                  <Button variant="primary" size="sm">
+                  <Button variant="primary" size="sm" className="rounded-xl">
                     <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                     {isAdmin ? 'Admin console' : 'Dashboard'}
                   </Button>
@@ -80,7 +104,7 @@ export default function PublicLayout() {
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button variant="primary" size="sm">
+                  <Button variant="primary" size="sm" className="rounded-xl">
                     Get started
                   </Button>
                 </Link>
@@ -93,7 +117,7 @@ export default function PublicLayout() {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-primary)]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-primary)]"
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             >
@@ -111,7 +135,7 @@ export default function PublicLayout() {
                   to={item.to}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `rounded-lg px-3 py-2.5 text-sm font-medium ${
+                    `rounded-xl px-3 py-2.5 text-sm font-semibold ${
                       isActive
                         ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
@@ -126,26 +150,26 @@ export default function PublicLayout() {
               {isAuthenticated ? (
                 <>
                   <p className="px-1 text-xs text-[var(--ink-tertiary)]">
-                    Signed in as <span className="font-medium text-[var(--ink-primary)]">{user?.email}</span>
+                    Signed in as <span className="font-semibold text-[var(--ink-primary)]">{user?.email}</span>
                   </p>
                   <Link to={workspacePath} onClick={() => setMobileOpen(false)}>
-                    <Button className="w-full" variant="primary">
+                    <Button className="w-full rounded-xl" variant="primary">
                       Open {isAdmin ? 'admin console' : 'dashboard'}
                     </Button>
                   </Link>
-                  <Button className="w-full" variant="secondary" onClick={handleLogout}>
+                  <Button className="w-full rounded-xl" variant="secondary" onClick={handleLogout}>
                     Sign out
                   </Button>
                 </>
               ) : (
                 <>
                   <Link to="/login" onClick={() => setMobileOpen(false)}>
-                    <Button className="w-full" variant="secondary">
+                    <Button className="w-full rounded-xl" variant="secondary">
                       Sign in
                     </Button>
                   </Link>
                   <Link to="/register" onClick={() => setMobileOpen(false)}>
-                    <Button className="w-full" variant="primary">
+                    <Button className="w-full rounded-xl" variant="primary">
                       Get started
                     </Button>
                   </Link>
@@ -174,12 +198,12 @@ export default function PublicLayout() {
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Explore</h3>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
+                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
                     Auditoriums
                   </Link>
                 </li>
                 <li>
-                  <Link to="/how-it-works" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
+                  <Link to="/how-it-works" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
                     How it works
                   </Link>
                 </li>
@@ -190,17 +214,17 @@ export default function PublicLayout() {
               <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Account</h3>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link to="/login" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
+                  <Link to="/login" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
                     Sign in
                   </Link>
                 </li>
                 <li>
-                  <Link to="/register" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
+                  <Link to="/register" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
                     Create account
                   </Link>
                 </li>
                 <li>
-                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] hover:text-[var(--accent-primary)]">
+                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary)]">
                     Reset password
                   </Link>
                 </li>
@@ -208,16 +232,18 @@ export default function PublicLayout() {
             </div>
 
             <div className="md:col-span-3">
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Booking policy</h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Students can keep up to 3 pending requests at once. Approved bookings hold your slot for 12 hours while payment is completed.
-              </p>
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-4">
+                <h3 className="text-xs font-semibold text-[var(--ink-primary)]">Booking policy</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  Students may hold up to 3 pending requests simultaneously. Approved bookings are held for 12 hours while payment is completed.
+                </p>
+              </div>
             </div>
           </div>
 
           <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-tertiary)] sm:flex-row sm:items-center">
             <p>© {new Date().getFullYear()} AuditoReserve. Campus auditorium reservations.</p>
-            <p>All schedules shown in local campus time (IST).</p>
+            <p>All schedules displayed in local campus time (IST).</p>
           </div>
         </div>
       </footer>

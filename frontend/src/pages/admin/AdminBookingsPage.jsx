@@ -431,9 +431,9 @@ export default function AdminBookingsPage() {
                   </dd>
                 </div>
               )}
-              <div className="sm:col-span-2">
-                <dt className="text-xs text-[var(--ink-tertiary)]">Event Purpose</dt>
-                <dd className="mt-0.5 leading-relaxed text-[var(--ink-primary)]">
+              <div className="min-w-0 sm:col-span-2">
+                <dt className="text-xs font-medium text-[var(--ink-tertiary)]">Event purpose</dt>
+                <dd className="mt-1 max-h-28 overflow-y-auto overflow-x-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-3 text-sm leading-relaxed text-[var(--ink-primary)] break-words [overflow-wrap:anywhere]">
                   {detailBooking.purpose}
                 </dd>
               </div>

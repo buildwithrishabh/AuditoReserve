@@ -3,132 +3,132 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ==========================================================================
-   AuditoReserve Design System — Bookinga-Inspired Modern Booking UI
-   Pure White (#FFFFFF) + Airy Mist (#F5F6FB) + Royal Indigo (#5143D9)
-   Dedicated Dark Mode: Deep Indigo-Slate (#0E1019 / #161926)
+   AuditoReserve Design System — High-Craft Booking Platform
+   3-Layer Surface System: Canvas (#F8F9FC / #0B0F19) -> Elevated (#FFFFFF / #111827)
+   Accent: Royal Electric Indigo (#5143D9) | Teal Secondary (#0F8A82)
    ========================================================================== */
 
 :root {
   color-scheme: light;
 
-  /* Surfaces */
-  --surface-canvas: #f5f6fb;
+  /* 3-Layer Surfaces */
+  --surface-canvas: #f8f9fc;
   --surface-elevated: #ffffff;
-  --surface-subtle: #eff1f8;
-  --surface-inset: #e6e9f4;
-  --surface-inverse: #111322;
+  --surface-subtle: #f1f3f9;
+  --surface-inset: #e6e9f2;
+  --surface-inverse: #0f172a;
 
-  /* Ink */
-  --ink-primary: #111322;
-  --ink-secondary: #5c6074;
-  --ink-tertiary: #7b8096;
+  /* High-Contrast Typography Ink */
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-tertiary: #64748b;
   --ink-inverse: #ffffff;
 
-  /* Borders */
-  --border-subtle: #e7e9f2;
-  --border-strong: #d4d8e8;
+  /* Refined Hairline Borders */
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.14);
   --border-focus: #5143d9;
 
-  /* Brand Accent — Royal Electric Indigo (Bookinga reference) */
+  /* Brand Accent — Royal Electric Indigo */
   --accent-primary: #5143d9;
   --accent-primary-hover: #4032c4;
   --accent-primary-subtle: #eeecfc;
-  --accent-primary-border: #d0cbf6;
+  --accent-primary-border: rgba(81, 67, 217, 0.24);
   --accent-primary-ink: #ffffff;
 
   /* Secondary — Clear Teal */
   --accent-secondary: #0f8a82;
-  --accent-secondary-subtle: #e8f6f5;
-  --accent-secondary-border: #b8e1de;
+  --accent-secondary-subtle: #e7f6f5;
+  --accent-secondary-border: rgba(15, 138, 130, 0.24);
 
   /* Semantic Status (WCAG AA >= 4.5:1) */
   --status-pending-bg: #eeecfc;
   --status-pending-border: #d0cbf6;
   --status-pending-ink: #4335c4;
 
-  --status-approved-bg: #fff5e5;
-  --status-approved-border: #f5d399;
-  --status-approved-ink: #9c5700;
+  --status-approved-bg: #fff6e5;
+  --status-approved-border: #f3d296;
+  --status-approved-ink: #925400;
 
   --status-confirmed-bg: #e7f6f0;
-  --status-confirmed-border: #b3e0ce;
+  --status-confirmed-border: #b2dfc9;
   --status-confirmed-ink: #0f6b4b;
 
   --status-cancelled-bg: #fdecef;
-  --status-cancelled-border: #f5c0c8;
+  --status-cancelled-border: #f5bfc8;
   --status-cancelled-ink: #b82c3a;
 
   --danger-solid: #c93342;
   --danger-solid-hover: #ae2735;
   --danger-solid-ink: #ffffff;
 
-  --overlay-backdrop: rgba(17, 19, 34, 0.45);
+  --overlay-backdrop: rgba(15, 23, 42, 0.46);
 
   /* Typography */
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Soft Airy Shadows */
-  --shadow-xs: 0 2px 6px rgba(17, 19, 34, 0.04);
-  --shadow-sm: 0 6px 18px rgba(17, 19, 34, 0.06), 0 1px 3px rgba(17, 19, 34, 0.03);
-  --shadow-md: 0 14px 36px rgba(17, 19, 34, 0.09), 0 3px 10px rgba(17, 19, 34, 0.04);
-  --shadow-lg: 0 24px 56px rgba(17, 19, 34, 0.14);
+  /* Soft Layered Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 14px 36px rgba(30, 27, 75, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 24px 60px rgba(30, 27, 75, 0.14), 0 4px 16px rgba(15, 23, 42, 0.06);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Dedicated Dark Mode — Deep Indigo-Slate */
-  --surface-canvas: #0e1019;
-  --surface-elevated: #161926;
-  --surface-subtle: #1f2334;
-  --surface-inset: #282e44;
-  --surface-inverse: #f4f5fb;
+  /* Dedicated Dark Surfaces */
+  --surface-canvas: #0b0f19;
+  --surface-elevated: #111827;
+  --surface-subtle: #1a2234;
+  --surface-inset: #232d42;
+  --surface-inverse: #f8fafc;
 
-  --ink-primary: #f4f5fb;
-  --ink-secondary: #a4a9c0;
-  --ink-tertiary: #797f99;
-  --ink-inverse: #0e1019;
+  --ink-primary: #f8fafc;
+  --ink-secondary: #a8b3c7;
+  --ink-tertiary: #7b879e;
+  --ink-inverse: #0b0f19;
 
-  --border-subtle: #252a3f;
-  --border-strong: #353b57;
-  --border-focus: #8478f5;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.24);
+  --border-focus: #818cf8;
 
   --accent-primary: #6c5ce7;
   --accent-primary-hover: #7f71ec;
-  --accent-primary-subtle: #201c40;
-  --accent-primary-border: #3c3475;
+  --accent-primary-subtle: rgba(108, 92, 231, 0.18);
+  --accent-primary-border: rgba(129, 140, 248, 0.34);
   --accent-primary-ink: #ffffff;
 
   --accent-secondary: #22b8ae;
-  --accent-secondary-subtle: #102a29;
-  --accent-secondary-border: #1d4e4c;
+  --accent-secondary-subtle: rgba(34, 184, 174, 0.14);
+  --accent-secondary-border: rgba(34, 184, 174, 0.3);
 
-  --status-pending-bg: #201c40;
-  --status-pending-border: #3c3475;
-  --status-pending-ink: #bcb3fc;
+  --status-pending-bg: rgba(108, 92, 231, 0.18);
+  --status-pending-border: rgba(129, 140, 248, 0.35);
+  --status-pending-ink: #c4b5fd;
 
-  --status-approved-bg: #2b200e;
-  --status-approved-border: #5c4218;
-  --status-approved-ink: #f7cb75;
+  --status-approved-bg: rgba(245, 158, 11, 0.14);
+  --status-approved-border: rgba(245, 158, 11, 0.35);
+  --status-approved-ink: #fcd34d;
 
-  --status-confirmed-bg: #102a20;
-  --status-confirmed-border: #1d523d;
-  --status-confirmed-ink: #72e2b6;
+  --status-confirmed-bg: rgba(16, 185, 129, 0.14);
+  --status-confirmed-border: rgba(16, 185, 129, 0.35);
+  --status-confirmed-ink: #6ee7b7;
 
-  --status-cancelled-bg: #2e151a;
-  --status-cancelled-border: #632632;
-  --status-cancelled-ink: #f79aa5;
+  --status-cancelled-bg: rgba(244, 63, 94, 0.15);
+  --status-cancelled-border: rgba(244, 63, 94, 0.35);
+  --status-cancelled-ink: #fda4af;
 
   --danger-solid: #d13d4b;
   --danger-solid-hover: #df4e5c;
   --danger-solid-ink: #ffffff;
 
-  --overlay-backdrop: rgba(6, 7, 13, 0.72);
+  --overlay-backdrop: rgba(2, 6, 23, 0.72);
 
-  --shadow-xs: 0 2px 6px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.42);
-  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.52);
-  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.68);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.44);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.56);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.72);
 }
 
 @layer base {
@@ -153,7 +153,7 @@
 
   h1, h2, h3 {
     font-family: var(--font-sans);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
   }
 
   .font-mono-num {
@@ -180,6 +180,46 @@
   }
 }
 
+/* Faint dot-grid pattern masked softly at edges */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(81, 67, 217, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.dark .bg-dot-grid {
+  background-image: radial-gradient(rgba(129, 140, 248, 0.14) 1px, transparent 1px);
+}
+
+/* Slow GPU-accelerated mesh drift for hero background */
+@keyframes meshDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, -22px, 0) scale(1.06);
+  }
+}
+
+@keyframes meshDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-28px, 24px, 0) scale(1.08);
+  }
+}
+
+.animate-mesh-a {
+  animation: meshDriftA 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mesh-b {
+  animation: meshDriftB 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -187,8 +227,13 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  .animate-mesh-a,
+  .animate-mesh-b {
+    animation: none !important;
+  }
 }
 
+/* Skeleton shimmer */
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -221,7 +266,7 @@
 }
 
 .animate-fade-in {
-  animation: fadeInScale 0.16s ease-out both;
+  animation: fadeInScale 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media print {

@@ -9,6 +9,7 @@ import {
   Receipt,
   CheckCircle2,
   XCircle,
+  Bell,
 } from 'lucide-react';
 import { bookingApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
@@ -24,7 +25,8 @@ import {
 import StatusBadge from '../../components/ui/StatusBadge';
 import Button from '../../components/ui/Button';
 import PageHeader from '../../components/ui/PageHeader';
-import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
+import StatCard from '../../components/ui/StatCard';
+import { ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 import ReceiptModal from '../../components/bookings/ReceiptModal';
 
 export default function StudentDashboardPage() {
@@ -80,7 +82,12 @@ export default function StudentDashboardPage() {
       .slice(0, 6);
   }, [bookings]);
 
-  const confirmedCount = stats.confirmed;
+  const lastConfirmed = useMemo(
+    () => bookings.find((b) => b.status === 'confirmed') || null,
+    [bookings]
+  );
+
+  const pendingPct = Math.min(100, (stats.pending / 3) * 100);
 
   return (
     <div className="space-y-7">
@@ -89,7 +96,7 @@ export default function StudentDashboardPage() {
         description="Your reservation schedule, pending approvals, and payment deadlines."
         action={
           <Link to="/student/auditoriums">
-            <Button variant="primary">
+            <Button variant="primary" className="rounded-xl shadow-[var(--shadow-xs)]">
               <Building2 className="h-4 w-4" aria-hidden="true" />
               Book an auditorium
             </Button>
@@ -101,11 +108,11 @@ export default function StudentDashboardPage() {
       {paymentDueList.length > 0 && (
         <section
           aria-label="Action required: payment due"
-          className="rounded-xl border border-[var(--status-approved-border)] bg-[var(--status-approved-bg)] p-4 sm:p-5"
+          className="rounded-2xl border border-[var(--status-approved-border)] border-l-4 border-l-amber-500 bg-[var(--status-approved-bg)] p-4 sm:p-5"
         >
           <div className="flex items-center gap-2 text-[var(--status-approved-ink)]">
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <h2 className="text-sm font-semibold">
+            <h2 className="text-sm font-bold">
               Action required — complete payment to confirm{' '}
               {paymentDueList.length === 1 ? 'your reservation' : `${paymentDueList.length} reservations`}
             </h2>
@@ -134,7 +141,7 @@ export default function StudentDashboardPage() {
                     </p>
                   </div>
                   <Link to={`/student/payment/${booking._id}`}>
-                    <Button variant="primary" size="sm">
+                    <Button variant="primary" size="sm" className="rounded-xl">
                       Pay {formatCurrency(booking.totalPrice)}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </Button>
@@ -146,12 +153,48 @@ export default function StudentDashboardPage() {
         </section>
       )}
 
-      {/* Two-Column Personal Workspace */}
+      {/* 4-Card KPI Row */}
+      <dl className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 sm:gap-4">
+        <StatCard
+          label="Pending review"
+          value={stats.pending}
+          hint="Max 3 active"
+          icon={Clock}
+          tone="violet"
+          loading={loading}
+        />
+        <StatCard
+          label="Payment due"
+          value={stats.approved}
+          hint="12-hour hold"
+          icon={AlertTriangle}
+          tone="warning"
+          loading={loading}
+        />
+        <StatCard
+          label="Confirmed"
+          value={stats.confirmed}
+          hint="Receipt ready"
+          icon={CheckCircle2}
+          tone="success"
+          loading={loading}
+        />
+        <StatCard
+          label="Cancelled"
+          value={stats.cancelled}
+          hint="Declined or expired"
+          icon={XCircle}
+          tone="danger"
+          loading={loading}
+        />
+      </dl>
+
+      {/* Main Balanced Two-Column Grid */}
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
         {/* Left: Upcoming Reservations */}
         <section className="space-y-3 lg:col-span-8">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
+            <h2 className="text-lg font-bold text-[var(--ink-primary)]">
               Upcoming reservations
             </h2>
             <Link
@@ -168,51 +211,58 @@ export default function StudentDashboardPage() {
           ) : error ? (
             <ErrorState title="Could not load bookings" message={error} onRetry={loadBookings} />
           ) : upcomingBookings.length === 0 ? (
-            <EmptyState
-              icon={CalendarDays}
-              title="No upcoming reservations"
-              description="Open any campus auditorium to check its calendar and submit a request."
-              action={
-                <Link to="/student/auditoriums">
-                  <Button variant="primary" size="sm">
-                    Browse auditoriums
-                  </Button>
-                </Link>
-              }
-            />
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)]/75 px-6 py-14 text-center">
+              <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] shadow-[var(--shadow-xs)]">
+                <CalendarDays className="h-7 w-7" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-bold text-[var(--ink-primary)]">
+                No upcoming reservations
+              </h3>
+              <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Open any campus auditorium to check its live calendar and submit your next event request.
+              </p>
+              <Link to="/student/auditoriums" className="mt-5">
+                <Button variant="primary" size="md" className="rounded-xl">
+                  <Building2 className="h-4 w-4" aria-hidden="true" />
+                  Browse auditoriums
+                </Button>
+              </Link>
+            </div>
           ) : (
-            <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+            <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]">
               {upcomingBookings.map((booking) => (
                 <div
                   key={booking._id}
-                  className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:p-5"
+                  className="flex flex-col justify-between gap-3 p-4 transition-colors hover:bg-[var(--surface-canvas)]/60 sm:flex-row sm:items-center sm:p-5"
                 >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
+                      <h3 className="text-sm font-bold text-[var(--ink-primary)]">
                         {booking.auditorium?.name || 'Auditorium'}
                       </h3>
                       <StatusBadge status={booking.status} compact />
                     </div>
                     <p className="font-mono-num text-xs text-[var(--ink-secondary)]">
-                      {formatDate(booking.bookingDate)} · {formatTime12h(booking.startTime)}–{formatTime12h(booking.endTime)} · {shortBookingRef(booking._id)}
+                      {formatDate(booking.bookingDate)} · {formatTime12h(booking.startTime)}–{formatTime12h(booking.endTime)} ·{' '}
+                      <span className="font-mono">{shortBookingRef(booking._id)}</span>
                     </p>
                     <p className="truncate text-xs text-[var(--ink-tertiary)]">{booking.purpose}</p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-3">
-                    <span className="font-mono-num text-sm font-semibold text-[var(--ink-primary)]">
+                    <span className="font-mono-num text-sm font-bold text-[var(--ink-primary)]">
                       {formatCurrency(booking.totalPrice)}
                     </span>
                     {booking.status === 'approved' && (
                       <Link to={`/student/payment/${booking._id}`}>
-                        <Button variant="primary" size="sm">Pay</Button>
+                        <Button variant="primary" size="sm" className="rounded-xl">Pay</Button>
                       </Link>
                     )}
                     {booking.status === 'confirmed' && (
                       <Button
                         variant="secondary"
                         size="sm"
+                        className="rounded-xl"
                         onClick={() => setReceiptBookingId(booking._id)}
                       >
                         <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
@@ -226,52 +276,82 @@ export default function StudentDashboardPage() {
           )}
         </section>
 
-        {/* Right: Booking Summary Rail */}
+        {/* Right: Quota Progress + Last Confirmed Booking */}
         <aside className="space-y-4 lg:col-span-4">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5">
-            <h2 className="text-sm font-semibold text-[var(--ink-primary)]">Request status summary</h2>
-            <dl className="mt-4 divide-y divide-[var(--border-subtle)] text-sm">
-              <div className="flex items-center justify-between py-2.5">
-                <dt className="inline-flex items-center gap-2 text-[var(--ink-secondary)]">
-                  <Clock className="h-4 w-4 text-[var(--status-pending-ink)]" aria-hidden="true" />
-                  Pending review
-                </dt>
-                <dd className="font-mono-num font-bold text-[var(--ink-primary)]">
-                  {loading ? '—' : stats.pending}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-2.5">
-                <dt className="inline-flex items-center gap-2 text-[var(--ink-secondary)]">
-                  <AlertTriangle className="h-4 w-4 text-[var(--status-approved-ink)]" aria-hidden="true" />
-                  Payment due
-                </dt>
-                <dd className="font-mono-num font-bold text-[var(--status-approved-ink)]">
-                  {loading ? '—' : stats.approved}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-2.5">
-                <dt className="inline-flex items-center gap-2 text-[var(--ink-secondary)]">
-                  <CheckCircle2 className="h-4 w-4 text-[var(--status-confirmed-ink)]" aria-hidden="true" />
-                  Confirmed
-                </dt>
-                <dd className="font-mono-num font-bold text-[var(--ink-primary)]">
-                  {loading ? '—' : confirmedCount}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-2.5 pb-0">
-                <dt className="inline-flex items-center gap-2 text-[var(--ink-secondary)]">
-                  <XCircle className="h-4 w-4 text-[var(--status-cancelled-ink)]" aria-hidden="true" />
-                  Cancelled
-                </dt>
-                <dd className="font-mono-num font-bold text-[var(--ink-primary)]">
-                  {loading ? '—' : stats.cancelled}
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-4 rounded-lg bg-[var(--surface-canvas)] p-3 text-xs leading-relaxed text-[var(--ink-tertiary)]">
-              Pending slots used: <strong className="font-mono-num text-[var(--ink-primary)]">{stats.pending} / 3</strong>. Wait for review or cancel a request to free up capacity.
+          {/* Pending Quota Progress Card */}
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-xs)]">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-[var(--ink-primary)]">Pending slot quota</h2>
+              <span className="font-mono-num rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-primary)]">
+                {stats.pending} / 3
+              </span>
+            </div>
+            <div
+              className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]"
+              role="progressbar"
+              aria-valuenow={stats.pending}
+              aria-valuemin={0}
+              aria-valuemax={3}
+              aria-label="Pending booking requests used"
+            >
+              <div
+                className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                style={{ width: `${pendingPct}%` }}
+              />
+            </div>
+            <p className="mt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+              {stats.pending >= 3
+                ? 'Limit reached. Wait for admin review or cancel a pending request to submit another.'
+                : `You can submit ${3 - stats.pending} more pending request${3 - stats.pending === 1 ? '' : 's'} right now.`}
             </p>
           </div>
+
+          {/* Last Confirmed Booking Card (Real Data) */}
+          {lastConfirmed ? (
+            <div className="rounded-2xl border border-[var(--status-confirmed-border)] bg-[var(--status-confirmed-bg)]/60 p-5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--status-confirmed-ink)]">
+                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                <span>Latest confirmed booking</span>
+              </div>
+              <p className="mt-2.5 text-sm font-bold text-[var(--ink-primary)]">
+                {lastConfirmed.auditorium?.name || 'Auditorium'}
+              </p>
+              <p className="font-mono-num mt-0.5 text-xs text-[var(--ink-secondary)]">
+                {formatDate(lastConfirmed.bookingDate)} · {formatTime12h(lastConfirmed.startTime)}–{formatTime12h(lastConfirmed.endTime)}
+              </p>
+              <div className="mt-4 flex items-center justify-between gap-2">
+                <span className="font-mono-num text-sm font-bold text-[var(--ink-primary)]">
+                  {formatCurrency(lastConfirmed.totalPrice)}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="rounded-xl"
+                  onClick={() => setReceiptBookingId(lastConfirmed._id)}
+                >
+                  <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
+                  Receipt
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink-primary)]">
+                <Bell className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <span>Quick tip</span>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                After an admin approves your request, you&apos;ll get an email and live notification with a 12-hour payment link to lock your slot.
+              </p>
+              <Link
+                to="/student/notifications"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                Open notifications
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </aside>
       </div>
 

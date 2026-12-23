@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, MailCheck } from 'lucide-react';
+import { AlertCircle, MailCheck, Eye, EyeOff } from 'lucide-react';
 import AuthShell from './AuthShell';
 import Button from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -17,6 +17,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [needsVerification, setNeedsVerification] = useState(false);
@@ -96,7 +97,7 @@ export default function LoginPage() {
         {serverError && (
           <div
             role="alert"
-            className="space-y-2 rounded-md border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-3 text-sm text-[var(--status-cancelled-ink)]"
+            className="space-y-2 rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-3 text-sm text-[var(--status-cancelled-ink)]"
           >
             <div className="flex items-start gap-2">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -138,32 +139,59 @@ export default function LoginPage() {
           error={fieldErrors.email}
         />
 
-        <div className="space-y-1">
-          <Input
-            label="Password"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            required
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => {
-              setPassword(e.target.value);
-              setFieldErrors((p) => ({ ...p, password: undefined }));
-            }}
-            error={fieldErrors.password}
-          />
-          <div className="flex justify-end pt-1">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <label htmlFor="login-password" className="text-sm font-medium text-[var(--ink-primary)]">
+              Password <span className="text-[var(--status-cancelled-ink)]" aria-hidden="true">*</span>
+            </label>
             <Link
               to="/forgot-password"
-              className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+              className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
             >
               Forgot password?
             </Link>
           </div>
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              autoComplete="current-password"
+              required
+              placeholder="Enter your password"
+              value={password}
+              aria-invalid={Boolean(fieldErrors.password)}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setFieldErrors((p) => ({ ...p, password: undefined }));
+              }}
+              className={`h-10 w-full rounded-lg border bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-colors focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20 ${
+                fieldErrors.password ? 'border-[var(--status-cancelled-ink)]' : 'border-[var(--border-strong)]'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </div>
+          {fieldErrors.password && (
+            <p role="alert" className="text-xs font-medium text-[var(--status-cancelled-ink)]">
+              {fieldErrors.password}
+            </p>
+          )}
         </div>
 
-        <Button type="submit" variant="primary" size="lg" className="w-full" loading={submitting}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          className="mt-2 w-full rounded-xl shadow-[var(--shadow-sm)] transition-transform active:scale-[0.99]"
+          loading={submitting}
+        >
           Sign in
         </Button>
       </form>
