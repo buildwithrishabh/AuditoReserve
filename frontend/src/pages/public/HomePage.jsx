@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/ui/Button';
 import CustomDropdown from '../../components/ui/CustomDropdown';
 import VenueCard from '../../components/venues/VenueCard';
+import VenueImage from '../../components/ui/VenueImage';
 import { ErrorState, VenueCardSkeleton } from '../../components/ui/Feedback';
 
 // Three concrete campus booking facts matching backend rules
@@ -212,7 +213,8 @@ export default function HomePage() {
           />
 
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-3xl text-center">
+            <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+            <div className="max-w-2xl text-center lg:text-left">
               <motion.div
                 variants={heroItemVariants(0, prefersReducedMotion)}
                 initial="hidden"
@@ -226,7 +228,7 @@ export default function HomePage() {
                 variants={heroItemVariants(0, prefersReducedMotion)}
                 initial="hidden"
                 animate="visible"
-                className="text-balance text-4xl font-extrabold leading-[1.06] tracking-[-0.045em] text-[var(--ink-primary)] sm:text-5xl lg:text-[4rem]"
+                className="text-balance text-4xl font-extrabold leading-[1.06] tracking-[-0.045em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.8rem]"
               >
                 Book campus auditoriums without the back-and-forth.
               </motion.h1>
@@ -235,10 +237,48 @@ export default function HomePage() {
                 variants={heroItemVariants(0.06, prefersReducedMotion)}
                 initial="hidden"
                 animate="visible"
-                className="mx-auto mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
+                className="mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
               >
                 Compare seating, hourly rates, and open dates across campus halls. Submit a request for admin approval and download your verified PDF receipt.
               </motion.p>
+            </div>
+
+            {venues[0] && (
+              <motion.div
+                variants={heroItemVariants(0.08, prefersReducedMotion)}
+                initial="hidden"
+                animate="visible"
+                className="relative mx-auto w-full max-w-xl lg:max-w-none"
+              >
+                <Link
+                  to={`/auditoriums/${venues[0]._id}`}
+                  className="group relative block overflow-hidden rounded-[1.75rem] border border-[var(--border-strong)] bg-[var(--surface-subtle)] shadow-[var(--shadow-lg)]"
+                  aria-label={`View ${venues[0].name}`}
+                >
+                  <VenueImage
+                    src={Array.isArray(venues[0].images) ? venues[0].images[0] : null}
+                    alt={venues[0].name}
+                    aspect="aspect-[16/10] lg:aspect-[1.18/1]"
+                    priority
+                    className="transition-transform duration-700 group-hover:scale-[1.035]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/5 to-transparent" aria-hidden="true" />
+                  <div className="absolute left-4 top-4 rounded-full border border-white/20 bg-slate-950/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md sm:left-5 sm:top-5">
+                    Featured venue
+                  </div>
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5 text-white sm:p-6">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-white/70">Campus auditorium</p>
+                      <h2 className="mt-1 truncate text-xl font-bold tracking-tight sm:text-2xl">{venues[0].name}</h2>
+                      <p className="mt-1 text-sm text-white/80">{Number(venues[0].capacity || 0).toLocaleString('en-IN')} seats · {formatCurrency(venues[0].basePrice)}/hr</p>
+                    </div>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 backdrop-blur-sm transition-transform group-hover:translate-x-0.5">
+                      <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
+            )}
             </div>
 
             {/* Primary Task Above the Fold: Elevated Slot Checker Bar */}
@@ -247,7 +287,7 @@ export default function HomePage() {
               variants={heroItemVariants(0.12, prefersReducedMotion)}
               initial="hidden"
               animate="visible"
-              className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] p-2 shadow-[var(--shadow-md)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5"
+              className="mx-auto mt-10 max-w-5xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] p-2 shadow-[var(--shadow-md)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5"
             >
               <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center">
                 <div className="min-h-14 rounded-xl bg-[var(--surface-elevated)] px-2 py-1 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-5 md:rounded-r-none md:ring-0 md:border-r md:border-[var(--border-subtle)] md:bg-transparent md:hover:bg-[var(--surface-elevated)]/70">
