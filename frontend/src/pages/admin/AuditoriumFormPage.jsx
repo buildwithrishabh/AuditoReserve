@@ -261,8 +261,8 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
             </div>
           )}
 
-          <div className="space-y-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 sm:p-6">
-            <h2 className="font-sans-ui text-sm font-semibold text-[var(--ink-primary)]">
+          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-xs)] sm:p-6">
+            <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
               Basic details
             </h2>
 
@@ -331,8 +331,8 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
           </div>
 
           {/* Amenities */}
-          <div className="space-y-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 sm:p-6">
-            <h2 className="font-sans-ui text-sm font-semibold text-[var(--ink-primary)]">
+          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-xs)] sm:p-6">
+            <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
               Amenities & equipment
             </h2>
 
@@ -378,27 +378,35 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <p className="text-xs text-[var(--ink-tertiary)]">Quick add:</p>
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-[var(--ink-tertiary)]">Quick add:</p>
               <div className="flex flex-wrap gap-1.5">
-                {SUGGESTED_AMENITIES.filter((s) => !amenities.includes(s)).map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => addAmenity(preset)}
-                    className="rounded border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2 py-0.5 text-xs text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
-                  >
-                    + {preset}
-                  </button>
-                ))}
+                {SUGGESTED_AMENITIES.map((preset) => {
+                  const selected = amenities.some((a) => a.toLowerCase() === preset.toLowerCase());
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => (selected ? removeAmenity(amenities.find((a) => a.toLowerCase() === preset.toLowerCase())) : addAmenity(preset))}
+                      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 ${
+                        selected
+                          ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-white shadow-xs hover:bg-[var(--accent-primary-hover)]'
+                          : 'border-[var(--border-subtle)] bg-[var(--surface-canvas)] text-[var(--ink-secondary)] hover:border-[var(--accent-primary-border)] hover:bg-[var(--accent-primary-subtle)] hover:text-[var(--accent-primary)]'
+                      }`}
+                    >
+                      {selected ? '✓ ' : '+ '}
+                      {preset}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Images */}
-          <div className="space-y-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 sm:p-6">
+          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-xs)] sm:p-6">
             <div className="flex items-center justify-between">
-              <h2 className="font-sans-ui text-sm font-semibold text-[var(--ink-primary)]">
+              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
                 Venue photographs
               </h2>
               <span className="font-mono-num text-xs text-[var(--ink-tertiary)]">
@@ -413,7 +421,7 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
                 </p>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                   {existingImages.map((url, idx) => (
-                    <div key={url + idx} className="overflow-hidden rounded-md border border-[var(--border-subtle)]">
+                    <div key={url + idx} className="overflow-hidden rounded-lg border border-[var(--border-subtle)]">
                       <VenueImage src={url} alt={`Existing image ${idx + 1}`} aspect="aspect-[4/3]" />
                     </div>
                   ))}
@@ -421,9 +429,9 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
               </div>
             )}
 
-            <label className="flex cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 py-7 text-center transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary-subtle)]/30">
-              <Upload className="h-6 w-6 text-[var(--ink-tertiary)]" aria-hidden="true" />
-              <span className="mt-2 text-sm font-medium text-[var(--ink-primary)]">
+            <label className="group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-canvas)] px-4 py-8 text-center transition-all duration-150 hover:border-indigo-500 hover:bg-[var(--accent-primary-subtle)]/30 hover:ring-2 hover:ring-indigo-500/20">
+              <Upload className="h-6 w-6 text-[var(--ink-tertiary)] transition-colors group-hover:text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
+              <span className="mt-2 text-sm font-semibold text-[var(--ink-primary)]">
                 Click to select images
               </span>
               <span className="mt-0.5 text-xs text-[var(--ink-tertiary)]">
@@ -488,7 +496,7 @@ export default function AuditoriumFormPage({ mode = 'create' }) {
             <p className="text-xs font-medium text-[var(--ink-secondary)]">
               Live listing preview
             </p>
-            <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-sm)]">
               <VenueImage src={previewImageUrl} alt={name || 'Venue preview'} aspect="aspect-[16/10]" />
               <div className="p-5">
                 <div className="flex items-start justify-between gap-3">

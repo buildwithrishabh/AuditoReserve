@@ -85,22 +85,22 @@ export default function Modal({
       aria-describedby={description ? descriptionId : undefined}
     >
       <div
-        className="fixed inset-0 bg-[var(--overlay-backdrop)] backdrop-blur-[2px]"
+        className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm transition-opacity dark:bg-slate-950/70"
         onClick={onClose}
         aria-hidden="true"
       />
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`animate-fade-in relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-lg)] focus:outline-none ${maxWidth}`}
+        className={`animate-fade-in relative z-10 flex max-h-[90vh] w-full max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-lg)] focus:outline-none sm:w-full ${maxWidth}`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[var(--ink-primary)]">
+            <h2 id={titleId} className="break-words text-lg font-semibold tracking-tight text-[var(--ink-primary)]">
               {title}
             </h2>
             {description && (
-              <p id={descriptionId} className="mt-0.5 text-sm text-[var(--ink-secondary)]">
+              <p id={descriptionId} className="mt-0.5 break-words text-sm text-[var(--ink-secondary)]">
                 {description}
               </p>
             )}
@@ -111,14 +111,14 @@ export default function Modal({
             className="shrink-0 rounded-lg p-1.5 text-[var(--ink-tertiary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
             aria-label="Close dialog"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-5 break-words sm:px-6">{children}</div>
 
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-subtle)] bg-[var(--surface-canvas)]/60 px-6 py-3.5">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border-subtle)] bg-[var(--surface-canvas)]/60 px-5 py-3.5 sm:px-6">
             {footer}
           </div>
         )}

@@ -14,6 +14,9 @@ import {
   BadgeCheck,
   ArrowRight,
   Building2,
+  Send,
+  CreditCard,
+  FileDown,
 } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage, formatCurrency, toDateKey } from '../../utils/formatters';
@@ -60,6 +63,33 @@ const VALUE_PROPS = [
     description: 'Transparent hourly rates, seating capacity, and installed equipment.',
     icon: BadgeCheck,
     tone: 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]',
+  },
+];
+
+const HOW_IT_WORKS_STEPS = [
+  {
+    step: '01',
+    title: 'Pick a venue & slot',
+    description: 'Check real-time availability on the hall’s live calendar.',
+    icon: CalendarDays,
+  },
+  {
+    step: '02',
+    title: 'Submit request',
+    description: 'Share event details and purpose for admin review.',
+    icon: Send,
+  },
+  {
+    step: '03',
+    title: 'Pay within 12 hrs',
+    description: 'Once approved, confirm your slot via secure online payment.',
+    icon: CreditCard,
+  },
+  {
+    step: '04',
+    title: 'Get PDF receipt',
+    description: 'Download your verified booking voucher instantly.',
+    icon: FileDown,
   },
 ];
 
@@ -133,7 +163,6 @@ export default function HomePage() {
   };
 
   const leadVenue = venues.find((v) => Array.isArray(v.images) && v.images[0]) || venues[0] || null;
-  const exploreVenues = venues.slice(0, 6);
   const featuredVenues = venues.slice(0, 6);
   const workspacePath = isAdmin ? '/admin/dashboard' : '/student/dashboard';
 
@@ -191,20 +220,34 @@ export default function HomePage() {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-7 flex flex-wrap items-center gap-3"
+                className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
               >
-                <Link to="/auditoriums">
-                  <Button variant="primary" size="lg" className="rounded-xl shadow-[var(--shadow-sm)]">
+                <Link to="/auditoriums" className="w-full sm:w-auto">
+                  <Button variant="primary" size="lg" className="w-full rounded-xl shadow-[var(--shadow-sm)] sm:w-auto">
                     Discover halls
                   </Button>
                 </Link>
-                <Link
-                  to={isAuthenticated ? workspacePath : '/how-it-works'}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)]"
-                >
-                  {isAuthenticated ? 'Open dashboard' : 'How it works'}
-                  <ArrowRight className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    to={workspacePath}
+                    className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] sm:w-auto sm:justify-start"
+                  >
+                    Open dashboard
+                    <ArrowRight className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <a
+                    href="#how-it-works"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-[var(--ink-primary)] transition-colors hover:bg-[var(--surface-subtle)] sm:w-auto sm:justify-start"
+                  >
+                    How it works
+                    <ArrowRight className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
+                  </a>
+                )}
               </motion.div>
             </div>
 
@@ -364,52 +407,61 @@ export default function HomePage() {
         </div>
       </motion.section>
 
-      {/* Explore Campus Halls (Gracefully Centered for 1–6 Venues) */}
-      {!loading && exploreVenues.length > 0 && (
-        <motion.section
-          variants={sectionReveal}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8"
-        >
-          <div className="text-center">
+      {/* Compact 4-Step How It Works Section */}
+      <motion.section
+        id="how-it-works"
+        variants={sectionReveal}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.15 }}
+        className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-14 sm:px-6 lg:px-8"
+      >
+        <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
             <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              Explore campus halls
+              How it works
             </h2>
-            <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-              Jump straight to any auditorium&apos;s photo gallery, amenities, and live schedule.
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+              Four simple steps from checking a calendar to downloading your verified voucher.
             </p>
           </div>
+        </div>
 
-          <div className="mt-8 flex flex-wrap items-start justify-center gap-6 sm:gap-8">
-            {exploreVenues.map((venue) => (
-              <Link
-                key={venue._id}
-                to={`/auditoriums/${venue._id}`}
-                className="group flex w-36 flex-col items-center text-center"
+        <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {HOW_IT_WORKS_STEPS.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.step}
+                className="relative flex flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 shadow-[var(--shadow-xs)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary-border)] hover:shadow-[var(--shadow-sm)]"
               >
-                <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-[var(--border-strong)] bg-[var(--surface-elevated)] p-1 shadow-[var(--shadow-xs)] transition-all duration-200 group-hover:scale-105 group-hover:border-[var(--accent-primary)] group-hover:shadow-[var(--shadow-md)]">
-                  <div className="h-full w-full overflow-hidden rounded-full">
-                    <VenueImage
-                      src={Array.isArray(venue.images) ? venue.images[0] : null}
-                      alt={venue.name}
-                      aspect="aspect-square"
-                      className="h-full w-full transition-transform duration-300 group-hover:scale-110"
-                    />
-                  </div>
+                {/* Connecting dashed line on desktop between cards */}
+                {idx < HOW_IT_WORKS_STEPS.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none hidden lg:block lg:absolute lg:-right-4 lg:top-8 lg:w-4 lg:border-t lg:border-dashed lg:border-[var(--border-strong)]"
+                  />
+                )}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-num inline-flex items-center rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent-primary)]">
+                    {item.step}
+                  </span>
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-subtle)] text-[var(--accent-primary)]"
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-4 w-4" strokeWidth={1.75} />
+                  </span>
                 </div>
-                <p className="mt-3 line-clamp-1 text-sm font-bold text-[var(--ink-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
-                  {venue.name}
+                <h3 className="mt-3 text-sm font-bold text-[var(--ink-primary)]">{item.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  {item.description}
                 </p>
-                <p className="font-mono-num mt-0.5 text-xs text-[var(--ink-tertiary)]">
-                  {Number(venue.capacity || 0).toLocaleString('en-IN')} seats
-                </p>
-              </Link>
-            ))}
-          </div>
-        </motion.section>
-      )}
+              </div>
+            );
+          })}
+        </div>
+      </motion.section>
 
       {/* Featured Auditoriums */}
       <motion.section

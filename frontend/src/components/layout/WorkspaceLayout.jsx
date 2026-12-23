@@ -11,7 +11,6 @@ import {
   Menu,
   X,
   ChevronLeft,
-  ChevronRight,
   ClipboardList,
   PlusCircle,
 } from 'lucide-react';
@@ -168,7 +167,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
                     )}
 
                     <span className="relative z-10 shrink-0">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.85} aria-hidden="true" />
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
                       {item.showBadge && unreadCount > 0 && isNarrow && (
                         <span
                           className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-[var(--accent-primary)] ring-2 ring-[var(--surface-elevated)]"
@@ -225,7 +224,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
               isNarrow ? 'justify-center px-0' : ''
             }`}
           >
-            <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.85} aria-hidden="true" />
+            <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             {!isNarrow && <span>Sign out</span>}
           </button>
         </div>
@@ -255,13 +254,13 @@ export default function WorkspaceLayout({ role = 'student' }) {
           onClick={() => setCollapsed((prev) => !prev)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="absolute -right-3 top-5 z-40 inline-flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] shadow-[var(--shadow-sm)] transition-all hover:scale-105 hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          className="absolute -right-3.5 top-5 z-40 inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition-all duration-200 hover:scale-105 hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
         >
-          {collapsed ? (
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
+          <ChevronLeft
+            className={`h-4 w-4 transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`}
+            strokeWidth={2}
+            aria-hidden="true"
+          />
         </button>
       </aside>
 
@@ -325,7 +324,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
               className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] text-[var(--ink-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]"
               aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`}
             >
-              <Bell className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
+              <Bell className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               {unreadCount > 0 && (
                 <span className="font-mono-num absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--accent-primary)] px-1 text-[10px] font-bold text-white ring-2 ring-[var(--surface-elevated)]">
                   {unreadCount > 9 ? '9+' : unreadCount}
@@ -336,7 +335,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
           </div>
         </header>
 
-        <main id="workspace-main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main id="workspace-main" className="mx-auto w-full max-w-6xl flex-1 overflow-x-clip px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <Outlet />
         </main>
       </div>

@@ -6,6 +6,8 @@ import {
   XCircle,
   Receipt,
   ClipboardList,
+  Filter,
+  Building2,
 } from 'lucide-react';
 import { auditoriumApi, bookingApi } from '../../api/endpoints';
 import { useToast } from '../../context/ToastContext';
@@ -23,6 +25,7 @@ import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import PageHeader from '../../components/ui/PageHeader';
 import Pagination from '../../components/ui/Pagination';
+import CustomDropdown from '../../components/ui/CustomDropdown';
 import { EmptyState, ErrorState, TableSkeleton } from '../../components/ui/Feedback';
 import ReceiptModal from '../../components/bookings/ReceiptModal';
 
@@ -86,6 +89,18 @@ export default function AdminBookingsPage() {
     setSearchParams(next, { replace: true });
   };
 
+  const auditoriumOptions = useMemo(
+    () => [
+      { value: '', label: 'All auditoriums' },
+      ...venues.map((v) => ({
+        value: v._id,
+        label: v.name,
+        description: `${Number(v.capacity || 0).toLocaleString('en-IN')} seats`,
+      })),
+    ],
+    [venues]
+  );
+
   const visibleBookings = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return bookings;
@@ -128,11 +143,12 @@ export default function AdminBookingsPage() {
         description="Review pending requests, inspect details, approve slots to trigger 12-hour payment holds, or decline requests."
       />
 
-      {/* Filter Bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 sm:grid-cols-12">
+      {/* Filter Bar with Custom Animated Dropdowns */}
+      <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-xs)] sm:grid-cols-12">
         <div className="relative sm:col-span-5">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-tertiary)]"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           <input
@@ -141,40 +157,32 @@ export default function AdminBookingsPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search student, email, venue, or ref..."
             aria-label="Search bookings"
-            className="h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-9 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/20"
+            className="h-10 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] pl-10 pr-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
         <div className="sm:col-span-3">
-          <select
+          <CustomDropdown
             value={statusFilter}
-            onChange={(e) => handleStatusFilterChange(e.target.value)}
-            aria-label="Filter by status"
-            className="h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none"
-          >
-            {STATUS_FILTERS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+            options={STATUS_FILTERS}
+            onChange={handleStatusFilterChange}
+            icon={Filter}
+            menuAlign="right"
+            buttonClassName="rounded-xl bg-[var(--surface-canvas)]"
+          />
         </div>
         <div className="sm:col-span-4">
-          <select
+          <CustomDropdown
             value={auditoriumFilter}
-            onChange={(e) => {
-              setAuditoriumFilter(e.target.value);
+            options={auditoriumOptions}
+            onChange={(val) => {
+              setAuditoriumFilter(val);
               setPage(1);
             }}
-            aria-label="Filter by auditorium"
-            className="h-10 w-full rounded-md border border-[var(--border-strong)] bg-[var(--surface-canvas)] px-3 text-sm text-[var(--ink-primary)] focus:border-[var(--border-focus)] focus:outline-none"
-          >
-            <option value="">All auditoriums</option>
-            {venues.map((v) => (
-              <option key={v._id} value={v._id}>
-                {v.name}
-              </option>
-            ))}
-          </select>
+            icon={Building2}
+            placeholder="All auditoriums"
+            menuAlign="right"
+            buttonClassName="rounded-xl bg-[var(--surface-canvas)]"
+          />
         </div>
       </div>
 
@@ -190,7 +198,7 @@ export default function AdminBookingsPage() {
           description="No reservations match the selected status, venue, or search filter."
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+        <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]">
           <div className="hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)]/60 text-xs font-medium text-[var(--ink-secondary)]">
@@ -289,11 +297,11 @@ export default function AdminBookingsPage() {
             {visibleBookings.map((booking) => (
               <div key={booking._id} className="space-y-3 p-4">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="font-medium text-[var(--ink-primary)]">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-[var(--ink-primary)]">
                       {booking.auditorium?.name || 'Auditorium'}
                     </p>
-                    <p className="text-xs text-[var(--ink-secondary)]">
+                    <p className="break-words text-xs text-[var(--ink-secondary)]">
                       {booking.user?.name} · {shortBookingRef(booking._id)}
                     </p>
                   </div>
@@ -303,7 +311,7 @@ export default function AdminBookingsPage() {
                   {formatDate(booking.bookingDate)} · {formatTime12h(booking.startTime)}–{formatTime12h(booking.endTime)} ·{' '}
                   <strong className="text-[var(--ink-primary)]">{formatCurrency(booking.totalPrice)}</strong>
                 </p>
-                <p className="line-clamp-2 text-xs text-[var(--ink-secondary)]">{booking.purpose}</p>
+                <p className="line-clamp-2 break-words [overflow-wrap:anywhere] text-xs text-[var(--ink-secondary)]">{booking.purpose}</p>
                 <div className="flex flex-wrap gap-2">
                   {booking.status === 'pending' && (
                     <>

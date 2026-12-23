@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
             <strong className="font-medium text-[var(--ink-primary)]">{email}</strong>. The link expires in 10 minutes.
           </p>
           <Link to="/login">
-            <Button variant="primary" className="w-full">
+            <Button variant="primary" size="lg" className="w-full rounded-xl">
               Return to sign in
             </Button>
           </Link>
@@ -62,9 +62,9 @@ export default function ForgotPasswordPage() {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-md border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-3 text-sm text-[var(--status-cancelled-ink)]"
+              className="flex items-start gap-2 rounded-xl border border-[var(--status-cancelled-border)] bg-[var(--status-cancelled-bg)] px-3.5 py-3 text-sm text-[var(--status-cancelled-ink)]"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
               setError('');
             }}
           />
-          <Button type="submit" variant="primary" size="lg" className="w-full" loading={submitting}>
+          <Button type="submit" variant="primary" size="lg" className="w-full rounded-xl shadow-[var(--shadow-sm)]" loading={submitting}>
             Send reset link
           </Button>
         </form>

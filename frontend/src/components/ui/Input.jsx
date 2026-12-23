@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 const baseFieldClass =
-  'w-full rounded-lg border bg-[var(--surface-elevated)] text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-colors duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--border-focus)]/18 disabled:opacity-60 disabled:bg-[var(--surface-subtle)]';
+  'w-full rounded-lg border bg-[var(--surface-elevated)] text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:opacity-60 disabled:bg-[var(--surface-subtle)]';
 
 export function FieldWrapper({ id, label, required, error, helper, className = '', children }) {
   return (

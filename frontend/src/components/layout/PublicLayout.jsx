@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
 import BrandMark from '../ui/BrandMark';
@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 
 const NAV_LINKS = [
   { to: '/auditoriums', label: 'Auditoriums' },
-  { to: '/how-it-works', label: 'How it works' },
+  { to: '/#how-it-works', label: 'How it works', hash: 'how-it-works' },
 ];
 
 export default function PublicLayout() {
@@ -25,6 +25,30 @@ export default function PublicLayout() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  // Scroll smoothly when arriving with a hash (e.g. /#how-it-works)
+  useEffect(() => {
+    if (location.pathname === '/' && location.hash === '#how-it-works') {
+      const timer = window.setTimeout(() => {
+        document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+      return () => window.clearTimeout(timer);
+    }
+  }, [location.pathname, location.hash]);
+
+  const handleNavClick = (e, item) => {
+    if (item.hash) {
+      e.preventDefault();
+      setMobileOpen(false);
+      if (location.pathname === '/') {
+        document.getElementById(item.hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        navigate(`/#${item.hash}`);
+      }
+    } else {
+      setMobileOpen(false);
+    }
+  };
 
   const workspacePath = isAdmin ? '/admin/dashboard' : '/student/dashboard';
 
@@ -57,11 +81,14 @@ export default function PublicLayout() {
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
             {NAV_LINKS.map((item) => {
-              const isActive = location.pathname.startsWith(item.to);
+              const isActive = item.hash
+                ? location.pathname === '/' && location.hash === `#${item.hash}`
+                : location.pathname.startsWith(item.to);
               return (
-                <NavLink
+                <Link
                   key={item.to}
                   to={item.to}
+                  onClick={(e) => handleNavClick(e, item)}
                   className={`relative rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     isActive
                       ? 'text-[var(--accent-primary)]'
@@ -76,7 +103,7 @@ export default function PublicLayout() {
                     />
                   )}
                   {item.label}
-                </NavLink>
+                </Link>
               );
             })}
           </nav>
@@ -129,22 +156,25 @@ export default function PublicLayout() {
         {mobileOpen && (
           <div className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-4 md:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
-              {NAV_LINKS.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `rounded-xl px-3 py-2.5 text-sm font-semibold ${
+              {NAV_LINKS.map((item) => {
+                const isActive = item.hash
+                  ? location.pathname === '/' && location.hash === `#${item.hash}`
+                  : location.pathname.startsWith(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={(e) => handleNavClick(e, item)}
+                    className={`rounded-xl px-3 py-2.5 text-sm font-semibold ${
                       isActive
                         ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)]'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)]'
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
             <div className="mt-4 flex flex-col gap-2 border-t border-[var(--border-subtle)] pt-4">
               {isAuthenticated ? (
@@ -180,7 +210,7 @@ export default function PublicLayout() {
         )}
       </header>
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="flex-1 overflow-x-clip">
         <Outlet />
       </main>
 

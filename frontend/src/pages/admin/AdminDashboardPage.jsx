@@ -137,10 +137,10 @@ export default function AdminDashboardPage() {
 
       {/* Operations KPI Strip */}
       <div>
-        <dl className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] min-[480px]:grid-cols-2 min-[480px]:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <dl className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] min-[480px]:grid-cols-2 min-[480px]:divide-y-0 lg:grid-cols-4 lg:divide-x">
           <div className="p-4 sm:p-5">
             <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-              <ClipboardList className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <ClipboardList className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
               Pending review
             </dt>
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
@@ -151,7 +151,7 @@ export default function AdminDashboardPage() {
 
           <div className="border-t border-[var(--border-subtle)] p-4 min-[480px]:border-l min-[480px]:border-t-0 sm:p-5">
             <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-              <Clock className="h-3.5 w-3.5 text-[var(--status-approved-ink)]" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 text-[var(--status-approved-ink)]" strokeWidth={1.75} aria-hidden="true" />
               Awaiting payment
             </dt>
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--status-approved-ink)]">
@@ -162,7 +162,7 @@ export default function AdminDashboardPage() {
 
           <div className="border-t border-[var(--border-subtle)] p-4 lg:border-t-0 sm:p-5">
             <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-              <IndianRupee className="h-3.5 w-3.5 text-[var(--status-confirmed-ink)]" aria-hidden="true" />
+              <IndianRupee className="h-3.5 w-3.5 text-[var(--status-confirmed-ink)]" strokeWidth={1.75} aria-hidden="true" />
               Confirmed value
             </dt>
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
@@ -175,7 +175,7 @@ export default function AdminDashboardPage() {
 
           <div className="border-t border-[var(--border-subtle)] p-4 min-[480px]:border-l lg:border-t-0 sm:p-5">
             <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-              <Building2 className="h-3.5 w-3.5 text-[var(--accent-secondary)]" aria-hidden="true" />
+              <Building2 className="h-3.5 w-3.5 text-[var(--accent-secondary)]" strokeWidth={1.75} aria-hidden="true" />
               Active venues
             </dt>
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
@@ -219,7 +219,7 @@ export default function AdminDashboardPage() {
                 description="No booking requests are waiting for review right now."
               />
             ) : (
-              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]">
                 {pendingQueue.map((booking) => (
                   <li key={booking._id} className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-3">
@@ -290,7 +290,7 @@ export default function AdminDashboardPage() {
                 description="Confirmed bookings for today and future dates will appear here."
               />
             ) : (
-              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+              <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]">
                 {upcomingConfirmed.map((booking) => (
                   <li key={booking._id} className="space-y-1 p-4">
                     <div className="flex items-center justify-between gap-2">

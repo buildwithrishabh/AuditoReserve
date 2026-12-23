@@ -1,42 +1,42 @@
 // ============================================================================
-// AuditoReserve — Institutional Email Templates
-// Styled to match the AuditoReserve Obsidian & Electric Blue Frontend Design System
+// AuditoReserve — Transactional HTML Email Templates
+// Modern SaaS Aesthetic: #F8F9FC outer canvas, 560px white card, Indigo #4F46E5
+// Inline CSS for reliable Gmail & Outlook rendering
 // ============================================================================
 
 function emailLayout({
   badge,
-  badgeType = "success", // success | warning | danger | info
+  badgeType = "indigo", // emerald | amber | indigo | rose
   heading,
   body,
   link,
   linkText,
   subtext,
 }) {
-  // Semantic badge color themes matching frontend UI tokens
   const badgeStyles = {
-    success: {
-      bg: "#ecfdf5",
-      border: "#a7f3d0",
+    emerald: {
+      bg: "#ECFDF5",
+      border: "#A7F3D0",
       color: "#047857",
     },
-    warning: {
-      bg: "#fffbeb",
-      border: "#fde68a",
-      color: "#b45309",
+    amber: {
+      bg: "#FFFBEB",
+      border: "#FDE68A",
+      color: "#B45309",
     },
-    danger: {
-      bg: "#fef2f2",
-      border: "#fecaca",
-      color: "#dc2626",
+    indigo: {
+      bg: "#EEF2FF",
+      border: "#C7D2FE",
+      color: "#4F46E5",
     },
-    info: {
-      bg: "#eff6ff",
-      border: "#bfdbfe",
-      color: "#2563eb",
+    rose: {
+      bg: "#FFF1F2",
+      border: "#FECDD3",
+      color: "#BE123C",
     },
   };
 
-  const badgeStyle = badgeStyles[badgeType] || badgeStyles.success;
+  const badgeStyle = badgeStyles[badgeType] || badgeStyles.indigo;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -48,254 +48,122 @@ function emailLayout({
     body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
     table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
     img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
-    @media only screen and (max-width: 620px) {
-      .email-container { width: 100% !important; padding: 10px !important; }
-      .email-card { border-radius: 8px !important; }
-      .email-card-body { padding: 24px 20px !important; }
-      .email-card-header { padding: 18px 20px !important; }
-      .email-card-footer { padding: 20px 20px !important; }
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; }
+      .email-body { padding: 24px 20px !important; }
+      .email-header { padding: 20px !important; }
+      .email-footer { padding: 18px 20px !important; }
     }
   </style>
 </head>
-
-<body style="
-  margin: 0;
-  padding: 0;
-  background-color: #f8fafc;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  color: #0f172a;
-  -webkit-font-smoothing: antialiased;
-">
-
-  <!-- Top Accent Bar -->
-  <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #2563eb; height: 4px;">
-    <tr><td style="height: 4px; font-size: 1px; line-height: 1px;">&nbsp;</td></tr>
-  </table>
-
-  <!-- Outer background table -->
-  <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #f8fafc; margin: 0; padding: 32px 16px;">
+<body style="margin: 0; padding: 0; background-color: #F8F9FC; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #0F172A; -webkit-font-smoothing: antialiased;">
+  <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #F8F9FC; margin: 0; padding: 32px 16px;">
     <tr>
       <td align="center" valign="top">
 
-        <!-- Centered Container Card -->
-        <table class="email-container" width="100%" border="0" cellpadding="0" cellspacing="0" style="
-          max-width: 580px;
-          background-color: #ffffff;
-          border: 1px solid #e2e8f0;
-          border-radius: 12px;
-          overflow: hidden;
-          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-        ">
+        <!-- Centered 560px White Card -->
+        <table class="email-container" width="560" border="0" cellpadding="0" cellspacing="0" style="max-width: 560px; width: 100%; background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden;">
 
-          <!-- Brand Header Bar -->
+          <!-- Indigo Top Accent Bar -->
           <tr>
-            <td class="email-card-header" style="
-              padding: 22px 32px;
-              border-bottom: 1px solid #e2e8f0;
-              background-color: #ffffff;
-            ">
+            <td style="background-color: #4F46E5; height: 4px; font-size: 1px; line-height: 1px;">&nbsp;</td>
+          </tr>
+
+          <!-- AuditoReserve Header -->
+          <tr>
+            <td class="email-header" style="padding: 20px 28px; border-bottom: 1px solid #E2E8F0; background-color: #FFFFFF;">
               <table border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td style="vertical-align: middle;">
                     <table border="0" cellpadding="0" cellspacing="0">
                       <tr>
-                        <!-- Electric Blue Brand Icon Box -->
-                        <td style="
-                          width: 36px;
-                          height: 36px;
-                          background-color: #2563eb;
-                          border-radius: 8px;
-                          text-align: center;
-                          vertical-align: middle;
-                          color: #ffffff;
-                          font-weight: 800;
-                          font-size: 15px;
-                          letter-spacing: -0.5px;
-                        ">
+                        <td style="width: 30px; height: 30px; background-color: #4F46E5; border-radius: 999px; text-align: center; vertical-align: middle; color: #FFFFFF; font-weight: 800; font-size: 12px; letter-spacing: -0.02em;">
                           AR
                         </td>
-                        <!-- Brand Name & University Tag -->
-                        <td style="padding-left: 12px; vertical-align: middle;">
-                          <div style="font-size: 17px; font-weight: 700; color: #0f172a; line-height: 1.2;">
-                            Audito<span style="color: #2563eb;">Reserve</span>
-                          </div>
-                          <div style="font-size: 10.5px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1.2; margin-top: 1px;">
-                            Campus Facilities & Venue Management
-                          </div>
+                        <td style="padding-left: 10px; vertical-align: middle;">
+                          <span style="font-size: 16px; font-weight: 700; color: #0F172A; letter-spacing: -0.02em;">Audito<span style="color: #4F46E5;">Reserve</span></span>
                         </td>
                       </tr>
                     </table>
                   </td>
-                  <td align="right" style="vertical-align: middle;">
-                    <span style="
-                      display: inline-block;
-                      background-color: #eff6ff;
-                      border: 1px solid #bfdbfe;
-                      color: #2563eb;
-                      font-size: 10px;
-                      font-weight: 700;
-                      text-transform: uppercase;
-                      letter-spacing: 0.05em;
-                      padding: 3px 8px;
-                      border-radius: 4px;
-                    ">
-                      Official Notification
+                  ${
+                    badge
+                      ? `<td align="right" style="vertical-align: middle;">
+                    <span style="display: inline-block; background-color: ${badgeStyle.bg}; border: 1px solid ${badgeStyle.border}; color: ${badgeStyle.color}; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 999px;">
+                      ${badge}
                     </span>
-                  </td>
+                  </td>`
+                      : ""
+                  }
                 </tr>
               </table>
             </td>
           </tr>
 
-          <!-- Main Content Body -->
+          <!-- Body -->
           <tr>
-            <td class="email-card-body" style="padding: 36px 32px 32px;">
-
-              ${
-                badge
-                  ? `
-              <!-- Eyebrow Status Badge -->
-              <table border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 18px;">
-                <tr>
-                  <td style="
-                    background-color: ${badgeStyle.bg};
-                    border: 1px solid ${badgeStyle.border};
-                    color: ${badgeStyle.color};
-                    font-size: 11px;
-                    font-weight: 700;
-                    text-transform: uppercase;
-                    letter-spacing: 0.05em;
-                    padding: 4px 10px;
-                    border-radius: 4px;
-                  ">
-                    ${badge}
-                  </td>
-                </tr>
-              </table>
-              `
-                  : ""
-              }
-
-              <!-- Heading -->
-              <h1 style="
-                margin: 0 0 18px 0;
-                font-size: 23px;
-                line-height: 1.3;
-                font-weight: 700;
-                color: #0f172a;
-                letter-spacing: -0.02em;
-              ">
+            <td class="email-body" style="padding: 28px 28px 26px;">
+              <h1 style="margin: 0 0 14px 0; font-size: 20px; line-height: 1.3; font-weight: 700; color: #0F172A; letter-spacing: -0.02em;">
                 ${heading}
               </h1>
 
-              <!-- Email Body HTML -->
-              <div style="
-                font-size: 14.5px;
-                line-height: 1.65;
-                color: #334155;
-              ">
+              <div style="font-size: 14px; line-height: 1.65; color: #334155;">
                 ${body}
               </div>
 
               ${
                 link && linkText
                   ? `
-              <!-- Primary CTA Action Button (Electric Blue) -->
-              <table border="0" cellpadding="0" cellspacing="0" style="margin-top: 28px; margin-bottom: 8px;">
+              <table width="100%" border="0" cellpadding="0" cellspacing="0" style="margin-top: 24px;">
                 <tr>
-                  <td align="center" style="
-                    background-color: #2563eb;
-                    border: 1px solid #1d4ed8;
-                    border-radius: 6px;
-                  ">
-                    <a href="${link}" target="_blank" style="
-                      display: inline-block;
-                      padding: 12px 26px;
-                      font-size: 14px;
-                      font-weight: 600;
-                      color: #ffffff;
-                      text-decoration: none;
-                      letter-spacing: -0.01em;
-                    ">
-                      ${linkText} →
+                  <td align="center">
+                    <a href="${link}" target="_blank" style="display: inline-block; width: 100%; max-width: 100%; box-sizing: border-box; text-align: center; background-color: #4F46E5; border-radius: 8px; padding: 12px 24px; font-size: 14px; font-weight: 600; color: #FFFFFF; text-decoration: none;">
+                      ${linkText}
                     </a>
                   </td>
                 </tr>
               </table>
-
-              <!-- Fallback Direct URL -->
-              <p style="
-                margin: 20px 0 0 0;
-                font-size: 11.5px;
-                line-height: 1.5;
-                color: #64748b;
-                word-break: break-all;
-              ">
-                If the button above does not work, copy and paste this link into your browser:<br/>
-                <a href="${link}" style="color: #2563eb; text-decoration: underline;">${link}</a>
-              </p>
-              `
+              <p style="margin: 16px 0 0 0; font-size: 11.5px; line-height: 1.5; color: #64748B; word-break: break-all;">
+                Or copy this link into your browser:<br />
+                <a href="${link}" style="color: #4F46E5; text-decoration: underline;">${link}</a>
+              </p>`
                   : ""
               }
 
               ${
                 subtext
                   ? `
-              <div style="
-                margin-top: 24px;
-                padding-top: 20px;
-                border-top: 1px solid #f1f5f9;
-                font-size: 12px;
-                line-height: 1.6;
-                color: #64748b;
-              ">
+              <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid #F1F5F9; font-size: 12px; line-height: 1.6; color: #64748B;">
                 ${subtext}
-              </div>
-              `
+              </div>`
                   : ""
               }
-
             </td>
           </tr>
 
-          <!-- Institutional Footer -->
+          <!-- Minimal Muted Footer -->
           <tr>
-            <td class="email-card-footer" style="
-              padding: 24px 32px;
-              background-color: #f8fafc;
-              border-top: 1px solid #e2e8f0;
-              font-size: 11.5px;
-              line-height: 1.6;
-              color: #64748b;
-            ">
-              <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                <tr>
-                  <td>
-                    <strong style="color: #0f172a; font-size: 12px; display: block; margin-bottom: 4px;">
-                      Teerthanker Mahaveer University · Facilities & Infrastructure Management
-                    </strong>
-                    Central Administration Complex, University Campus<br/>
-                    Support Inquiries: <a href="mailto:facilities@tmu.ac.in" style="color: #2563eb; text-decoration: none;">facilities@tmu.ac.in</a> · Portal: <a href="${process.env.FRONTEND_URL || "https://auditoreserve.netlify.app"}" style="color: #2563eb; text-decoration: none;">AuditoReserve</a>
-                  </td>
-                </tr>
-                <tr>
-                  <td style="padding-top: 12px; font-size: 11px; color: #94a3b8;">
-                    This is an automated operational notice generated by AuditoReserve. Please do not reply directly to this email.
-                  </td>
-                </tr>
-              </table>
+            <td class="email-footer" style="padding: 18px 28px; background-color: #F8F9FC; border-top: 1px solid #E2E8F0; text-align: center; font-size: 11.5px; line-height: 1.6; color: #64748B;">
+              © 2026 AuditoReserve · Campus Facilities Management
             </td>
           </tr>
 
         </table>
-        <!-- /Centered Container Card -->
 
       </td>
     </tr>
   </table>
-
 </body>
 </html>`;
+}
+
+function summaryRow(label, value, { valueColor = "#0F172A", mono = false, last = false } = {}) {
+  const border = last ? "" : "border-bottom: 1px solid #E2E8F0;";
+  const font = mono ? "font-family: ui-monospace, Menlo, Consolas, monospace;" : "";
+  return `<tr>
+    <td style="padding: 10px 14px; ${border} font-size: 12.5px; color: #64748B;">${label}</td>
+    <td align="right" style="padding: 10px 14px; ${border} font-size: 13px; font-weight: 600; color: ${valueColor}; ${font}">${value}</td>
+  </tr>`;
 }
 
 // ============================================================================
@@ -311,33 +179,18 @@ exports.generateVerificationEmail = async (user, verificationToken) => {
       address: process.env.FROM_EMAIL,
     },
     to: user.email,
-    subject: `Verify your email address — AuditoReserve`,
-    text: `Hi ${user.name},\n\nThank you for creating an account with AuditoReserve. Please verify your university email address by visiting:\n${verificationLink}\n\nTeerthanker Mahaveer University · Facilities Management`,
+    subject: "Verify your email address — AuditoReserve",
+    text: `Hi ${user.name},\n\nThank you for creating an account with AuditoReserve. Please verify your university email address by visiting:\n${verificationLink}\n\n© 2026 AuditoReserve · Campus Facilities Management`,
     html: emailLayout({
-      badge: "Account Verification",
-      badgeType: "info",
-      heading: "Confirm your institutional email",
+      badge: "Verification",
+      badgeType: "indigo",
+      heading: "Confirm your university email",
       body: `
-        <p style="margin: 0 0 14px 0;">
-          Hi <strong style="color: #0f172a;">${user.name}</strong>,
-        </p>
-        <p style="margin: 0 0 14px 0;">
-          Welcome to <strong>AuditoReserve</strong>. To activate your access to campus auditorium bookings, scheduling slots, and official event requests, please confirm your university email address.
-        </p>
-        <div style="
-          background-color: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 6px;
-          padding: 12px 16px;
-          margin: 18px 0;
-          font-size: 13.5px;
-          color: #334155;
-        ">
-          Registered Email: <strong style="color: #0f172a;">${user.email}</strong>
-        </div>
-        <p style="margin: 0 0 6px 0;">
-          Click the button below to verify your account and get started:
-        </p>
+        <p style="margin: 0 0 12px 0;">Hi <strong style="color: #0F172A;">${user.name}</strong>,</p>
+        <p style="margin: 0 0 16px 0;">Welcome to <strong>AuditoReserve</strong>. Verify your institutional email address to start requesting campus auditoriums and tracking bookings.</p>
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #F8F9FC; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden;">
+          ${summaryRow("Account Email", user.email, { last: true })}
+        </table>
       `,
       link: verificationLink,
       linkText: "Verify Email Address",
@@ -355,37 +208,22 @@ exports.generateResetPasswordEmail = async (user, resetToken) => {
       address: process.env.FROM_EMAIL,
     },
     to: user.email,
-    subject: `Reset your password — AuditoReserve`,
-    text: `Hi ${user.name},\n\nWe received a request to reset the password for your AuditoReserve account. This link will expire in 10 minutes:\n${resetLink}\n\nIf you did not request this, please disregard this email.`,
+    subject: "Reset your password — AuditoReserve",
+    text: `Hi ${user.name},\n\nWe received a request to reset your AuditoReserve password. This link expires in 10 minutes:\n${resetLink}\n\nIf you did not request this, please ignore this email.`,
     html: emailLayout({
-      badge: "Security Alert",
-      badgeType: "warning",
-      heading: "Reset your account password",
+      badge: "Password Reset",
+      badgeType: "indigo",
+      heading: "Reset your password",
       body: `
-        <p style="margin: 0 0 14px 0;">
-          Hi <strong style="color: #0f172a;">${user.name}</strong>,
-        </p>
-        <p style="margin: 0 0 14px 0;">
-          We received a request to reset the password associated with your account (<strong style="color: #0f172a;">${user.email}</strong>).
-        </p>
-        <div style="
-          background-color: #fffbeb;
-          border: 1px solid #fde68a;
-          border-radius: 6px;
-          padding: 12px 16px;
-          margin: 18px 0;
-          font-size: 13px;
-          color: #92400e;
-        ">
-          <strong>Security Notice:</strong> This password reset link is valid for <strong>10 minutes</strong> only.
+        <p style="margin: 0 0 12px 0;">Hi <strong style="color: #0F172A;">${user.name}</strong>,</p>
+        <p style="margin: 0 0 16px 0;">We received a request to reset the password for <strong style="color: #0F172A;">${user.email}</strong>.</p>
+        <div style="background-color: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 12px 14px; font-size: 12.5px; color: #92400E;">
+          This reset link is valid for <strong>10 minutes</strong> only.
         </div>
-        <p style="margin: 0 0 6px 0;">
-          Click the button below to set a new password:
-        </p>
       `,
       link: resetLink,
       linkText: "Reset Password",
-      subtext: "If you did not request a password reset, your credentials may be compromised. Please notify campus IT administration immediately.",
+      subtext: "If you did not request a password reset, you can safely ignore this email.",
     }),
   };
 };
@@ -393,7 +231,7 @@ exports.generateResetPasswordEmail = async (user, resetToken) => {
 exports.bookingUpdatedEmail = async (user, bookingId, status) => {
   const bookingStatus = {
     pending: "Pending Review",
-    approved: "Approved",
+    approved: "12-Hour Payment Hold",
     confirmed: "Confirmed",
     cancelled: "Cancelled",
   };
@@ -403,10 +241,18 @@ exports.bookingUpdatedEmail = async (user, bookingId, status) => {
   const isCancelled = status === "cancelled";
   const isApproved = status === "approved";
 
-  let badgeType = "info";
-  if (isConfirmed) badgeType = "success";
-  if (isCancelled) badgeType = "danger";
-  if (isApproved) badgeType = "warning";
+  let badgeType = "indigo";
+  let statusColor = "#4F46E5";
+  if (isConfirmed) {
+    badgeType = "emerald";
+    statusColor = "#047857";
+  } else if (isApproved) {
+    badgeType = "amber";
+    statusColor = "#B45309";
+  } else if (isCancelled) {
+    badgeType = "rose";
+    statusColor = "#BE123C";
+  }
 
   const actionLink = isConfirmed
     ? `${process.env.FRONTEND_URL}/student/my-bookings?receipt=${bookingId}`
@@ -415,19 +261,21 @@ exports.bookingUpdatedEmail = async (user, bookingId, status) => {
     : `${process.env.FRONTEND_URL}/student/my-bookings`;
 
   const actionText = isConfirmed
-    ? "View & Download Receipt"
+    ? "View Booking & Receipt"
     : isApproved
-    ? "Complete Payment Now"
-    : "View My Reservations";
+    ? "Complete Payment"
+    : "View Booking";
 
-  let statusMessage = `Your reservation request has been updated to: <strong>${statusLabel}</strong>.`;
+  let statusMessage = `Your reservation request is currently <strong>${statusLabel}</strong>.`;
   if (isConfirmed) {
-    statusMessage = "Your payment has been successfully verified! Your auditorium booking is now <strong>officially confirmed</strong> on the campus schedule. You can download your official PDF receipt below.";
+    statusMessage = "Your payment has been verified and your booking is now <strong>confirmed</strong>. You can view and download your PDF receipt below.";
   } else if (isApproved) {
-    statusMessage = "Your booking request has been <strong>approved by campus facilities administration</strong>. Please complete the online payment before the deadline to lock your slot.";
+    statusMessage = "Your booking request has been <strong>approved</strong>. Please complete payment within 12 hours to confirm your slot.";
   } else if (isCancelled) {
-    statusMessage = "This reservation request has been <strong>cancelled</strong>. Any provisionally held slots have been released back to the general university schedule.";
+    statusMessage = "This booking request has been <strong>cancelled or expired</strong>. Any held slot has been released back to the campus calendar.";
   }
+
+  const shortRef = `#${String(bookingId).slice(-6).toUpperCase()}`;
 
   return {
     from: {
@@ -436,53 +284,29 @@ exports.bookingUpdatedEmail = async (user, bookingId, status) => {
     },
     to: user.email,
     subject: `Reservation ${statusLabel} — AuditoReserve`,
-    text: `Hi ${user.name},\n\nYour booking #${bookingId} has been updated to: ${statusLabel}.\n${statusMessage}\n\nView details: ${actionLink}`,
+    text: `Hi ${user.name},\n\nYour booking ${shortRef} (${bookingId}) has been updated to: ${statusLabel}.\n\nView details: ${actionLink}`,
     html: emailLayout({
-      badge: `Reservation ${statusLabel.toUpperCase()}`,
+      badge: statusLabel,
       badgeType,
-      heading: `Booking ${statusLabel}`,
+      heading: isConfirmed
+        ? "Payment confirmed & booked"
+        : isApproved
+        ? "Complete payment within 12 hours"
+        : isCancelled
+        ? "Booking cancelled or expired"
+        : "Booking request received",
       body: `
-        <p style="margin: 0 0 14px 0;">
-          Hi <strong style="color: #0f172a;">${user.name}</strong>,
-        </p>
-        <p style="margin: 0 0 18px 0;">
-          ${statusMessage}
-        </p>
-
-        <!-- Booking Overview Box -->
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="
-          background-color: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 8px;
-          margin-bottom: 20px;
-        ">
-          <tr>
-            <td style="padding: 14px 18px; border-bottom: 1px solid #e2e8f0;">
-              <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em; display: block;">
-                RESERVATION REFERENCE
-              </span>
-              <strong style="font-size: 14px; font-family: ui-monospace, Menlo, Consolas, monospace; color: #0f172a;">
-                #${bookingId}
-              </strong>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 14px 18px;">
-              <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #64748b; letter-spacing: 0.05em; display: block;">
-                UPDATED STATUS
-              </span>
-              <strong style="font-size: 14px; color: ${
-                isConfirmed ? "#047857" : isCancelled ? "#dc2626" : isApproved ? "#b45309" : "#2563eb"
-              };">
-                ● ${statusLabel}
-              </strong>
-            </td>
-          </tr>
+        <p style="margin: 0 0 12px 0;">Hi <strong style="color: #0F172A;">${user.name}</strong>,</p>
+        <p style="margin: 0 0 18px 0;">${statusMessage}</p>
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #F8F9FC; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden;">
+          ${summaryRow("Ref #", shortRef, { mono: true })}
+          ${summaryRow("Booking ID", String(bookingId), { mono: true })}
+          ${summaryRow("Status", statusLabel, { valueColor: statusColor, last: true })}
         </table>
       `,
       link: actionLink,
       linkText: actionText,
-      subtext: "For questions regarding your schedule, contact TMU Facilities Management at facilities@tmu.ac.in.",
+      subtext: "All times are displayed in IST (Asia/Kolkata). For assistance, contact facilities@tmu.ac.in.",
     }),
   };
 };
@@ -513,7 +337,7 @@ exports.paymentRequestEmail = async (user, booking, auditorium, payment) => {
         month: "short",
         year: "numeric",
       })
-    : null;
+    : "N/A";
 
   const venueName = auditorium?.name || "Campus Auditorium";
   const formattedAmount = new Intl.NumberFormat("en-IN", {
@@ -521,6 +345,7 @@ exports.paymentRequestEmail = async (user, booking, auditorium, payment) => {
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(booking.totalPrice || 0);
+  const shortRef = `#${String(booking._id).slice(-6).toUpperCase()}`;
 
   return {
     from: {
@@ -528,105 +353,27 @@ exports.paymentRequestEmail = async (user, booking, auditorium, payment) => {
       address: process.env.FROM_EMAIL,
     },
     to: user.email,
-    subject: `Payment required: ${venueName} reservation approved — AuditoReserve`,
-    text: `Hi ${user.name},\n\nYour reservation request for ${venueName} has been approved by campus administration.\n\nDate: ${formattedBookingDate || "N/A"} (${booking.startTime} – ${booking.endTime})\nAmount: ${formattedAmount}\nPayment Deadline: ${deadlineText} (12 hours)\n\nPlease complete payment to lock your reservation:\n${paymentLink}`,
+    subject: `Payment required: ${venueName} approved — AuditoReserve`,
+    text: `Hi ${user.name},\n\nYour reservation for ${venueName} has been approved.\nDate: ${formattedBookingDate} (${booking.startTime} – ${booking.endTime})\nAmount: ${formattedAmount}\nDeadline: ${deadlineText}\n\nComplete payment: ${paymentLink}`,
     html: emailLayout({
-      badge: "Payment Required",
-      badgeType: "warning",
-      heading: "Complete payment to lock your reservation",
+      badge: "12-Hour Payment Hold",
+      badgeType: "amber",
+      heading: "Complete payment to lock your slot",
       body: `
-        <p style="margin: 0 0 14px 0;">
-          Hi <strong style="color: #0f172a;">${user.name}</strong>,
-        </p>
-        <p style="margin: 0 0 18px 0;">
-          Your booking request for <strong style="color: #2563eb;">${venueName}</strong> has been reviewed and <strong>approved</strong> by the university facilities committee.
-        </p>
-        <p style="margin: 0 0 18px 0;">
-          To finalize your slot on the master calendar, please complete your online payment within the 12-hour deadline.
-        </p>
-
-        <!-- Venue Schedule & Tariff Summary Box -->
-        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="
-          background-color: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 8px;
-          margin-bottom: 20px;
-          overflow: hidden;
-        ">
-          <tr>
-            <td style="padding: 12px 18px; border-bottom: 1px solid #e2e8f0;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="font-size: 13px; color: #64748b;">Venue:</td>
-                  <td align="right" style="font-size: 13.5px; font-weight: 600; color: #0f172a;">${venueName}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          ${
-            formattedBookingDate
-              ? `
-          <tr>
-            <td style="padding: 12px 18px; border-bottom: 1px solid #e2e8f0;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="font-size: 13px; color: #64748b;">Event Date:</td>
-                  <td align="right" style="font-size: 13.5px; font-weight: 600; color: #0f172a;">${formattedBookingDate}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          `
-              : ""
-          }
-          <tr>
-            <td style="padding: 12px 18px; border-bottom: 1px solid #e2e8f0;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="font-size: 13px; color: #64748b;">Time Window:</td>
-                  <td align="right" style="font-size: 13.5px; font-weight: 600; color: #0f172a;">${booking.startTime} – ${booking.endTime}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 12px 18px; border-bottom: 1px solid #e2e8f0;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="font-size: 13px; color: #64748b;">Payment Deadline:</td>
-                  <td align="right" style="font-size: 13.5px; font-weight: 700; color: #b45309;">${deadlineText}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 14px 18px; background-color: #f1f5f9;">
-              <table width="100%" border="0" cellpadding="0" cellspacing="0">
-                <tr>
-                  <td style="font-size: 14px; font-weight: 600; color: #0f172a;">Total Amount Due:</td>
-                  <td align="right" style="font-size: 18px; font-weight: 800; color: #2563eb;">${formattedAmount}</td>
-                </tr>
-              </table>
-            </td>
-          </tr>
+        <p style="margin: 0 0 12px 0;">Hi <strong style="color: #0F172A;">${user.name}</strong>,</p>
+        <p style="margin: 0 0 18px 0;">Your request for <strong style="color: #4F46E5;">${venueName}</strong> has been approved. Complete payment before the deadline below to confirm your reservation.</p>
+        <table width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color: #F8F9FC; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden;">
+          ${summaryRow("Venue", venueName)}
+          ${summaryRow("Date", formattedBookingDate)}
+          ${summaryRow("Time", `${booking.startTime} – ${booking.endTime} IST`)}
+          ${summaryRow("Ref #", shortRef, { mono: true })}
+          ${summaryRow("Deadline", deadlineText, { valueColor: "#B45309" })}
+          ${summaryRow("Amount", formattedAmount, { valueColor: "#4F46E5", last: true })}
         </table>
-
-        <div style="
-          background-color: #fffbeb;
-          border: 1px solid #fde68a;
-          border-radius: 6px;
-          padding: 12px 16px;
-          margin-bottom: 8px;
-          font-size: 12.5px;
-          color: #92400e;
-          line-height: 1.5;
-        ">
-          <strong>Important:</strong> Unpaid reservations will automatically expire after the 12-hour deadline, and the reserved slot will be released back to the general campus schedule.
-        </div>
       `,
       link: paymentLink,
-      linkText: `Pay ${formattedAmount} via Razorpay`,
-      subtext: "Payments are processed securely via Razorpay with 256-bit encryption. Official receipt vouchers are generated upon confirmation.",
+      linkText: "Complete Payment",
+      subtext: "Unpaid holds expire automatically after 12 hours and release the slot back to the campus schedule.",
     }),
   };
 };

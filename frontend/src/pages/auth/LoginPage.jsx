@@ -165,7 +165,7 @@ export default function LoginPage() {
                 setPassword(e.target.value);
                 setFieldErrors((p) => ({ ...p, password: undefined }));
               }}
-              className={`h-10 w-full rounded-lg border bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-colors focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]/20 ${
+              className={`h-10 w-full rounded-lg border bg-[var(--surface-elevated)] pl-3 pr-10 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-tertiary)] transition-all duration-150 focus:border-[var(--border-focus)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 ${
                 fieldErrors.password ? 'border-[var(--status-cancelled-ink)]' : 'border-[var(--border-strong)]'
               }`}
             />

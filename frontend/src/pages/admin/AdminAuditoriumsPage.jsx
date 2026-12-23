@@ -83,13 +83,13 @@ export default function AdminAuditoriumsPage() {
           }
         />
       ) : (
-        <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+        <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)]">
           {venues.map((venue) => (
             <div
               key={venue._id}
-              className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5"
+              className="flex flex-col gap-4 p-4 transition-colors hover:bg-[var(--surface-canvas)]/50 sm:flex-row sm:items-center sm:p-5"
             >
-              <div className="w-full shrink-0 overflow-hidden rounded-md border border-[var(--border-subtle)] sm:w-36">
+              <div className="w-full shrink-0 overflow-hidden rounded-xl border border-[var(--border-subtle)] sm:w-40">
                 <VenueImage
                   src={Array.isArray(venue.images) ? venue.images[0] : null}
                   alt={venue.name}
@@ -102,12 +102,12 @@ export default function AdminAuditoriumsPage() {
                   <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
                     {venue.name}
                   </h2>
-                  <span className="font-mono-num text-sm font-semibold text-[var(--accent-primary)]">
+                  <span className="font-mono-num text-sm font-bold text-[var(--accent-primary)]">
                     {formatCurrency(venue.basePrice)}/hr
                   </span>
                 </div>
                 <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)]">
-                  <Users className="h-3.5 w-3.5 text-[var(--ink-tertiary)]" aria-hidden="true" />
+                  <Users className="h-3.5 w-3.5 text-[var(--ink-tertiary)]" strokeWidth={1.75} aria-hidden="true" />
                   <span className="font-mono-num">{Number(venue.capacity || 0).toLocaleString('en-IN')}</span> seats ·{' '}
                   <span>{Array.isArray(venue.images) ? venue.images.length : 0} photo(s)</span>
                 </p>
@@ -119,7 +119,7 @@ export default function AdminAuditoriumsPage() {
                     {venue.amenities.slice(0, 4).map((item) => (
                       <span
                         key={item}
-                        className="rounded border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] text-[var(--ink-secondary)]"
+                        className="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)]"
                       >
                         {item}
                       </span>
@@ -133,25 +133,26 @@ export default function AdminAuditoriumsPage() {
                 )}
               </div>
 
-              <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-stretch">
-                <Link to={`/admin/auditoriums/${venue._id}/edit`}>
-                  <Button variant="secondary" size="sm" className="w-full">
-                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              <div className="grid shrink-0 grid-cols-3 gap-2 sm:flex sm:w-28 sm:flex-col sm:items-stretch">
+                <Link to={`/admin/auditoriums/${venue._id}/edit`} className="w-full">
+                  <Button variant="secondary" size="sm" className="w-full justify-center rounded-lg hover:border-[var(--accent-primary-border)] hover:bg-[var(--accent-primary-subtle)] hover:text-[var(--accent-primary)]">
+                    <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     Edit
                   </Button>
                 </Link>
-                <Link to={`/auditoriums/${venue._id}`}>
-                  <Button variant="ghost" size="sm" className="w-full">
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <Link to={`/auditoriums/${venue._id}`} className="w-full">
+                  <Button variant="ghost" size="sm" className="w-full justify-center rounded-lg border border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--surface-subtle)]">
+                    <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                     Preview
                   </Button>
                 </Link>
                 <Button
                   variant="dangerOutline"
                   size="sm"
+                  className="w-full justify-center rounded-lg"
                   onClick={() => setDeleteTarget(venue)}
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                   Delete
                 </Button>
               </div>

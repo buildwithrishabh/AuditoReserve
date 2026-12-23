@@ -140,8 +140,8 @@ export default function CustomDropdown({
           id={listboxId}
           ref={listRef}
           role="listbox"
-          className={`animate-fade-in absolute z-50 mt-2 max-h-72 min-w-full overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-1.5 shadow-[var(--shadow-lg)] ${
-            menuAlign === 'right' ? 'right-0 w-max min-w-[220px]' : 'left-0 w-full min-w-[260px]'
+          className={`animate-fade-in absolute z-50 mt-2 max-h-72 min-w-full max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-1.5 shadow-[var(--shadow-lg)] ${
+            menuAlign === 'right' ? 'right-0 w-full sm:w-max sm:min-w-[220px]' : 'left-0 w-full sm:min-w-[240px]'
           }`}
         >
           {options.length === 0 ? (
