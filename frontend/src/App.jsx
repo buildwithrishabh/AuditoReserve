@@ -9,6 +9,7 @@ import { NotificationProvider } from './context/NotificationContext';
 import PublicLayout from './components/layout/PublicLayout';
 import WorkspaceLayout from './components/layout/WorkspaceLayout';
 import ProtectedRoute from './components/layout/ProtectedRoute';
+import RouteErrorBoundary from './components/ui/RouteErrorBoundary';
 import { LoadingScreen } from './components/ui/Feedback';
 
 // Eagerly loaded landing page for fastest initial paint on "/"
@@ -50,8 +51,9 @@ export default function App() {
           <AuthProvider>
             <NotificationProvider>
               <BrowserRouter>
-                <Suspense fallback={<LoadingScreen label="Loading page..." />}>
-                  <Routes>
+                <RouteErrorBoundary>
+                  <Suspense fallback={<LoadingScreen label="Loading page..." />}>
+                    <Routes>
                     {/* Public Experience */}
                     <Route element={<PublicLayout />}>
                       <Route path="/" element={<HomePage />} />
@@ -117,8 +119,9 @@ export default function App() {
                     <Route element={<PublicLayout />}>
                       <Route path="*" element={<NotFoundPage />} />
                     </Route>
-                  </Routes>
-                </Suspense>
+                    </Routes>
+                  </Suspense>
+                </RouteErrorBoundary>
               </BrowserRouter>
             </NotificationProvider>
           </AuthProvider>
