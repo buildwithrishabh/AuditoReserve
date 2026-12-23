@@ -5,9 +5,10 @@ import ThemeToggle from '../../components/ui/ThemeToggle';
 
 export default function AuthShell({ title, subtitle, children, footer }) {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgba(79,70,229,0.09),transparent_72%)] dark:bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgba(99,102,241,0.16),transparent_72%)]" />
       {/* Consistent Minimal Header: Brand Left, Browse Venues + Theme Toggle Right */}
-      <header className="relative z-20 flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header className="relative z-20 mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
           to="/"
           className="inline-flex shrink-0 items-center rounded-xl focus-visible:outline-2"
@@ -33,9 +34,9 @@ export default function AuthShell({ title, subtitle, children, footer }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-          className="flex w-full max-w-[420px] flex-col items-center"
+          className="flex w-full max-w-[440px] flex-col items-center"
         >
-          <div className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-6 shadow-xl shadow-slate-900/[0.05] dark:shadow-black/40 sm:p-8">
+          <div className="w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-elevated)] p-6 shadow-[var(--shadow-md)] sm:p-8">
             <div className="mb-6 text-center">
               <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
                 {title}

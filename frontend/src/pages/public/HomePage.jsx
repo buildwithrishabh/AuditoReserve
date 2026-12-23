@@ -213,11 +213,20 @@ export default function HomePage() {
 
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
+              <motion.div
+                variants={heroItemVariants(0, prefersReducedMotion)}
+                initial="hidden"
+                animate="visible"
+                className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--accent-primary-text)]"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
+                Campus venue booking
+              </motion.div>
               <motion.h1
                 variants={heroItemVariants(0, prefersReducedMotion)}
                 initial="hidden"
                 animate="visible"
-                className="text-balance text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.5rem]"
+                className="text-balance text-4xl font-extrabold leading-[1.06] tracking-[-0.045em] text-[var(--ink-primary)] sm:text-5xl lg:text-[4rem]"
               >
                 Book campus auditoriums without the back-and-forth.
               </motion.h1>

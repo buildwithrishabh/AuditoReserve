@@ -338,7 +338,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
           </div>
         </header>
 
-        <main id="workspace-main" className="mx-auto w-full max-w-[1600px] flex-1 overflow-x-clip px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
+        <main id="workspace-main" className="relative mx-auto w-full max-w-[1600px] flex-1 overflow-x-clip px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10 before:pointer-events-none before:absolute before:inset-x-8 before:top-0 before:h-48 before:bg-[radial-gradient(ellipse_at_top,rgba(79,70,229,0.055),transparent_72%)] before:content-[''] dark:before:bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.09),transparent_72%)]">
           <Outlet />
         </main>
       </div>
