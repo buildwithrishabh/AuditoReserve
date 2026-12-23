@@ -6,14 +6,14 @@ import { formatCurrency } from '../../utils/formatters';
 export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
   const imageSrc = Array.isArray(venue?.images) ? venue.images[0] : null;
   const amenities = Array.isArray(venue?.amenities)
-    ? venue.amenities.filter(Boolean).slice(0, 3)
+    ? venue.amenities.filter(Boolean).slice(0, 2)
     : [];
   const extraCount = Array.isArray(venue?.amenities)
-    ? Math.max(0, venue.amenities.filter(Boolean).length - 3)
+    ? Math.max(0, venue.amenities.filter(Boolean).length - 2)
     : 0;
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-[var(--accent-primary-border)] hover:shadow-[var(--shadow-md)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] transition-[border-color,box-shadow] duration-200 ease-out hover:border-[var(--accent-primary-border)] hover:shadow-[var(--shadow-sm)]">
       <Link
         to={`${linkPrefix}/${venue._id}`}
         className="relative block overflow-hidden bg-[var(--surface-subtle)]"
@@ -51,7 +51,7 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
 
         {/* Capacity & amenity pills */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="font-mono-num inline-flex items-center gap-1 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-primary-text)]">
+          <span className="font-mono-num inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-primary-text)]">
             <Users className="h-3 w-3 shrink-0" strokeWidth={2} aria-hidden="true" />
             {Number(venue?.capacity || 0).toLocaleString('en-IN')} seats
           </span>
@@ -59,14 +59,14 @@ export default function VenueCard({ venue, linkPrefix = '/auditoriums' }) {
           {amenities.map((item) => (
             <span
               key={item}
-              className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]"
+              className="inline-flex items-center whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--ink-secondary)]"
             >
               {item}
             </span>
           ))}
 
           {extraCount > 0 && (
-            <span className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2 py-0.5 text-xs font-medium text-[var(--ink-tertiary)]">
+            <span className="inline-flex items-center whitespace-nowrap rounded-full border border-[var(--border-subtle)] bg-[var(--surface-canvas)] px-2 py-0.5 text-xs font-medium text-[var(--ink-tertiary)]">
               +{extraCount}
             </span>
           )}

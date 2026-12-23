@@ -21,7 +21,7 @@
   /* High-Contrast Typography Ink */
   --ink-primary: #0f172a;
   --ink-secondary: #475569;
-  --ink-tertiary: #64748b;
+  --ink-tertiary: #526071;
   --ink-inverse: #ffffff;
 
   /* Refined Hairline Borders */
@@ -94,8 +94,8 @@
   --border-strong: rgba(148, 163, 184, 0.24);
   --border-focus: #818cf8;
 
-  --accent-primary: #6366f1;
-  --accent-primary-hover: #818cf8;
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #6366f1;
   --accent-primary-text: #a5b4fc;
   --accent-primary-subtle: rgba(99, 102, 241, 0.18);
   --accent-primary-border: rgba(129, 140, 248, 0.34);
