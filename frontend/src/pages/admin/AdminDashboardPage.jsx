@@ -132,7 +132,7 @@ export default function AdminDashboardPage() {
         <dl className="grid grid-cols-1 divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] shadow-[var(--shadow-xs)] min-[480px]:grid-cols-2 min-[480px]:divide-y-0 lg:grid-cols-4 lg:divide-x">
           <div className="p-4 sm:p-5">
             <dt className="flex items-center gap-2 text-xs font-medium text-[var(--ink-secondary)]">
-              <ClipboardList className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={1.75} aria-hidden="true" />
+              <ClipboardList className="h-3.5 w-3.5 text-[var(--accent-primary-text)]" strokeWidth={1.75} aria-hidden="true" />
               Pending review
             </dt>
             <dd className="font-mono-num mt-2 text-2xl font-bold tracking-tight text-[var(--ink-primary)]">
@@ -188,17 +188,17 @@ export default function AdminDashboardPage() {
       {!error && (
         <div className="order-1 grid grid-cols-1 gap-7 lg:order-2 lg:grid-cols-12">
           {/* Actionable Pending Queue */}
-          <section className="space-y-3 lg:col-span-7">
+          <section className="space-y-3 lg:col-span-7 xl:col-span-8">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
                 Pending review queue
               </h2>
               <Link
                 to="/admin/bookings?status=pending"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                className="group inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary-text)] hover:underline"
               >
                 Open full queue
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </div>
 
@@ -261,7 +261,7 @@ export default function AdminDashboardPage() {
           </section>
 
           {/* Upcoming Confirmed Schedule */}
-          <section className="space-y-3 lg:col-span-5">
+          <section className="space-y-3 lg:col-span-5 xl:col-span-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-[var(--ink-primary)]">
                 Upcoming events

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, MotionConfig, useInView, useReducedMotion } from 'framer-motion';
+import { motion, MotionConfig, useInView, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import {
   MapPin,
   Calendar,
@@ -119,6 +119,12 @@ export default function HomePage() {
   const prefersReducedMotion = useReducedMotion();
   const stepsRef = useRef(null);
   const stepsInView = useInView(stepsRef, { once: true, amount: 0.25 });
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
 
   const [venues, setVenues] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -188,9 +194,24 @@ export default function HomePage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="bg-[var(--surface-canvas)]">
-        {/* 1. Centered Hero — Surface-elevated band with tool directly below copy */}
-        <section className="border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] py-16 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Hairline Scroll Progress Indicator */}
+        {!prefersReducedMotion && (
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX, transformOrigin: '0% 50%' }}
+            className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-[var(--accent-primary)]"
+          />
+        )}
+
+        {/* 1. Centered Hero — Studio-lit surface band with tool directly below copy */}
+        <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] py-16 sm:py-20 lg:py-24">
+          {/* Subtle static studio radial tint behind headline (respects light & dark theme) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_50%_0%,rgba(79,70,229,0.075),transparent_70%)] dark:bg-[radial-gradient(ellipse_65%_55%_at_50%_0%,rgba(99,102,241,0.14),transparent_70%)]"
+          />
+
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto max-w-3xl text-center">
               <motion.h1
                 variants={heroItemVariants(0, prefersReducedMotion)}
@@ -254,14 +275,19 @@ export default function HomePage() {
                 </div>
 
                 <div className="md:col-span-3 md:pl-1">
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    size="lg"
-                    className="h-12 w-full rounded-xl px-5"
+                  <motion.div
+                    whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
                   >
-                    Check Availability
-                  </Button>
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      size="lg"
+                      className="h-12 w-full rounded-xl px-5 shadow-[var(--shadow-sm)]"
+                    >
+                      Check Availability
+                    </Button>
+                  </motion.div>
                 </div>
               </div>
             </motion.form>
@@ -399,8 +425,12 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
               {BOOKING_FACTS.map((item, idx) => (
-                <div
+                <motion.div
                   key={item.title}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.4, delay: idx * 0.08, ease: EASE_OUT }}
                   className={idx === 0 ? 'md:pr-10' : idx === 1 ? 'md:px-10' : 'md:pl-10'}
                 >
                   <p className="font-mono-num text-3xl font-extrabold tracking-tight text-[var(--ink-primary)]">
@@ -412,7 +442,7 @@ export default function HomePage() {
                   <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
                     {item.description}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -483,9 +513,14 @@ export default function HomePage() {
                       variants={cardItem}
                       className="relative flex items-start gap-4 lg:flex-col lg:gap-5"
                     >
-                      <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary-border)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)]">
+                      <motion.div
+                        initial={prefersReducedMotion ? false : { scale: 0.85, opacity: 0 }}
+                        animate={stepsInView ? { scale: 1, opacity: 1 } : {}}
+                        transition={{ duration: 0.35, ease: EASE_OUT }}
+                        className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary-border)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)]"
+                      >
                         <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                      </div>
+                      </motion.div>
 
                       <div className="min-w-0 pt-0.5 lg:pt-0">
                         <span className="font-mono-num text-xs font-bold tracking-wide text-[var(--accent-primary-text)]">

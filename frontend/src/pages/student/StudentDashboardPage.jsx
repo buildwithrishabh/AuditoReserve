@@ -198,10 +198,10 @@ export default function StudentDashboardPage() {
             </h2>
             <Link
               to="/student/my-bookings"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+              className="group inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary-text)] hover:underline"
             >
               View all history
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
           </div>
 
@@ -211,7 +211,7 @@ export default function StudentDashboardPage() {
             <ErrorState title="Could not load bookings" message={error} onRetry={loadBookings} />
           ) : upcomingBookings.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)]/75 px-6 py-14 text-center">
-              <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary)] shadow-[var(--shadow-xs)]">
+              <div className="relative mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)]">
                 <CalendarDays className="h-7 w-7" aria-hidden="true" />
               </div>
               <h3 className="text-base font-bold text-[var(--ink-primary)]">
@@ -281,7 +281,7 @@ export default function StudentDashboardPage() {
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-xs)]">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-bold text-[var(--ink-primary)]">Pending slot quota</h2>
-              <span className="font-mono-num rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-primary)]">
+              <span className="font-mono-num rounded-full bg-[var(--accent-primary-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-primary-text)]">
                 {stats.pending} / 3
               </span>
             </div>
@@ -294,7 +294,7 @@ export default function StudentDashboardPage() {
               aria-label="Pending booking requests used"
             >
               <div
-                className="h-full rounded-full bg-[var(--accent-primary)] transition-all duration-300"
+                className="h-full rounded-full bg-[var(--accent-primary)] transition-[width] duration-300"
                 style={{ width: `${pendingPct}%` }}
               />
             </div>
@@ -336,7 +336,7 @@ export default function StudentDashboardPage() {
           ) : (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink-primary)]">
-                <Bell className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                <Bell className="h-4 w-4 text-[var(--accent-primary-text)]" aria-hidden="true" />
                 <span>Quick tip</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
@@ -344,7 +344,7 @@ export default function StudentDashboardPage() {
               </p>
               <Link
                 to="/student/notifications"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary-text)] hover:underline"
               >
                 Open notifications
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

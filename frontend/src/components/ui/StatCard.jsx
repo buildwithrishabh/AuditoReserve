@@ -6,7 +6,7 @@ const TONE_MAP = {
   },
   violet: {
     bg: 'bg-[var(--accent-primary-subtle)]',
-    icon: 'text-[var(--accent-primary)]',
+    icon: 'text-[var(--accent-primary-text)]',
     value: 'text-[var(--ink-primary)]',
   },
   teal: {
@@ -35,7 +35,7 @@ export default function StatCard({ label, value, hint, icon: Icon, tone = 'neutr
   const styles = TONE_MAP[tone] || TONE_MAP.neutral;
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 sm:p-5">
+    <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-5 shadow-[var(--shadow-xs)]">
       <div className="flex items-center justify-between gap-3">
         <dt className="text-xs font-medium text-[var(--ink-secondary)]">{label}</dt>
         {Icon && (

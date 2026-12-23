@@ -148,7 +148,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
                     aria-label={isNarrow ? item.label : undefined}
                     className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'text-[var(--accent-primary)] font-semibold'
+                        ? 'text-[var(--accent-primary-text)] font-semibold'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
                     } ${isNarrow ? 'justify-center px-0' : ''}`}
                   >
@@ -236,7 +236,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
+    <div className="flex min-h-dvh bg-[var(--surface-canvas)] text-[var(--ink-primary)]">
       <a
         href="#workspace-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-xl focus:bg-[var(--accent-primary)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
@@ -246,7 +246,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
 
       {/* Desktop Sidebar with Floating Border Collapse Toggle (z-40 sits cleanly above header!) */}
       <aside
-        className={`sticky top-0 z-40 hidden h-screen shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-elevated)] transition-[width] duration-200 lg:block ${
+        className={`sticky top-0 z-40 hidden h-dvh shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-elevated)] transition-[width] duration-200 lg:block ${
           collapsed ? 'w-[76px]' : 'w-64'
         }`}
       >
@@ -257,7 +257,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
           onClick={() => setCollapsed((prev) => !prev)}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="absolute -right-3.5 top-5 z-50 inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition-all duration-200 hover:scale-105 hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-400 dark:hover:text-indigo-300"
+          className="absolute -right-3.5 top-5 z-50 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] shadow-[var(--shadow-sm)] transition-[border-color,color,transform,box-shadow] duration-150 hover:scale-105 hover:border-[var(--accent-primary-border)] hover:text-[var(--accent-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)]"
         >
           <ChevronLeft
             className={`h-4 w-4 transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`}
@@ -338,7 +338,7 @@ export default function WorkspaceLayout({ role = 'student' }) {
           </div>
         </header>
 
-        <main id="workspace-main" className="mx-auto w-full max-w-6xl flex-1 overflow-x-clip px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <main id="workspace-main" className="mx-auto w-full max-w-[1600px] flex-1 overflow-x-clip px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-10">
           <Outlet />
         </main>
       </div>
