@@ -4,13 +4,17 @@ import {
   MapPin,
   Calendar,
   CalendarDays,
+  CalendarCheck2,
   ArrowRight,
+  ArrowDown,
+  Search,
   Send,
   CreditCard,
   FileDown,
+  FileCheck2,
+  Bell,
   ShieldCheck,
-  Clock,
-  Layers,
+  Zap,
 } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage, formatCurrency, toDateKey } from '../../utils/formatters';
@@ -42,11 +46,54 @@ const BOOKING_FACTS = [
   },
 ];
 
-const HERO_TRUST_POINTS = [
-  { icon: ShieldCheck, label: 'Zero double-booking conflicts' },
-  { icon: Clock, label: '12-hour post-approval hold' },
-  { icon: Layers, label: 'Verified PDF receipts' },
+const HERO_TRUST_INDICATORS = [
+  {
+    icon: CalendarCheck2,
+    title: 'Live Calendars',
+    subtitle: 'Real-time slot status',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Secure & Reliable',
+    subtitle: 'Protected bookings',
+  },
+  {
+    icon: Zap,
+    title: 'Instant Confirmation',
+    subtitle: 'Verified PDF receipt',
+  },
 ];
+
+const HERO_FEATURE_HIGHLIGHTS = [
+  {
+    icon: CalendarDays,
+    title: 'Real-Time Availability',
+    description: 'Check live calendar & open dates.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Secure Payments',
+    description: 'Pay safely with Razorpay.',
+  },
+  {
+    icon: Bell,
+    title: 'Smart Notifications',
+    description: 'Get timely updates & reminders.',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Verified Receipts',
+    description: 'Download official PDF vouchers.',
+  },
+];
+
+function getOptimizedHeroImage(url) {
+  if (!url || typeof url !== 'string') return null;
+  if (url.includes('res.cloudinary.com') && url.includes('/upload/') && !url.includes('/upload/f_auto')) {
+    return url.replace('/upload/', '/upload/f_auto,q_auto,w_1400,c_fill/');
+  }
+  return url;
+}
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -134,6 +181,10 @@ export default function HomePage() {
   };
 
   const featuredVenues = venues.slice(0, 6);
+  const heroVenueImage = useMemo(() => {
+    const venueWithPhoto = venues.find((v) => Array.isArray(v.images) && v.images[0]);
+    return venueWithPhoto ? getOptimizedHeroImage(venueWithPhoto.images[0]) : null;
+  }, [venues]);
   const workspacePath = isAdmin ? '/admin/dashboard' : '/student/dashboard';
 
   // Keep single or pair venue layouts intentional & balanced while scaling smoothly to 3 columns
@@ -146,39 +197,56 @@ export default function HomePage() {
 
   return (
     <div className="bg-[var(--surface-canvas)]">
-      {/* 1. Centered Editorial Hero — No heavy hero image blocking LCP */}
-      <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)] py-16 sm:py-22 lg:py-26">
-        {/* Subtle masked dot-grid & top indigo radial glow */}
-        <div
-          aria-hidden="true"
-          className="bg-dot-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_68%_60%_at_50%_18%,black_30%,transparent_100%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[340px] bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(79,70,229,0.12),transparent_72%)] dark:bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(99,102,241,0.18),transparent_72%)]"
-        />
+      {/* 1. Cinematic Split-Overlay Hero — Real auditorium photo + existing theme palette */}
+      <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
+        {/* Right-side / background auditorium photography with directional readability scrim */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          {heroVenueImage ? (
+            <img
+              src={heroVenueImage}
+              alt=""
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+              className="h-full w-full object-cover object-[75%_40%] opacity-35 dark:opacity-55 lg:ml-auto lg:w-[68%] lg:object-center"
+            />
+          ) : (
+            <div className="bg-dot-grid absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_60%_70%_at_78%_38%,black_25%,transparent_100%)]" />
+          )}
 
-        <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center animate-fade-in">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)]" aria-hidden="true" />
-              <span>Campus auditorium reservations, simplified</span>
+          {/* Smooth left-to-right scrim preserving headline contrast in light and dark themes */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[var(--surface-elevated)] via-[var(--surface-elevated)]/95 via-45% to-[var(--surface-elevated)]/20" />
+          {/* Top & bottom subtle edge fades so navbar seam and feature row stay crisp */}
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[var(--surface-elevated)]/80 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[var(--surface-elevated)] via-[var(--surface-elevated)]/85 to-transparent" />
+        </div>
+
+        <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-12 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8 lg:pt-20">
+          {/* Headline & Copy (left column matching reference composition) */}
+          <div className="max-w-2xl animate-fade-in">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)]/90 px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
+              <span
+                className="h-2 w-2 rounded-full bg-[var(--accent-primary)]"
+                aria-hidden="true"
+              />
+              <span>Book · Manage · Confirm</span>
             </div>
 
-            <h1 className="text-balance text-4xl font-extrabold leading-[1.06] tracking-[-0.035em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.75rem]">
+            <h1 className="text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.75rem]">
               Book campus auditoriums{' '}
-              <span className="text-[var(--accent-primary-text)]">without the back-and-forth.</span>
+              <span className="text-[var(--accent-primary-text)]">without</span>{' '}
+              the back-and-forth.
             </h1>
 
-            <p className="mx-auto mt-5 max-w-[58ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
+            <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg">
               Compare seating capacity, hourly tariffs, and live calendars across every hall. Submit a request for admin review, pay securely, and download your verified PDF receipt.
             </p>
           </div>
 
-          {/* Primary Task Above the Fold: Elevated Slot Checker Dock */}
+          {/* Horizontal Booking Search Bar */}
           <form
             onSubmit={handleFindSlots}
-            className="mx-auto mt-10 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)] p-2 shadow-[var(--shadow-lg)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5 animate-fade-in"
+            className="mt-8 max-w-3xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)]/95 p-2 shadow-[var(--shadow-lg)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5 animate-fade-in"
           >
             <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center">
               <div className="min-h-14 rounded-xl bg-[var(--surface-elevated)] px-2 py-1 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-5 md:rounded-r-none md:border-r md:border-[var(--border-subtle)] md:bg-transparent md:ring-0 md:hover:bg-[var(--surface-elevated)]/70">
@@ -219,63 +287,72 @@ export default function HomePage() {
                   type="submit"
                   variant="primary"
                   size="lg"
-                  className="h-12 w-full rounded-xl px-5 shadow-[var(--shadow-sm)]"
+                  className="h-12 w-full rounded-xl px-4 text-sm font-semibold shadow-[var(--shadow-sm)]"
                 >
-                  Check availability
+                  <Search className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+                  <span className="whitespace-nowrap">Check Availability</span>
                 </Button>
               </div>
             </div>
           </form>
 
-          {/* Secondary Action Links */}
-          <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold">
-            <Link
-              to="/auditoriums"
-              className="group inline-flex items-center gap-1.5 text-[var(--accent-primary-text)] transition-opacity hover:opacity-80"
-            >
-              <span>Browse all auditoriums</span>
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
-                strokeWidth={1.75}
-                aria-hidden="true"
-              />
-            </Link>
-            <span aria-hidden="true" className="hidden h-3.5 w-px bg-[var(--border-strong)] sm:inline-block" />
-            {isAuthenticated ? (
-              <Link
-                to={workspacePath}
-                className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
-              >
-                Open {isAdmin ? 'admin console' : 'dashboard'}
-              </Link>
-            ) : (
-              <a
-                href="#how-it-works"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink-primary)]"
-              >
-                See how it works
-              </a>
-            )}
-          </div>
-
-          {/* Quiet Trust Points Row */}
-          <ul className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-7 gap-y-3 border-t border-[var(--border-subtle)] pt-6 text-xs font-medium text-[var(--ink-secondary)]">
-            {HERO_TRUST_POINTS.map(({ icon: Icon, label }) => (
-              <li key={label} className="inline-flex items-center gap-2">
-                <Icon className="h-4 w-4 shrink-0 text-[var(--accent-secondary)]" strokeWidth={1.75} aria-hidden="true" />
-                <span>{label}</span>
+          {/* Trust Indicators Row (real platform benefits, no invented statistics) */}
+          <ul className="mt-7 flex max-w-3xl flex-wrap items-center gap-x-8 gap-y-4 sm:gap-x-12">
+            {HERO_TRUST_INDICATORS.map(({ icon: Icon, title, subtitle }) => (
+              <li key={title} className="flex items-center gap-3">
+                <Icon
+                  className="h-5 w-5 shrink-0 text-[var(--accent-primary-text)]"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 leading-tight">
+                  <p className="text-sm font-bold text-[var(--ink-primary)]">{title}</p>
+                  <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">{subtitle}</p>
+                </div>
               </li>
             ))}
           </ul>
+
+          {/* Compact Feature Highlight Cards */}
+          <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+            {HERO_FEATURE_HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
+              <div
+                key={title}
+                className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/90 px-4 py-3.5 shadow-[var(--shadow-xs)] transition-colors hover:border-[var(--accent-primary-border)]"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-text)]">
+                  <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="truncate text-sm font-bold text-[var(--ink-primary)]">{title}</h2>
+                  <p className="mt-0.5 truncate text-xs text-[var(--ink-secondary)]">{description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Scroll to explore cue */}
+          <div className="mt-8 flex justify-center">
+            <a
+              href="#featured-auditoriums"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('featured-auditoriums')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              className="group inline-flex flex-col items-center gap-1.5 text-xs font-medium text-[var(--ink-tertiary)] transition-colors hover:text-[var(--ink-primary)]"
+              aria-label="Scroll to featured auditoriums"
+            >
+              <span className="flex h-7 w-5 items-center justify-center rounded-full border border-[var(--border-strong)] transition-colors group-hover:border-[var(--accent-primary-border)]">
+                <ArrowDown className="h-3 w-3 transition-transform duration-150 group-hover:translate-y-0.5" aria-hidden="true" />
+              </span>
+              <span>Scroll to explore</span>
+            </a>
+          </div>
         </div>
       </section>
 
       {/* 2. Featured Auditoriums */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
+      <section id="featured-auditoriums" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
