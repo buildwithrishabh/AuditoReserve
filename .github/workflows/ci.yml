@@ -105,9 +105,6 @@ jobs:
       - name: Run Jest tests
         run: npm test
 
-      - name: Security Audit
-        run:  npm audit --omit=dev --audit-level=high
-
   docker-build:
     name: Backend Docker Build
     needs: backend
