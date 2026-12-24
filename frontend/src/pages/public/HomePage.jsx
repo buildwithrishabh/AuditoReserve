@@ -103,7 +103,7 @@ const HOW_IT_WORKS_STEPS = [
 ];
 
 export default function HomePage() {
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [venues, setVenues] = useState([]);
@@ -165,7 +165,6 @@ export default function HomePage() {
     const venueWithPhoto = venues.find((v) => Array.isArray(v.images) && v.images[0]);
     return venueWithPhoto ? getOptimizedHeroImage(venueWithPhoto.images[0]) : null;
   }, [venues]);
-  const workspacePath = isAdmin ? '/admin/dashboard' : '/student/dashboard';
 
   // Keep single or pair venue layouts intentional & balanced while scaling smoothly to 3 columns
   const featuredGridClass =
