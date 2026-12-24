@@ -19,7 +19,7 @@ import { extractErrorMessage, formatCurrency, toDateKey } from '../../utils/form
 import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/ui/Button';
 import CustomDropdown from '../../components/ui/CustomDropdown';
-import VenueCard from '../../components/venues/VenueCard';
+import FeaturedAuditoriumsSlider from '../../components/venues/FeaturedAuditoriumsSlider';
 import { ErrorState, VenueCardSkeleton } from '../../components/ui/Feedback';
 
 // Three concrete campus booking facts matching backend rules
@@ -160,19 +160,10 @@ export default function HomePage() {
     navigate('/auditoriums');
   };
 
-  const featuredVenues = venues.slice(0, 6);
   const heroVenueImage = useMemo(() => {
     const venueWithPhoto = venues.find((v) => Array.isArray(v.images) && v.images[0]);
     return venueWithPhoto ? getOptimizedHeroImage(venueWithPhoto.images[0]) : null;
   }, [venues]);
-
-  // Keep single or pair venue layouts intentional & balanced while scaling smoothly to 3 columns
-  const featuredGridClass =
-    featuredVenues.length === 1
-      ? 'mx-auto grid max-w-lg grid-cols-1 gap-6'
-      : featuredVenues.length === 2
-      ? 'mx-auto grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2'
-      : 'grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3';
 
   return (
     <div className="bg-[var(--surface-canvas)]">
@@ -346,7 +337,7 @@ export default function HomePage() {
             </div>
           ) : error ? (
             <ErrorState title="Could not load auditoriums" message={error} onRetry={loadVenues} />
-          ) : featuredVenues.length === 0 ? (
+          ) : venues.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-elevated)] px-6 py-12 text-center">
               <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 No auditoriums have been added yet
@@ -356,20 +347,7 @@ export default function HomePage() {
               </p>
             </div>
           ) : (
-            <div className={featuredGridClass}>
-              {featuredVenues.map((venue, idx) => (
-                <div
-                  key={venue._id}
-                  className={
-                    featuredVenues.length === 3 && idx === 0
-                      ? 'h-full md:col-span-2 lg:col-span-1'
-                      : 'h-full'
-                  }
-                >
-                  <VenueCard venue={venue} />
-                </div>
-              ))}
-            </div>
+            <FeaturedAuditoriumsSlider venues={venues} />
           )}
         </div>
       </section>
