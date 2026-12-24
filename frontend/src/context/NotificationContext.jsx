@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { io } from 'socket.io-client';
 import { notificationApi } from '../api/endpoints';
 import { getAccessToken } from '../api/client';
 import { SOCKET_URL } from '../utils/constants';
@@ -24,6 +23,11 @@ export function NotificationProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [connected, setConnected] = useState(false);
   const socketRef = useRef(null);
+  const notificationsRef = useRef(notifications);
+
+  useEffect(() => {
+    notificationsRef.current = notifications;
+  }, [notifications]);
 
   const fetchUnreadCount = useCallback(async () => {
     if (!isAuthenticated) {
@@ -74,18 +78,15 @@ export function NotificationProvider({ children }) {
     return res;
   }, []);
 
-  const deleteNotification = useCallback(
-    async (id) => {
-      const target = notifications.find((n) => n._id === id);
-      const res = await notificationApi.remove(id);
-      setNotifications((prev) => prev.filter((item) => item._id !== id));
-      if (target && !target.isRead) {
-        setUnreadCount((prev) => Math.max(0, prev - 1));
-      }
-      return res;
-    },
-    [notifications]
-  );
+  const deleteNotification = useCallback(async (id) => {
+    const target = notificationsRef.current.find((n) => n._id === id);
+    const res = await notificationApi.remove(id);
+    setNotifications((prev) => prev.filter((item) => item._id !== id));
+    if (target && !target.isRead) {
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    }
+    return res;
+  }, []);
 
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
@@ -101,32 +102,48 @@ export function NotificationProvider({ children }) {
 
     fetchUnreadCount();
 
-    const token = getAccessToken();
-    const socket = io(SOCKET_URL, {
-      withCredentials: true,
-      auth: token ? { token } : undefined,
-      transports: ['websocket', 'polling'],
-      reconnectionAttempts: 5,
-    });
+    let cancelled = false;
+    let activeSocket = null;
 
-    socketRef.current = socket;
+    import('socket.io-client')
+      .then(({ io }) => {
+        if (cancelled) return;
+        const socket = io(SOCKET_URL || undefined, {
+          withCredentials: true,
+          auth: (cb) => {
+            const token = getAccessToken();
+            cb(token ? { token } : {});
+          },
+          transports: ['websocket', 'polling'],
+          reconnectionAttempts: 5,
+        });
 
-    socket.on('connect', () => setConnected(true));
-    socket.on('disconnect', () => setConnected(false));
-    socket.on('connect_error', () => setConnected(false));
+        activeSocket = socket;
+        socketRef.current = socket;
 
-    socket.on('notification', (payload) => {
-      if (!payload) return;
-      setNotifications((prev) => {
-        if (prev.some((n) => n._id && n._id === payload._id)) return prev;
-        return [payload, ...prev];
+        socket.on('connect', () => setConnected(true));
+        socket.on('disconnect', () => setConnected(false));
+        socket.on('connect_error', () => setConnected(false));
+
+        socket.on('notification', (payload) => {
+          if (!payload) return;
+          setNotifications((prev) => {
+            if (prev.some((n) => n._id && n._id === payload._id)) return prev;
+            return [payload, ...prev];
+          });
+          setUnreadCount((prev) => prev + 1);
+          toast.info(payload.message || 'You have a new update.', payload.title || 'Notification');
+        });
+      })
+      .catch(() => {
+        if (!cancelled) setConnected(false);
       });
-      setUnreadCount((prev) => prev + 1);
-      toast.info(payload.message || 'You have a new update.', payload.title || 'Notification');
-    });
 
     return () => {
-      socket.disconnect();
+      cancelled = true;
+      if (activeSocket) {
+        activeSocket.disconnect();
+      }
       socketRef.current = null;
       setConnected(false);
     };

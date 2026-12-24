@@ -50,7 +50,13 @@ export default function LoginPage() {
       const res = await login({ email: email.trim(), password });
       const role = res?.user?.role;
       toast.success(`Welcome back, ${res?.user?.name || 'user'}.`, 'Signed in');
-      if (from && !from.startsWith('/login') && !from.startsWith('/register')) {
+      if (
+        typeof from === 'string' &&
+        from.startsWith('/') &&
+        !from.startsWith('//') &&
+        !from.startsWith('/login') &&
+        !from.startsWith('/register')
+      ) {
         navigate(from, { replace: true });
       } else {
         navigate(role === 'admin' ? '/admin/dashboard' : '/student/dashboard', { replace: true });

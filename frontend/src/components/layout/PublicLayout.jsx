@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { Menu, X, LogOut, LayoutDashboard } from 'lucide-react';
 import BrandMark from '../ui/BrandMark';
 import Button from '../ui/Button';
@@ -91,17 +90,10 @@ export default function PublicLayout() {
                   onClick={(e) => handleNavClick(e, item)}
                   className={`relative whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     isActive
-                      ? 'text-[var(--accent-primary-text)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                      ? 'bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-text)]'
+                      : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="public-nav-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[var(--accent-primary-subtle)]"
-                    />
-                  )}
                   {item.label}
                 </Link>
               );

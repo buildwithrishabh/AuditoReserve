@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import {
   LayoutDashboard,
   Building2,
@@ -148,17 +147,10 @@ export default function WorkspaceLayout({ role = 'student' }) {
                     aria-label={isNarrow ? item.label : undefined}
                     className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'text-[var(--accent-primary-text)] font-semibold'
+                        ? 'bg-[var(--accent-primary-subtle)] font-semibold text-[var(--accent-primary-text)]'
                         : 'text-[var(--ink-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink-primary)]'
                     } ${isNarrow ? 'justify-center px-0' : ''}`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId={isMobile ? 'workspace-nav-mobile' : `workspace-nav-${role}`}
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 -z-0 rounded-xl bg-[var(--accent-primary-subtle)]"
-                      />
-                    )}
                     {isActive && !isNarrow && (
                       <span
                         className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[var(--accent-primary)]"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { paymentApi } from '../../api/endpoints';
+import { createIdempotencyKey } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { loadRazorpayScript } from '../../utils/loadRazorpay';
@@ -39,12 +40,23 @@ export default function PaymentPage() {
   const [paidSuccess, setPaidSuccess] = useState(false);
   const [isExpired, setIsExpired] = useState(false);
 
+  const orderIdempotencyKeyRef = useRef(null);
+  const verifyIdempotencyKeyRef = useRef(null);
+
+  useEffect(() => {
+    orderIdempotencyKeyRef.current = null;
+    verifyIdempotencyKeyRef.current = null;
+  }, [bookingId]);
+
   const loadOrder = useCallback(async () => {
     setLoading(true);
     setError('');
     setIsExpired(false);
     try {
-      const res = await paymentApi.createOrder(bookingId);
+      if (!orderIdempotencyKeyRef.current) {
+        orderIdempotencyKeyRef.current = createIdempotencyKey(`order_${bookingId}`);
+      }
+      const res = await paymentApi.createOrder(bookingId, orderIdempotencyKeyRef.current);
       setOrderData(res);
       const cd = getCountdown(res?.booking?.paymentDeadline);
       setIsExpired(Boolean(cd?.expired));
@@ -91,12 +103,18 @@ export default function PaymentPage() {
         setPaying(false);
         setVerifying(true);
         try {
-          await paymentApi.verify({
-            bookingId,
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature,
-          });
+          if (!verifyIdempotencyKeyRef.current) {
+            verifyIdempotencyKeyRef.current = createIdempotencyKey(`verify_${bookingId}`);
+          }
+          await paymentApi.verify(
+            {
+              bookingId,
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+            },
+            verifyIdempotencyKeyRef.current
+          );
           setPaidSuccess(true);
           toast.success('Payment verified! Your auditorium booking is confirmed.', 'Confirmed');
         } catch (verifyErr) {

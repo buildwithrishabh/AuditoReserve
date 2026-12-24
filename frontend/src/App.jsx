@@ -1,6 +1,5 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
@@ -45,15 +44,14 @@ const AuditoriumFormPage = lazy(() => import('./pages/admin/AuditoriumFormPage')
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <ThemeProvider>
-        <ToastProvider>
-          <AuthProvider>
-            <NotificationProvider>
-              <BrowserRouter>
-                <RouteErrorBoundary>
-                  <Suspense fallback={<LoadingScreen label="Loading page..." />}>
-                    <Routes>
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <BrowserRouter>
+              <RouteErrorBoundary>
+                <Suspense fallback={<LoadingScreen label="Loading page..." />}>
+                  <Routes>
                     {/* Public Experience */}
                     <Route element={<PublicLayout />}>
                       <Route path="/" element={<HomePage />} />
@@ -119,14 +117,13 @@ export default function App() {
                     <Route element={<PublicLayout />}>
                       <Route path="*" element={<NotFoundPage />} />
                     </Route>
-                    </Routes>
-                  </Suspense>
-                </RouteErrorBoundary>
-              </BrowserRouter>
-            </NotificationProvider>
-          </AuthProvider>
-        </ToastProvider>
-      </ThemeProvider>
-    </MotionConfig>
+                  </Routes>
+                </Suspense>
+              </RouteErrorBoundary>
+            </BrowserRouter>
+          </NotificationProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }

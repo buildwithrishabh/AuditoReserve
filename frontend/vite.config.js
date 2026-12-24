@@ -7,11 +7,20 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          motion: ['framer-motion'],
-          socket: ['socket.io-client'],
-          utils: ['axios', 'date-fns'],
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (/node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) {
+            return 'react-vendor';
+          }
+          if (id.includes('framer-motion') || id.includes('motion-dom') || id.includes('motion-utils')) {
+            return 'motion';
+          }
+          if (id.includes('socket.io-client') || id.includes('engine.io-client')) {
+            return 'socket';
+          }
+          if (id.includes('axios') || id.includes('date-fns')) {
+            return 'utils';
+          }
         },
       },
     },

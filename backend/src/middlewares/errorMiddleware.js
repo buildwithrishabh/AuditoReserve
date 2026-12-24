@@ -52,6 +52,14 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
+  // Catch JWT verification / expiration errors
+  if (err.name === "JsonWebTokenError" || err.name === "TokenExpiredError") {
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token",
+    });
+  }
+
   // Catch Multer limit / field errors
   if (err.code === "LIMIT_FILE_SIZE") {
     return res.status(400).json({

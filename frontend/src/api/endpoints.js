@@ -18,7 +18,8 @@ export const authApi = {
 
 export const auditoriumApi = {
   getAll: () => apiClient.get('/auditoriums/viewAllAuditoriums').then((r) => r.data),
-  getById: (id) => apiClient.get(`/auditoriums/viewAuditorium/${id}`).then((r) => r.data),
+  getById: (id) =>
+    apiClient.get(`/auditoriums/viewAuditorium/${encodeURIComponent(id)}`).then((r) => r.data),
   create: (formData) =>
     apiClient
       .post('/auditoriums/createAuditorium', formData, {
@@ -27,11 +28,12 @@ export const auditoriumApi = {
       .then((r) => r.data),
   update: (id, formData) =>
     apiClient
-      .put(`/auditoriums/updateAuditorium/${id}`, formData, {
+      .put(`/auditoriums/updateAuditorium/${encodeURIComponent(id)}`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       .then((r) => r.data),
-  remove: (id) => apiClient.delete(`/auditoriums/deleteAuditorium/${id}`).then((r) => r.data),
+  remove: (id) =>
+    apiClient.delete(`/auditoriums/deleteAuditorium/${encodeURIComponent(id)}`).then((r) => r.data),
 };
 
 export const bookingApi = {
@@ -42,17 +44,17 @@ export const bookingApi = {
   create: (payload) => apiClient.post('/bookings/createBooking', payload).then((r) => r.data),
   getMyBookings: (params = {}) =>
     apiClient.get('/bookings/my-bookings', { params }).then((r) => r.data),
-  cancel: (id) => apiClient.put(`/bookings/cancel/${id}`).then((r) => r.data),
+  cancel: (id) => apiClient.put(`/bookings/cancel/${encodeURIComponent(id)}`).then((r) => r.data),
   getAll: (params = {}) => apiClient.get('/bookings/all', { params }).then((r) => r.data),
   updateStatus: (id, status) =>
-    apiClient.put(`/bookings/status/${id}`, { status }).then((r) => r.data),
+    apiClient.put(`/bookings/status/${encodeURIComponent(id)}`, { status }).then((r) => r.data),
 };
 
 export const paymentApi = {
   createOrder: (bookingId, idempotencyKey) =>
     apiClient
       .post(
-        `/payments/create-order/${bookingId}`,
+        `/payments/create-order/${encodeURIComponent(bookingId)}`,
         {},
         {
           headers: {
@@ -71,9 +73,11 @@ export const paymentApi = {
       })
       .then((r) => r.data),
   getReceipt: (bookingId) =>
-    apiClient.get(`/payments/${bookingId}/receipt`, { params: { format: 'json' } }).then((r) => r.data),
+    apiClient
+      .get(`/payments/${encodeURIComponent(bookingId)}/receipt`, { params: { format: 'json' } })
+      .then((r) => r.data),
   downloadReceiptPdf: (bookingId) =>
-    apiClient.get(`/payments/${bookingId}/receipt/download`, {
+    apiClient.get(`/payments/${encodeURIComponent(bookingId)}/receipt/download`, {
       responseType: 'blob',
     }),
 };
@@ -81,7 +85,7 @@ export const paymentApi = {
 export const notificationApi = {
   getAll: (params = {}) => apiClient.get('/notifications', { params }).then((r) => r.data),
   getUnreadCount: () => apiClient.get('/notifications/unread-count').then((r) => r.data),
-  markAsRead: (id) => apiClient.patch(`/notifications/${id}`).then((r) => r.data),
+  markAsRead: (id) => apiClient.patch(`/notifications/${encodeURIComponent(id)}`).then((r) => r.data),
   markAllAsRead: () => apiClient.patch('/notifications/read-all').then((r) => r.data),
-  remove: (id) => apiClient.delete(`/notifications/${id}`).then((r) => r.data),
+  remove: (id) => apiClient.delete(`/notifications/${encodeURIComponent(id)}`).then((r) => r.data),
 };
