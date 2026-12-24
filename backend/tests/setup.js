@@ -89,6 +89,9 @@ beforeAll(async () => {
   if (mongoose.connection.readyState === 0) {
     await mongoose.connect(process.env.MONGODB_URI, {
       serverSelectionTimeoutMS: 5000,
+      runtimeAdapters: {
+        os: require("os"),
+      },
     });
   }
 

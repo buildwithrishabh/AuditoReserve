@@ -28,10 +28,10 @@ describe("Unit: EmailOptions Templates", () => {
   });
 
   it.each([
-    ["confirmed", "Reservation Confirmed", "View & Download Receipt", "?receipt=b1"],
-    ["approved", "Reservation Approved", "Complete Payment Now", "/student/payment/b1"],
-    ["cancelled", "Reservation Cancelled", "View My Reservations", "/student/my-bookings"],
-    ["pending", "Reservation Pending Review", "View My Reservations", "/student/my-bookings"],
+    ["confirmed", "Reservation Confirmed", "View Booking & Receipt", "?receipt=b1"],
+    ["approved", "Reservation 12-Hour Payment Hold", "Complete Payment", "/student/payment/b1"],
+    ["cancelled", "Reservation Cancelled", "View Booking", "/student/my-bookings"],
+    ["pending", "Reservation Pending Review", "View Booking", "/student/my-bookings"],
   ])(
     "bookingUpdatedEmail formats %s status with matching CTA and link",
     async (status, expectedSubjectPart, expectedCta, expectedLinkPart) => {
