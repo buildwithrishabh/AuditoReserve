@@ -1,0 +1,74 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to production
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # Deploy Backend API
+      - name: Trigger Backend API Deploy
+        env:
+          API_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$API_DEPLOY_HOOK_URL" ]; then
+            echo "Backend API deploy hook URL is missing."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            --request POST "$API_DEPLOY_HOOK_URL"
+
+          echo "Backend API deployment triggered."
+
+      # Deploy Backend Worker
+      - name: Trigger Backend Worker Deploy
+        env:
+          WORKER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_WORKER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$WORKER_DEPLOY_HOOK_URL" ]; then
+            echo "Backend Worker deploy hook URL is missing."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            --request POST "$WORKER_DEPLOY_HOOK_URL"
+
+          echo "Backend Worker deployment triggered."
+
+      # Verify Backend API Health
+      - name: Smoke Check Backend Health
+        env:
+          BACKEND_HEALTH_URL: ${{ secrets.BACKEND_HEALTH_URL }}
+        run: |
+          if [ -z "$BACKEND_HEALTH_URL" ]; then
+            echo "Health check URL is not configured. Skipping."
+            exit 0
+          fi
+
+          echo "Waiting for backend to come online..."
+
+          for i in $(seq 1 12); do
+            if curl --fail --silent --show-error \
+              --max-time 5 "$BACKEND_HEALTH_URL"; then
+              echo "Backend is healthy!"
+              exit 0
+            fi
+
+            echo "Attempt $i failed. Retrying in 10 seconds..."
+            sleep 10
+          done
+
+          echo "Health check failed after 12 attempts."
+          exit 1

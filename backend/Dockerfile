@@ -1,7 +1,7 @@
 # ---------------------------------------------------
 # Stage: Base Image
 # ---------------------------------------------------
-FROM node:20-alpine
+FROM node:24-alpine
 
 # Set working directory inside container
 WORKDIR /app

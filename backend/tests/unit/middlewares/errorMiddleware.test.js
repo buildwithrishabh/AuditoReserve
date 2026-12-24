@@ -79,6 +79,30 @@ describe("Unit: Error Middleware", () => {
       });
     });
 
+    it("should handle JWT JsonWebTokenError with 401 status", () => {
+      const err = { name: "JsonWebTokenError", message: "jwt malformed" };
+
+      errorHandler(err, req, res, next);
+
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        message: "Invalid or expired token",
+      });
+    });
+
+    it("should handle JWT TokenExpiredError with 401 status", () => {
+      const err = { name: "TokenExpiredError", message: "jwt expired" };
+
+      errorHandler(err, req, res, next);
+
+      expect(res.status).toHaveBeenCalledWith(401);
+      expect(res.json).toHaveBeenCalledWith({
+        success: false,
+        message: "Invalid or expired token",
+      });
+    });
+
     it("should handle Multer LIMIT_FILE_SIZE error with 400 status", () => {
       const err = { code: "LIMIT_FILE_SIZE" };
 

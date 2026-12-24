@@ -38,7 +38,7 @@ function csrfProtection(req, res, next) {
       });
     }
   } else if (referer) {
-    let refererOrigin = null;
+    let refererOrigin;
     try {
       refererOrigin = new URL(referer).origin;
     } catch {
