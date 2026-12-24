@@ -1,189 +1,108 @@
 # AuditoReserve
 
-> Institutional campus auditorium reservation and facility lifecycle management platform with distributed concurrency control, real-time event distribution, and asynchronous background processing.
+> Full-stack campus auditorium reservation and facility management platform with distributed Redis locking, real-time Socket.IO notifications, BullMQ background workers, and Razorpay checkout.
 
 [![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](https://opensource.org/licenses/ISC)
-[![Node.js](https://img.shields.io/badge/Node.js-v20+-339933.svg?logo=node.js)](https://nodejs.org/)
-[![Express.js](https://img.shields.io/badge/Express.js-v4.21-000000.svg?logo=express)](https://expressjs.com/)
-[![React](https://img.shields.io/badge/React-v18.3-61DAFB.svg?logo=react)](https://react.dev/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_v9.6-47A248.svg?logo=mongodb)](https://www.mongodb.com/)
-[![Redis](https://img.shields.io/badge/Redis-ioredis_v5.10-DC382D.svg?logo=redis)](https://redis.io/)
-[![BullMQ](https://img.shields.io/badge/BullMQ-v5.78_Queues-FF4500.svg)](https://bullmq.io/)
-[![Socket.IO](https://img.shields.io/badge/Socket.IO-v4.8_Realtime-010101.svg?logo=socket.io)](https://socket.io/)
-[![Tests](https://img.shields.io/badge/Tests-136%20Passed-brightgreen.svg)]()
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088FF.svg?logo=githubactions&logoColor=white)](./.github/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-24-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB.svg?logo=react&logoColor=black)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-4.21-000000.svg?logo=express)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9.6-47A248.svg?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Redis](https://img.shields.io/badge/Redis-ioredis_5.10-DC382D.svg?logo=redis&logoColor=white)](https://redis.io/)
+[![Tests](https://img.shields.io/badge/Tests-255_Passing-brightgreen.svg)](#testing)
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Architecture Overview](#architecture-overview)
+- [Project Structure](#project-structure)
+- [Prerequisites](#prerequisites)
+- [Installation & Environment Setup](#installation--environment-setup)
+- [Running the Project](#running-the-project)
+- [API Reference](#api-reference)
+- [Testing & Linting](#testing--linting)
+- [Deployment & CI/CD](#deployment--cicd)
+- [Future Improvements](#future-improvements)
+- [License & Author](#license--author)
 
 ---
 
 ## Overview
 
-University auditoriums, conference halls, and seminar venues are high-demand campus resources that frequently suffer from double-booking race conditions, unconfirmed slot hoarding, administrative friction, and untracked manual payments.
+University auditoriums and seminar halls often deal with overlapping requests, manual email approvals, uncollected payments, and slow paper receipts.
 
-**AuditoReserve** is a full-stack platform built specifically to resolve these operational bottlenecks:
-- **Zero Double-Bookings:** Enforces distributed locking via Redis (`Redlock`) and MongoDB ACID multi-document transactions during reservation creation, review, and payment confirmation.
-- **Automated Slot Recapture:** Frees unreviewed booking requests after 24 hours and revokes unpaid approvals after 12 hours using BullMQ delayed job schedulers.
-- **Zero-Disk Media Pipeline:** Generates branded PDF tax receipts directly into Cloudinary CDN via Node.js memory streams, shielding application servers from disk saturation.
-- **Cross-Node Live Updates:** Propagates real-time approval status badges, payment notifications, and calendar bookings across multiple server instances via `@socket.io/redis-adapter`.
-- **Institutional Trust & Security:** Restricts student registration to verified university email domains (`@tmu.ac.in`), safeguards authentication via HttpOnly token rotation, and prevents replay attacks through atomic Redis sliding-window rate limiters.
+**AuditoReserve** replaces that workflow with a structured, automated booking lifecycle:
+
+1. **Discover** venues with capacity, hourly pricing, amenities, photo galleries, and live monthly calendars.
+2. **Request** a date and time slot under Redis distributed locking so overlapping bookings cannot slip through.
+3. **Review** requests in the Admin console; approving creates a Razorpay order, sets a 12-hour payment hold, and auto-declines conflicting pending requests.
+4. **Pay & Verify** via Razorpay Checkout with `crypto.timingSafeEqual` HMAC-SHA256 verification and Redis-backed idempotency keys.
+5. **Confirm & Track** with real-time Socket.IO notifications, transactional emails, and streaming PDF receipts stored on Cloudinary.
 
 ---
 
 ## Key Features
 
 ### Student Experience
-- **Interactive Venue Discovery:** Filter auditoriums by capacity, facilities, pricing, and visual photo galleries with fast-loading Redis cache-aside reads.
-- **Availability Calendar:** Inspect confirmed and approved reservations month-by-month (`/api/bookings/calendar`) to find free slots.
-- **Collision-Guarded Requests:** Book venues with date, start time, end time, and event description validations; limited to a maximum of 3 concurrent pending requests per student.
-- **In-App Razorpay Checkout:** Secure payment initiation with 12-hour expiration timer countdown and cryptographic HMAC-SHA256 signature verification.
-- **Direct Receipt Downloads:** Stream vector-rendered PDF payment invoices directly through secure CDN proxy streams (`/api/payments/:bookingId/receipt/download`).
-- **Live WebSocket Notifications:** Instant push alerts for review decisions, payment receipts, and automated cancellations.
+- **Cinematic Discovery & Slider:** Homepage hero with integrated auditorium search dock, Cloudinary-optimized venue imagery, and an auto/manual floating-arrow carousel (`FeaturedAuditoriumsSlider.jsx`) when more than 3 halls exist.
+- **Availability Calendar:** Month-by-month slot inspection via `/api/bookings/calendar`.
+- **Conflict-Guarded Booking Requests:** Maximum 3 active pending requests per student, server-side overlap prevention, and 24-hour unreviewed expiry.
+- **Razorpay Checkout:** In-app payment flow with 12-hour hold countdown timer and idempotent order/verification requests.
+- **Verified PDF Receipts:** In-app receipt preview (`ReceiptModal.jsx`) and direct PDF download stream (`/api/payments/:bookingId/receipt/download`).
+- **Live Notifications & Theme:** Real-time Socket.IO updates (lazy-loaded only after login), unread badge counter, and light/dark mode persisted via `theme-init.js`.
 
-### Administrative Governance
-- **Venue Lifecycle (CRUD):** Catalog halls, update specifications, and upload up to 5 high-resolution venue photos directly to Cloudinary with automatic cleanup of replaced assets.
-- **Conflict-Guarded Approval Workflow:** Approve or reject applications under distributed locks, automatically invalidating competing overlapping requests.
-- **Operational Auditing:** Paginated, status-filtered, and venue-filtered reservation oversight.
-- **Automated Deadline Expiry:** Background workers clean expired pending requests (24h) and unfulfilled payments (12h) without manual intervention.
+### Administrator Operations
+- **Venue Management (CRUD):** Create, edit, and delete auditoriums with up to 5 Cloudinary image uploads (and automatic cleanup on replacement/deletion).
+- **Approval Queue:** Paginated, filterable booking oversight with atomic approval/rejection and automatic conflict cancellation.
+- **Automated Expiry:** Standalone BullMQ worker releases expired pending requests and unpaid 12-hour holds without manual intervention.
 
-### Platform Architecture & Resilience
-- **Decoupled Worker Topology:** Isolates CPU-intensive PDF generation, email dispatches, and delayed cron-like expiry monitors in a standalone `worker.js` process.
-- **Worker Health Probe:** Embedded micro-HTTP probe on port `10000` enables Kubernetes/Docker container health monitoring.
-- **Sliding-Window Rate Limiting:** Atomic Redis Lua script prevents burst flooding across authentication, booking creation, and payment verification endpoints.
-- **Graceful Process Teardown:** Handles `SIGINT` and `SIGTERM` signals by completing active jobs, closing Socket.IO connections, draining BullMQ queues, and terminating database connection pools cleanly.
-
----
-
-## Architecture
-
-The system employs a decoupled, multi-process topology:
-1. **Stateless API & Real-Time Gateway (`server.js`):** Ingests client HTTP traffic, enforces security middleware, coordinates distributed locks, and synchronizes WebSocket rooms via Redis Pub/Sub.
-2. **Dedicated Background Worker Engine (`worker.js`):** Consumes BullMQ queues (`email-queue`, `booking-expiry`, `pdf-generation-queue`) independently of the web event loop.
-3. **Distributed State & In-Memory Mesh (Redis 7):** Serves as the central bus for distributed locks, caching, queue state, sliding-window rate limit counters, and Socket.IO cluster broadcast.
-4. **Data Persistence (MongoDB 7):** Stores relational documents with compound uniqueness indexes and supports ACID multi-document transactions.
-
-```mermaid
-flowchart TB
-    subgraph Clients ["Client Applications"]
-        SPA["React 18 SPA (Vite / React Query)"]
-        WS["Socket.IO Client"]
-    end
-
-    subgraph Security ["Security & Middleware Pipeline"]
-        CorsHelmet["CORS & Helmet Security Headers"]
-        RateLimiter["Redis Sliding Window Limiter (Lua)"]
-        AuthShield["JWT Cookie Guard (Access + Refresh Rotation)"]
-        Idempotency["Redis Idempotency Filter"]
-    end
-
-    subgraph APITier ["Stateless Web Tier (server.js)"]
-        ExpressApp["Express.js API Controllers"]
-        SocketServer["Socket.IO Gateway"]
-    end
-
-    subgraph StateBus ["Distributed State Bus (Redis 7)"]
-        Redlock["Redlock Concurrency Locks"]
-        Cache["Auditorium Catalog Cache (5m TTL)"]
-        Adapter["Socket.IO Redis Adapter Pub/Sub"]
-        Queues["BullMQ Queues (email, expiry, pdf)"]
-    end
-
-    subgraph WorkerTier ["Background Worker Tier (worker.js)"]
-        EmailWorker["Email Worker (Brevo API / SMTP)"]
-        ExpiryWorker["Booking Expiry Worker (12h/24h)"]
-        PdfWorker["PDFKit Worker (Concurrency: 2)"]
-        WorkerProbe["HTTP Health Check (:10000)"]
-    end
-
-    subgraph DataStorage ["Database & External Services"]
-        MongoDB[("MongoDB 7 Database")]
-        Cloudinary["Cloudinary CDN"]
-        Razorpay["Razorpay Payments API"]
-        Brevo["Brevo Transactional Email"]
-    end
-
-    SPA --> CorsHelmet --> RateLimiter --> AuthShield --> Idempotency --> ExpressApp
-    WS <--> SocketServer
-    SocketServer <--> Adapter
-    ExpressApp <--> Redlock
-    ExpressApp <--> Cache
-    ExpressApp --> Queues
-    ExpressApp <--> MongoDB
-    ExpressApp --> Razorpay
-
-    Queues --> EmailWorker & ExpiryWorker & PdfWorker
-    EmailWorker --> Brevo
-    ExpiryWorker <--> MongoDB
-    PdfWorker -->|Direct Memory Stream| Cloudinary
-    PdfWorker <--> MongoDB
-```
-
-For complete sequence diagrams, transaction flowcharts, and component breakdowns, see [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
+### Platform Engineering
+- **Decoupled Worker Process:** Isolates BullMQ jobs (`email-queue`, `booking-expiry`, `pdf-generation-queue`) from the HTTP/Socket.IO API server.
+- **Security Controls:** `httpOnly` JWT access/refresh cookies with rotation, CSRF protection (`Origin`/`Referer` allow-list + `X-Requested-With` header), strict CORS allow-list, Helmet headers, CSP in `frontend/public/_headers`, Zod request validation, and Redis sliding-window rate limiting.
+- **Zero-Disk PDF Pipeline:** PDFKit streams invoice bytes straight into Cloudinary without writing temporary files to disk.
+- **Optimized Frontend Bundle:** Route-level `React.lazy()` code splitting, Rollup `manualChunks`, and lazy-loaded `socket.io-client` and `framer-motion` (excluded from initial `/` load).
 
 ---
 
 ## Tech Stack
 
-### Backend
-- **Runtime:** Node.js (>= 20.0.0)
-- **Framework:** Express.js 4.21
-- **Real-Time Mesh:** Socket.IO 4.8 with `@socket.io/redis-adapter` 8.3
-- **Background Jobs:** BullMQ 5.78
-- **Document Generation:** PDFKit 0.20
-- **Validation:** Zod 4.6
-- **Logging & Security:** Winston 3.19, Helmet 8.1, bcryptjs 3.0, cookie-parser 1.4
+| Layer | Technologies (from manifests) |
+| :--- | :--- |
+| **Frontend** | React `18.3.1`, Vite `6.4.6`, React Router DOM `7.1.1`, Tailwind CSS `4.0.0` (`@tailwindcss/vite`), Axios `1.7.9`, `date-fns` `4.1.0`, `framer-motion` `15.0.3`, `lucide-react` `0.469.0`, `socket.io-client` `4.8.1` |
+| **Backend API** | Node.js `24`, Express `4.21.0`, Socket.IO `4.8.3` + `@socket.io/redis-adapter` `8.3.0`, Zod `4.6.7`, Helmet `8.1.0`, `cors` `2.8.6`, `cookie-parser` `1.4.7`, `bcryptjs` `3.0.3`, `jsonwebtoken` `9.0.3`, Winston `3.19.0`, Morgan `1.10.1` |
+| **Database & Cache** | MongoDB (Mongoose `9.6.2`), Redis (`ioredis` `5.10.1`) |
+| **Background Jobs** | BullMQ `6.9.1` (`email-queue`, `booking-expiry`, `pdf-generation-queue`), PDFKit `0.20.2` |
+| **External Services** | Razorpay `2.9.6`, Cloudinary `2.12.1` + Multer `2.1.1` / `multer-storage-cloudinary` `2.2.1`, Nodemailer `11.1.0` / Brevo HTTP API |
+| **Testing & Quality** | Vitest `2.1.8` + Testing Library (`frontend`), Jest `30.4.2` + Supertest `7.3.1` + `ioredis-mock` `8.13.1` (`backend`), ESLint `9` (`frontend`) / ESLint `10` (`backend`) |
+| **CI/CD & Containers** | GitHub Actions (`.github/workflows/ci.yml`, `cd.yml`), Docker (`node:24-alpine`), Docker Compose, Cloudflare Pages / Netlify (`_headers`, `_redirects`), Render (API + Worker) |
 
-### Frontend
-- **Framework:** React 18.3 with Vite 6.0
-- **Data Fetching:** TanStack React Query 5.66
-- **Routing:** React Router DOM 7.1
-- **Icons & Styling:** Lucide React 0.468, Vanilla CSS (Design-system tokens)
-- **HTTP & Sockets:** Axios 1.7, Socket.IO Client 4.8
-
-### Database & Storage
-- **Primary Database:** MongoDB 7.0 via Mongoose 9.6 (Compound indexes, ACID sessions)
-- **In-Memory Store:** Redis 7.0 via ioredis 5.10 (Distributed locking, sliding-window rate limit scripts, cache-aside, pub/sub)
-- **Media & File Storage:** Cloudinary SDK 1.41 with Multer Storage Cloudinary 4.0
-
-### Infrastructure & External Services
-- **Containerization:** Docker multi-stage builds (`Dockerfile`, `docker-compose.yml`)
-- **Payment Processing:** Razorpay Node SDK 2.9 (Order generation, HMAC-SHA256 signature verification)
-- **Email Delivery:** Brevo HTTP API (`v3/smtp/email`) with Nodemailer 8.0 SMTP fallback
-- **Testing:** Jest 30.5, Supertest 7.3, ioredis-mock 8.13
+> **Note:** Check exact installed versions in `backend/package.json` and `frontend/package.json` (lockfiles committed in both).
 
 ---
 
-## How the System Works
+## Architecture Overview
 
-### 1. User Registration & Domain Verification
-1. The student submits their name, university email, and password.
-2. The system verifies that the email domain strictly matches `UNIVERSITY_DOMAIN` (e.g., `@tmu.ac.in`).
-3. An unhashed 32-byte cryptographically random token is generated, while its SHA-256 hash is saved to MongoDB with a 24-hour expiration.
-4. An activation job is enqueued to `email-queue` and delivered via Brevo HTTP API.
-5. The student clicks the activation link (`/api/auth/verify-email?token=...`), which hashes the incoming token, locates the user record, and flips `isVerified: true`.
+AuditoReserve runs as a **decoupled two-process backend** (HTTP/Socket.IO API + BullMQ Worker) paired with a **React SPA frontend**, connected through MongoDB and Redis.
 
-### 2. Booking Submission & Concurrency Control
-1. The student submits an auditorium reservation specifying a future date and time window.
-2. Input is validated against a 24-hour time format, non-past date, and non-overlapping window constraints.
-3. The server acquires a **Redlock distributed lock** keyed by `lock:auditorium:<auditoriumId>:<date>` for 10 seconds.
-4. The system asserts that the student has fewer than 3 active `pending` requests and that no existing booking is `approved`, `confirmed`, or pending for overlapping hours.
-5. The booking is inserted with status `pending`, and a 24-hour delayed cancellation job is enqueued into `booking-expiry`.
+```mermaid
+flowchart LR
+    Browser["React 18 SPA (Vite)"] -->|"HTTPS /api/*"| API["Express API (server.js :5000)"]
+    Browser <-->|"WSS /socket.io"| API
+    API <--> MongoDB[("MongoDB")]
+    API <--> Redis[("Redis (Cache / Locks / Queues / PubSub)")]
+    API -->|"Enqueue jobs"| Redis
+    Worker["BullMQ Worker (worker.js :10000)"] <--> Redis
+    Worker <--> MongoDB
+    Worker --> Email["Brevo / SMTP"]
+    Worker --> Cloudinary["Cloudinary CDN"]
+    API --> Razorpay["Razorpay"]
+```
 
-### 3. Administrative Review & Auto-Cancellation
-1. An administrator reviews the booking at `/api/bookings/status/:id`.
-2. Under a Redlock distributed lock, an **ACID MongoDB transaction** updates the reservation status to `approved` and populates a 12-hour payment deadline (`paymentDeadline = now + 12 hours`).
-3. The transaction automatically scans for all other competing `pending` requests for the same hall and overlapping time slots, setting their statuses to `cancelled` with the reason `"Slot approved for another booking"`.
-4. The 24-hour pending expiry job is removed, and a new 12-hour payment deadline job is scheduled in `booking-expiry`.
-5. An approval notification and transactional email are dispatched asynchronously.
-
-### 4. Payment Verification & Zero-Disk PDF Generation
-1. The student initiates Razorpay checkout via `/api/payments/create-order/:bookingId`. The server checks that the payment deadline has not elapsed.
-2. The student completes payment in the browser, returning `razorpay_order_id`, `razorpay_payment_id`, and `razorpay_signature`.
-3. The client submits verification to `/api/payments/verify` with a mandatory `Idempotency-Key` header.
-4. The server cryptographically validates the signature using `crypto.timingSafeEqual`.
-5. Under a Redlock distributed lock and an ACID database session:
-   - The booking transitions from `approved` to `confirmed`.
-   - The payment record status transitions to `completed`.
-   - The 12-hour delayed expiry job is removed from `booking-expiry`.
-6. A background job is dispatched to `pdf-generation-queue`. The worker renders a vector PDF invoice via PDFKit, streaming chunks directly into Cloudinary without saving files to the host disk.
-7. Upon upload completion, the Cloudinary asset URL is persisted to the payment document, and a Socket.IO push notification is delivered to the student.
+For full C4 context, sequence diagrams, ER schema, locking model, and deployment topology, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
 
 ---
 
@@ -191,327 +110,233 @@ For complete sequence diagrams, transaction flowcharts, and component breakdowns
 
 ```text
 Auditorium Booking System/
-├── package.json              # Monorepo orchestration scripts (dev, build, test)
-├── README.md                 # Primary system documentation & quickstart
-├── docs/                     # In-depth technical specifications
-│   ├── ARCHITECTURE.md       # Deep architectural specifications & sequence flows
-│   ├── API.md                # Comprehensive API endpoint & parameter reference
-│   ├── SECURITY.md           # Threat model, authentication & encryption protocols
-│   └── DESIGN-DECISIONS.md   # Architectural trade-offs & design rationales
+├── .github/workflows/
+│   ├── ci.yml                # Frontend test/build/audit, Backend Jest + Mongo/Redis, Docker build
+│   └── cd.yml                # Triggers Render API + Worker deploy hooks after CI passes on main
+├── ARCHITECTURE.md           # Full system architecture, diagrams, ER model, and ADRs
+├── README.md                 # Project overview, setup, API summary, and usage
+├── package.json              # Root convenience scripts (dev:*, build:*, test:*)
 │
-├── backend/                  # Node.js Express backend & BullMQ worker
+├── backend/
 │   ├── src/
-│   │   ├── config/           # Database, Redis, Cloudinary, Razorpay, Socket.IO & Winston
-│   │   ├── controllers/      # Route controllers (Auth, Auditorium, Booking, Payment, Notification)
-│   │   ├── middlewares/      # Rate limiter (Lua), Idempotency, JWT guard, Role guard, Upload
-│   │   ├── models/           # Mongoose schemas (User, Auditorium, Booking, Payment, Notification)
-│   │   ├── queue/            # BullMQ producers (emailQueue, bookingExpiryQueue, pdfQueue)
-│   │   ├── routes/           # REST API endpoints
-│   │   ├── service/          # Brevo/SMTP email delivery and notification dispatcher
-│   │   ├── utils/            # Redlock, Redis cache, PDF generator, Cloudinary helpers
-│   │   ├── validators/       # Zod request validation schemas
-│   │   ├── worker/           # Background workers (emailWorker, bookingExpiryWorker, pdfWorker)
-│   │   ├── app.js            # Express application bootstrap & route mounting
-│   │   ├── server.js         # HTTP + Socket.IO server entry point
-│   │   └── worker.js         # Standalone BullMQ worker entry point + health probe (:10000)
-│   ├── tests/                # 21 test suites & 136 passing tests
-│   │   ├── helpers/          # Test fixtures and JWT authentication mocks
-│   │   ├── integration/      # Auth, Auditorium, Booking, Payment, Notification API tests
-│   │   └── unit/             # Worker, Redlock, Cache, and Middleware unit tests
-│   ├── Dockerfile            # Multi-stage production container image
-│   ├── docker-compose.yml    # Dual-service composition (API + Worker)
-│   └── .env.example          # Backend environment template
+│   │   ├── config/           # DB, Redis, BullMQ connection, CORS, Socket.IO, Cloudinary, Razorpay, Logger
+│   │   ├── controllers/      # auth, auditorium, booking, payment, notification controllers
+│   │   ├── middlewares/      # protect/authorizeRole, csrfProtection, rateLimiter (Lua), idempotency, upload, validate, errorHandler
+│   │   ├── models/           # User, Auditorium, Booking, Payment, Notification
+│   │   ├── queue/            # emailQueue, bookingExpiryQueue, pdfQueue
+│   │   ├── routes/           # authRoutes, auditoriumRoutes, bookingRoutes, paymentRoutes, notificationRoutes
+│   │   ├── service/          # email.js (Brevo/SMTP), notificationService.js
+│   │   ├── utils/            # cache.js, lock.js, jwt.js, receiptGenerator.js, cloudinaryHelper.js, EmailOptions.js
+│   │   ├── validators/       # Zod validation schemas per module
+│   │   ├── worker/           # emailWorker, bookingExpiryWorker, pdfWorker
+│   │   ├── app.js            # Express middleware pipeline & route mounting
+│   │   ├── server.js         # API HTTP + Socket.IO entry point with graceful shutdown
+│   │   └── worker.js         # BullMQ worker entry point + health probe (:10000)
+│   ├── tests/                # 25 Jest suites (227 tests): unit, integration, concurrency & security
+│   ├── Dockerfile            # node:24-alpine non-root image
+│   ├── docker-compose.yml    # Dual-service local stack (api + worker)
+│   ├── eslint.config.js      # ESLint 10 flat config (CommonJS / Node / Jest)
+│   └── .env.example          # Environment variable template
 │
-└── frontend/                 # React 18 + Vite client application
+└── frontend/
+    ├── public/               # favicon.svg, theme-init.js, _headers (CSP/HSTS), _redirects (SPA fallback)
     ├── src/
-    │   ├── components/       # UI components (Navbar, Modals, ReceiptModal, Notifications)
-    │   ├── context/          # AuthContext (token rotation) and SocketContext (realtime)
-    │   ├── pages/            # Student Dashboard, Admin Panel, Booking, Auth pages
-    │   ├── services/         # Axios API clients with automatic refresh token interceptors
-    │   ├── styles.css        # Design tokens, typography, and responsive styles
-    │   └── main.jsx          # Vite React entry point
-    ├── public/               # Static assets & brand icons
-    ├── vercel.json           # Frontend SPA rewrite rules for production
-    └── vite.config.js        # Vite bundler configuration
+    │   ├── api/              # client.js (Axios + single-flight refresh), endpoints.js
+    │   ├── components/       # layout/, bookings/, ui/, venues/ (incl. FeaturedAuditoriumsSlider, AvailabilityCalendar)
+    │   ├── context/          # AuthContext, NotificationContext (lazy Socket.IO), ThemeContext, ToastContext
+    │   ├── pages/            # public/, auth/, student/, admin/, shared/
+    │   ├── test/             # 6 Vitest files (28 tests)
+    │   ├── utils/            # constants.js, formatters.js, amenityIcons.js, loadRazorpay.js
+    │   ├── App.jsx           # Route definitions & React.lazy() code splitting
+    │   ├── index.css         # Tailwind v4 + CSS design tokens (light & dark themes)
+    │   └── main.jsx          # React entry point
+    ├── eslint.config.js      # ESLint 9 flat config (React + Hooks)
+    ├── vite.config.js        # Dev proxy (/api, /socket.io), manualChunks, Vitest config
+    └── .env.example          # Frontend environment template
 ```
 
 ---
 
-## Getting Started
+## Prerequisites
 
-### Prerequisites
-- **Node.js**: `>= 20.0.0`
-- **npm**: `>= 9.0.0`
-- **MongoDB**: Community Server `>= 7.0` (Replica set recommended for transactions) or MongoDB Atlas URI
-- **Redis**: Server `>= 7.0` (Local or Redis Cloud)
-- **External Accounts (Optional for local testing, required for full feature operation):**
-  - [Cloudinary](https://cloudinary.com/) (Image uploads & PDF storage)
-  - [Razorpay](https://razorpay.com/) (Test mode keys for booking checkout)
-  - [Brevo](https://www.brevo.com/) (Transactional email delivery)
+- **Node.js** `24.x` (matches `.github/workflows/ci.yml` and `backend/Dockerfile`)
+- **npm** `>= 9`
+- **MongoDB** `7.x` (local instance or Atlas; replica set recommended for multi-document transactions)
+- **Redis** `7.x` (local or hosted Redis URI)
+- **Docker** (optional, for containerized API + Worker runs)
 
 ---
 
-### Installation
-
-Clone the repository and install root, backend, and frontend dependencies:
+## Installation & Environment Setup
 
 ```bash
-# Clone the repository
 git clone https://github.com/buildwithrishabh/AuditoReserve.git
 cd "Auditorium Booking System"
 
-# Install backend dependencies
-cd backend && npm install
-
-# Install frontend dependencies
-cd ../frontend && npm install
-
-# Return to project root
+# Install backend & frontend dependencies
+cd backend && npm ci
+cd ../frontend && npm ci
 cd ..
 ```
 
----
+### Backend (`backend/.env`)
 
-### Environment Variables
+Copy `backend/.env.example` to `backend/.env` and fill in values:
 
-#### Backend Configuration (`backend/.env`)
-
-Copy `backend/.env.example` to `backend/.env` and update the values:
-
-```bash
-cp backend/.env.example backend/.env
-```
-
-| Variable | Required | Description | Example |
+| Variable | Required | Purpose | Example Placeholder |
 | :--- | :--- | :--- | :--- |
-| `PORT` | Yes | HTTP API server port | `5000` |
-| `NODE_ENV` | Yes | Application environment | `development` |
-| `FRONTEND_URL` | Yes | Frontend client origin for CORS and cookies | `http://localhost:5173` |
-| `UNIVERSITY_DOMAIN` | Yes | Allowed domain for student registration | `tmu.ac.in` |
-| `MONGODB_URI` | Yes | MongoDB connection string | `mongodb://127.0.0.1:27017/auditoreserve` |
-| `REDIS_HOST` | Yes | Redis host | `127.0.0.1` |
-| `REDIS_PORT` | Yes | Redis port | `6379` |
-| `REDIS_PASSWORD` | No | Redis password (leave blank for local development) | `""` |
-| `JWT_ACCESS_SECRET` | Yes | Secret for 15-minute access tokens | `min_32_chars_random_secret` |
-| `JWT_REFRESH_SECRET` | Yes | Secret for 7-day refresh tokens | `min_32_chars_random_secret` |
-| `BREVO_API_KEY` | Optional* | Brevo HTTP API key for transactional emails | `xkeysib-...` |
-| `FROM_EMAIL` | Optional* | Sender email address | `notifications@yourdomain.com` |
-| `FROM_NAME` | Optional* | Sender display name | `AuditoReserve` |
-| `SMTP_HOST` | Optional* | Fallback SMTP host | `smtp-relay.brevo.com` |
-| `SMTP_PORT` | Optional* | Fallback SMTP port | `587` |
-| `SMTP_USER` | Optional* | Fallback SMTP username | `your_smtp_user` |
-| `SMTP_PASS` | Optional* | Fallback SMTP password | `your_smtp_password` |
-| `CLOUDINARY_CLOUD_NAME` | Optional* | Cloudinary cloud identifier | `your_cloud_name` |
-| `CLOUDINARY_API_KEY` | Optional* | Cloudinary API key | `123456789012345` |
-| `CLOUDINARY_API_SECRET` | Optional* | Cloudinary API secret | `your_secret` |
-| `RAZORPAY_KEY_ID` | Optional* | Razorpay API key ID | `rzp_test_...` |
-| `RAZORPAY_SECRET_KEY` | Optional* | Razorpay API secret key | `your_secret` |
+| `PORT` | No | API server port (default `5000`; worker health probe defaults to `10000`) | `5000` |
+| `NODE_ENV` | Yes | Runtime mode (`development`, `production`, `test`) | `development` |
+| `FRONTEND_URL` | Yes | Comma-separated allowed CORS / Socket.IO origins | `http://localhost:5173` |
+| `UNIVERSITY_DOMAIN` | No | Restricts student sign-ups to this email domain | `tmu.ac.in` |
+| `MONGODB_URI` | Yes | MongoDB connection URI | `mongodb://127.0.0.1:27017/auditoreserve` |
+| `REDIS_URL` | Yes* | Redis connection URI (*or set `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`) | `redis://127.0.0.1:6379` |
+| `JWT_ACCESS_SECRET` | Yes | Signs 15-minute access JWTs | `<random-secret>` |
+| `JWT_REFRESH_SECRET` | Yes | Signs 7-day refresh JWTs | `<random-secret>` |
+| `BREVO_API_KEY` | No | Brevo HTTP API key for transactional emails | `<brevo-api-key>` |
+| `FROM_EMAIL` | No | Sender email address | `notifications@example.com` |
+| `FROM_NAME` | No | Sender display name | `AuditoReserve` |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` | No | Optional SMTP fallback configuration | `smtp-relay.brevo.com` / `587` |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Yes (media) | Venue image uploads & PDF receipt hosting | `<cloudinary-value>` |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_SECRET_KEY` | Yes (payments) | Razorpay order creation & HMAC-SHA256 verification | `rzp_test_...` |
 
-*\* Note: In local development, if external credentials are not set, mock mode or local fallbacks are applied for test suites.*
-
-#### Frontend Configuration (`frontend/.env`)
+### Frontend (`frontend/.env`)
 
 Copy `frontend/.env.example` to `frontend/.env`:
 
-```bash
-cp frontend/.env.example frontend/.env
-```
-
-| Variable | Required | Description | Example |
+| Variable | Required | Purpose | Example Placeholder |
 | :--- | :--- | :--- | :--- |
-| `VITE_API_URL` | Yes | Backend REST API endpoint URL | `http://localhost:5000/api` |
-| `VITE_SOCKET_URL` | Yes | Backend Socket.IO server base URL | `http://localhost:5000` |
+| `VITE_API_URL` | No | API base URL (defaults to `/api` for Vite dev proxy) | `http://localhost:5000/api` |
+| `VITE_SOCKET_URL` | No | Socket.IO server origin (defaults to `window.location.origin`) | `http://localhost:5000` |
+| `VITE_UNIVERSITY_DOMAIN` | No | Display hint on registration form | `tmu.ac.in` |
 
 ---
 
-### Running Locally
+## Running the Project
 
-You can launch all services using the root orchestration scripts or individual terminals:
-
-#### Method A: Root NPM Scripts (Recommended)
-
-Open 3 terminal windows from the repository root:
+### Local Development (3 terminals from repo root)
 
 ```bash
-# Terminal 1: Run Express REST API & Socket.IO server
+# Terminal 1 — Express API + Socket.IO (:5000)
 npm run dev:backend
 
-# Terminal 2: Run BullMQ background workers (email, expiry, PDF)
+# Terminal 2 — BullMQ Background Worker (health probe :10000)
 npm run dev:worker
 
-# Terminal 3: Run Vite Frontend SPA
+# Terminal 3 — Vite Frontend SPA (:5173, proxies /api and /socket.io)
 npm run dev:frontend
 ```
 
-#### Method B: Direct Directory Launch
+### Frontend Production Build & Preview
 
 ```bash
-# Start API Server (Runs on http://localhost:5000)
-cd backend && npm run dev
-
-# Start Background Worker (Health check probe on http://localhost:10000)
-cd backend && npm run dev:worker
-
-# Start Frontend (Runs on http://localhost:5173)
-cd frontend && npm run dev
+npm run build:frontend
+npm run preview:frontend
 ```
 
-#### Verification Endpoints
-- **API Health Check:** `http://localhost:5000/api/health`
-- **Worker Health Probe:** `http://localhost:10000`
-- **Frontend Web UI:** `http://localhost:5173`
-
----
-
-## Docker
-
-The project includes production-ready containerization in `backend/`:
-- `backend/Dockerfile`: Multi-stage Alpine build that can serve as either the API server or the background worker based on container entrypoint commands.
-- `backend/docker-compose.yml`: Launches both the API and Worker containers with isolated responsibilities:
+### Docker Compose (Backend API + Worker)
 
 ```bash
 cd backend
-
-# Build and start both API and Worker containers in the background
 docker compose up -d --build
-
-# Inspect container status
-docker compose ps
-
-# View live API logs
-docker compose logs -f api
-
-# View live worker logs
-docker compose logs -f worker
-
-# Tear down containers
+docker compose logs -f api worker
 docker compose down
 ```
 
----
-
-## API Overview
-
-The backend exposes a structured REST API under the `/api` namespace:
-
-| Module | Base Path | Description | Access | Rate Limit |
-| :--- | :--- | :--- | :--- | :--- |
-| **Auth** | `/api/auth` | Registration, email activation, session refresh, and password recovery | Public / User | 5–30 req / 15m |
-| **Auditoriums** | `/api/auditoriums` | Venue catalog, room details, and administrative CRUD | Public / Admin | 10–60 req / 1m |
-| **Bookings** | `/api/bookings` | Availability calendar, booking creation, cancellation, and admin review | Student / Admin | 5–60 req / 1m |
-| **Payments** | `/api/payments` | Razorpay order creation, signature verification, and PDF invoice downloads | Student / User | 6–20 req / 1m |
-| **Notifications** | `/api/notifications` | Paginated notification inbox, unread badge counter, and read receipts | Authenticated | 30–60 req / 1m |
-| **Health** | `/api/health` | System liveness probe returning uptime, memory, and UTC timestamp | Public | — |
-
-👉 **For the complete endpoint specifications, JSON request/response payloads, and error codes, refer to [docs/API.md](./docs/API.md).**
+- API health check: `http://localhost:5000/api/health`
+- Worker health probe: `http://localhost:10000`
 
 ---
 
-## Security
+## API Reference
 
-AuditoReserve implements defense-in-depth principles across transport, authentication, database, and process boundaries:
+All routes are mounted under `/api` in `backend/src/app.js`. Cookie-authenticated mutating requests require `X-Requested-With` (or `Authorization`) and a trusted `Origin`/`Referer` (`csrfMiddleware.js`).
 
-- **Token Storage & Rotation:** 15-minute access tokens are held in frontend memory (React state), never in browser `localStorage`. 7-day refresh tokens are stored in `HttpOnly`, `SameSite=Lax`, `Secure` cookies with SHA-256 database hashing and automatic token family revocation upon reuse detection.
-- **Sliding-Window Rate Limiting:** Implemented via an atomic Redis Lua script (`ZREMRANGEBYSCORE` + `ZADD` + `EXPIRE`), preventing burst-window evasion.
-- **Timing-Safe Cryptography:** Razorpay webhook/payment signatures are evaluated via `crypto.timingSafeEqual` to prevent side-channel timing attacks.
-- **Domain Verification:** Enforces strict domain checking on email registration to restrict access to authenticated university faculty and students.
-- **Payload Validation & Sanitization:** Strict Zod validation schemas intercept malicious or malformed parameters before reaching controller handlers.
-- **Distributed Lock Security:** Redlock distributed locks release via atomic Lua scripts checking instance ownership tokens, preventing race condition deadlocks.
-
-👉 **For the complete threat model and security architecture, see [docs/SECURITY.md](./docs/SECURITY.md).**
+| Method | Path | Description | Auth |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Server liveness check | Public |
+| `POST` | `/api/auth/register` | Register student account (domain check + verification email) | Public (rate-limited) |
+| `GET` | `/api/auth/verify-email` | Verify account using `?token=` | Public |
+| `POST` | `/api/auth/resend-verification` | Resend verification email | Public (rate-limited) |
+| `POST` | `/api/auth/login` | Sign in, set `httpOnly` access/refresh cookies | Public (rate-limited) |
+| `POST` | `/api/auth/refresh` | Rotate refresh & access tokens | Refresh cookie |
+| `POST` | `/api/auth/logout` | Clear cookies & revoke refresh token in DB | Optional cookie |
+| `POST` | `/api/auth/forget-password` | Queue password reset email (10m token) | Public (rate-limited) |
+| `POST` | `/api/auth/reset-password/:token` | Reset password and clear refresh token | Public (rate-limited) |
+| `GET` | `/api/auth/me` | Fetch current authenticated user | `protect` |
+| `GET` | `/api/auditoriums/viewAllAuditoriums` | List all auditoriums (Redis cached 5m) | Public |
+| `GET` | `/api/auditoriums/viewAuditorium/:id` | Get single auditorium (Redis cached 5m) | Public |
+| `POST` | `/api/auditoriums/createAuditorium` | Create venue (`multipart/form-data`, max 5 images) | `admin` + verified |
+| `PUT` | `/api/auditoriums/updateAuditorium/:id` | Update venue & replace Cloudinary images | `admin` + verified |
+| `DELETE` | `/api/auditoriums/deleteAuditorium/:id` | Delete venue (blocked if active bookings exist) | `admin` + verified |
+| `GET` | `/api/bookings/calendar` | Monthly availability slots (`?auditoriumId&month=YYYY-MM`) | Public |
+| `POST` | `/api/bookings/createBooking` | Submit pending request (max 3 pending, lock-guarded) | `student` + verified |
+| `GET` | `/api/bookings/my-bookings` | Paginated bookings for signed-in student | `student` + verified |
+| `PUT` | `/api/bookings/cancel/:id` | Cancel own eligible booking | `student` + verified |
+| `GET` | `/api/bookings/all` | Paginated list of all bookings | `admin` + verified |
+| `PUT` | `/api/bookings/status/:id` | Approve (12h hold + order) or decline request | `admin` + verified |
+| `POST` | `/api/payments/create-order/:bookingId` | Create/fetch Razorpay order (idempotent) | `student` + verified |
+| `POST` | `/api/payments/verify` | Verify HMAC-SHA256 signature & confirm (`idempotency-key` required) | `student` + verified |
+| `GET` | `/api/payments/:bookingId/receipt` | Receipt data (`?format=json`) | `protect` + verified |
+| `GET` | `/api/payments/:bookingId/receipt/download` | Download PDF receipt | `protect` + verified |
+| `GET` | `/api/notifications` | Paginated notification inbox | `protect` |
+| `GET` | `/api/notifications/unread-count` | Unread notification counter | `protect` |
+| `PATCH` | `/api/notifications/read-all` | Mark all notifications read | `protect` |
+| `PATCH` | `/api/notifications/:id` | Mark one notification read | `protect` |
+| `DELETE` | `/api/notifications/:id` | Delete notification | `protect` |
 
 ---
 
-## Scalability
-
-AuditoReserve is designed for independent horizontal scaling:
-
-- **Decoupled Worker Scaling:** The `worker.js` process operates independently from `server.js`. Heavy jobs like PDF rendering and batch email dispatches can be scaled to dedicated worker nodes without degrading API latency.
-- **Multi-Node WebSocket Sync:** `@socket.io/redis-adapter` distributes Socket.IO events across any number of Express API instances using Redis Pub/Sub channels.
-- **Cache-Aside Pattern:** Venue details and lists are served directly from Redis with a 5-minute TTL, drastically reducing MongoDB read contention. Mutations automatically purge affected keys.
-- **Database Optimization:** MongoDB compound indexes (`auditorium + date + startTime + endTime`, `student + status`, `user + isRead`) optimize frequent queries and prevent full table scans.
-
----
-
-## Testing
-
-The backend includes a comprehensive automated test suite built with Jest, Supertest, and `ioredis-mock`:
+## Testing & Linting
 
 ```bash
+# Backend — Jest (25 suites, 227 tests) + ESLint
 cd backend
-
-# Execute all test suites
 npm test
-
-# Run tests with code coverage report
 npm run test:coverage
+npm run lint
+
+# Frontend — Vitest (6 files, 28 tests) + ESLint
+cd ../frontend
+npm test
+npm run lint
 ```
 
-### Coverage Scope:
-- **136 automated tests** across **21 test suites**.
-- **Unit Tests:** Validates middleware (JWT auth, rate limiting, error formatting, idempotency), utilities (Redlock, cache-aside, receipt generator), and BullMQ worker processors.
-- **Integration Tests:** Verifies end-to-end flows for `/api/auth`, `/api/auditoriums`, `/api/bookings`, `/api/payments`, and `/api/notifications`.
-- **Concurrency Tests:** Verifies distributed lock behavior during simulated concurrent admin approvals and parallel payment verification attempts.
+- **Backend tests** use `backend/tests/setupEnv.js` and `backend/tests/setup.js` (mocks Redis with `ioredis-mock`, queues, Razorpay, Cloudinary, and ESM `cookie`, and passes `runtimeAdapters: { os: require("os") }` for Mongoose 9 / MongoDB driver v7 compatibility under Jest).
+- **Frontend tests** cover formatters/overlap math, `CustomDropdown`, `VenueDiscoveryPanel`, `RegisterPage`, `ProfilePage`, API security defaults, `VenueImage` loading priority, path encoding, `LoginPage` open-redirect guard, and `HomePage` hero regressions.
 
 ---
 
-## Deployment
+## Deployment & CI/CD
 
-### Frontend Deployment (Vercel / Cloudflare Pages)
-The React application contains a production configuration in `frontend/vercel.json` configured for Single Page Application client-side routing rewrites:
-```json
-{
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}
-```
-Set `VITE_API_URL` and `VITE_SOCKET_URL` in your hosting dashboard to point to the production backend URL.
+### GitHub Actions
+- **CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))** runs on pushes and PRs to `main`:
+  - `frontend`: Node 24 → `npm ci` → `npm run lint` → `npm test` → `npm run build` → `npm audit --omit=dev --audit-level=high`.
+  - `backend`: Node 24 + `mongo:7` & `redis:7` service containers → `npm ci` → `npm run lint` → `npm test`.
+  - `docker-build` (depends on `backend`): verifies `backend/Dockerfile` builds cleanly with Buildx layer caching (`push: false`).
+- **CD ([`.github/workflows/cd.yml`](./.github/workflows/cd.yml))** runs only when `CI` succeeds on a `push` to `main`:
+  - Triggers **Render API** deploy (`RENDER_DEPLOY_HOOK_URL`).
+  - Triggers **Render Worker** deploy (`RENDER_WORKER_DEPLOY_HOOK_URL`).
+  - Smoke-checks `BACKEND_HEALTH_URL` (up to 12 attempts × 10s).
 
-### Backend & Worker Deployment (Docker / Cloud PaaS)
-Deploy the backend as two independent container services:
-1. **API Web Service:** Executes `npm run start:api` (or `node src/server.js`), exposed via port `5000` behind an HTTPS reverse proxy (e.g., Nginx, AWS ALB, Render).
-2. **Background Worker Service:** Executes `npm run start:worker` (or `node src/worker.js`), with internal port `10000` configured as a private liveness health check probe.
-
-Both services require access to the shared MongoDB cluster and Redis instance.
-
----
-
-## Documentation
-
-For detailed architectural diagrams, API contracts, threat models, and engineering rationale, explore the project documentation:
-
-- 🏛️ **[Architecture Guide (docs/ARCHITECTURE.md)](./docs/ARCHITECTURE.md):** Process topologies, sequence workflows, and subsystem deep-dives.
-- 🔌 **[API Reference (docs/API.md)](./docs/API.md):** Complete HTTP route catalog, headers, parameters, and status responses.
-- 🛡️ **[Security Architecture (docs/SECURITY.md)](./docs/SECURITY.md):** Threat modeling, cryptographic signature validation, and authentication guarantees.
-- 📐 **[Design Decisions (docs/DESIGN-DECISIONS.md)](./docs/DESIGN-DECISIONS.md):** Engineering trade-offs, concurrency models, and architecture rationales.
-
----
-
-## Screenshots / Demo
-
-The frontend is an institutional booking product featuring:
-- **Venue Directory:** Grid and card views of campus auditoriums with capacity, pricing, and visual photo carousels.
-- **Booking Management:** Live status tracker for submitted reservation requests (Pending, Approved, Confirmed, Cancelled).
-- **Payment Portal:** Razorpay modal checkout with real-time countdown timer.
-- **Receipt Modal:** In-app preview and direct PDF download for confirmed payments.
-- **Notification Drawer:** Real-time push notification center with unread counters.
-
-*(Screenshots can be added here once UI captures are uploaded).*
+### Hosting Layout
+- **Frontend:** Static SPA host supporting `_headers` (HSTS, CSP, `X-Frame-Options: DENY`, immutable `/assets/*` cache) and `_redirects` (`/* /index.html 200`), e.g. Cloudflare Pages.
+- **Backend API & Worker:** Two separate Dockerized services on Render (`npm start` for API on `PORT`, `npm run start:worker` for Worker on port `10000`).
 
 ---
 
 ## Future Improvements
 
-The following improvements are planned based on current system capabilities:
-- **Multi-Node Redlock Consensus:** Expand from single-instance Redis distributed locking to a 3-node or 5-node Redlock cluster for full distributed fault tolerance.
-- **Razorpay Webhook Handler:** Implement an asynchronous `/api/payments/webhook` endpoint with signature validation to guarantee payment confirmation even if the student closes their browser prior to frontend redirection.
-- **Recurring Reservations:** Support weekly/monthly recurring reservations for recurring university lectures and student society chapters.
-- **Departmental Budget Codes:** Allow campus departments to charge venue reservations directly to institutional cost centers.
+Suggested based on gaps observed in the repository:
+- **Split unit vs. integration Jest configs:** `backend/tests/setup.js` currently connects to MongoDB even for pure unit tests like `errorMiddleware.test.js`.
+- **Tighten CSP `connect-src`:** Replace `'self' https: wss:` in `frontend/public/_headers` with explicit production API, WebSocket, and Razorpay origins.
+- **Avoid echoing `accessToken` in JSON** where same-origin cookies suffice (`backend/src/controllers/authController.js`).
+- **Add Razorpay webhook endpoint** for payment confirmation if a user closes the browser before `/api/payments/verify` runs.
 
 ---
 
-## License
+## License & Author
 
-This project is licensed under the **ISC License**.
+Licensed under the **ISC** license (as declared in root `package.json`).
 
-Created & Maintained by **Rishabh Kumar**  
-GitHub: [@buildwithrishabh](https://github.com/buildwithrishabh)
+**Rishabh Kumar** — [@buildwithrishabh](https://github.com/buildwithrishabh)
