@@ -4,7 +4,6 @@ import {
   MapPin,
   Calendar,
   CalendarDays,
-  CalendarCheck2,
   ArrowRight,
   ArrowDown,
   Search,
@@ -14,7 +13,6 @@ import {
   FileCheck2,
   Bell,
   ShieldCheck,
-  Zap,
 } from 'lucide-react';
 import { auditoriumApi } from '../../api/endpoints';
 import { extractErrorMessage, formatCurrency, toDateKey } from '../../utils/formatters';
@@ -43,24 +41,6 @@ const BOOKING_FACTS = [
     title: 'Automatic conflict locking',
     description:
       'Server-side overlap checks prevent double bookings and auto-decline conflicting requests.',
-  },
-];
-
-const HERO_TRUST_INDICATORS = [
-  {
-    icon: CalendarCheck2,
-    title: 'Live Calendars',
-    subtitle: 'Real-time slot status',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Secure & Reliable',
-    subtitle: 'Protected bookings',
-  },
-  {
-    icon: Zap,
-    title: 'Instant Confirmation',
-    subtitle: 'Verified PDF receipt',
   },
 ];
 
@@ -296,25 +276,8 @@ export default function HomePage() {
             </div>
           </form>
 
-          {/* Trust Indicators Row (real platform benefits, no invented statistics) */}
-          <ul className="mt-7 flex max-w-3xl flex-wrap items-center gap-x-8 gap-y-4 sm:gap-x-12">
-            {HERO_TRUST_INDICATORS.map(({ icon: Icon, title, subtitle }) => (
-              <li key={title} className="flex items-center gap-3">
-                <Icon
-                  className="h-5 w-5 shrink-0 text-[var(--accent-primary-text)]"
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                />
-                <div className="min-w-0 leading-tight">
-                  <p className="text-sm font-bold text-[var(--ink-primary)]">{title}</p>
-                  <p className="mt-0.5 text-xs text-[var(--ink-tertiary)]">{subtitle}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-
           {/* Compact Feature Highlight Cards */}
-          <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
             {HERO_FEATURE_HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
               <div
                 key={title}
