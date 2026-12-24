@@ -53,6 +53,16 @@ export default function FeaturedAuditoriumsSlider({ venues = [] }) {
     return () => window.clearInterval(timer);
   }, [shouldSlide, maxIndex, isPaused, goNext]);
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    }
+  };
+
   // When 3 or fewer auditoriums exist, keep the clean balanced static grid
   if (venues.length <= 3) {
     const gridClass =
@@ -85,80 +95,89 @@ export default function FeaturedAuditoriumsSlider({ venues = [] }) {
 
   return (
     <div
-      className="relative"
+      className="group/slider relative"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
+      onKeyDown={handleKeyDown}
       aria-roledescription="carousel"
       aria-label="Featured auditoriums"
     >
-      {/* Viewport */}
-      <div className="overflow-hidden">
-        <div
-          className="flex transition-transform duration-500 ease-out"
-          style={{
-            gap: `${gapPx}px`,
-            transform: `translateX(calc(-${activeIndex} * ((100% + ${gapPx}px) / ${visibleCount})))`,
-          }}
-        >
-          {venues.map((venue) => (
-            <div
-              key={venue._id}
-              className="shrink-0"
-              style={{
-                width: `calc((100% - ${(visibleCount - 1) * gapPx}px) / ${visibleCount})`,
-              }}
-            >
-              <VenueCard venue={venue} />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Controls: Prev / Dots / Next */}
-      {maxIndex > 0 && (
-        <div className="mt-6 flex items-center justify-center gap-4">
+      {/* Track Container with Floating Side Controls */}
+      <div className="relative">
+        {/* Previous Arrow (vertically centered on left edge, 44×44 touch target) */}
+        {maxIndex > 0 && (
           <button
             type="button"
             onClick={goPrev}
             aria-label="Previous auditoriums"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] shadow-[var(--shadow-xs)] transition-colors hover:border-[var(--accent-primary-border)] hover:text-[var(--accent-primary-text)]"
+            className="absolute left-2 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)]/95 text-[var(--ink-primary)] shadow-[var(--shadow-md)] backdrop-blur-md transition-[border-color,color,transform,background-color,box-shadow] duration-150 hover:scale-105 hover:border-[var(--accent-primary-border)] hover:bg-[var(--surface-elevated)] hover:text-[var(--accent-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95 sm:-left-5"
           >
-            <ChevronLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <ChevronLeft className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
           </button>
+        )}
 
-          <div className="flex items-center gap-2" role="tablist" aria-label="Slide pagination">
-            {Array.from({ length: totalPages }).map((_, idx) => {
-              const active = idx === activeIndex;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={`Go to slide ${idx + 1}`}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-200 ${
-                    active
-                      ? 'w-6 bg-[var(--accent-primary)]'
-                      : 'w-2 bg-[var(--border-strong)] hover:bg-[var(--ink-tertiary)]'
-                  }`}
-                />
-              );
-            })}
+        {/* Viewport */}
+        <div className="overflow-hidden">
+          <div
+            className="flex transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              gap: `${gapPx}px`,
+              transform: `translateX(calc(-${activeIndex} * ((100% + ${gapPx}px) / ${visibleCount})))`,
+            }}
+          >
+            {venues.map((venue) => (
+              <div
+                key={venue._id}
+                className="shrink-0"
+                style={{
+                  width: `calc((100% - ${(visibleCount - 1) * gapPx}px) / ${visibleCount})`,
+                }}
+              >
+                <VenueCard venue={venue} />
+              </div>
+            ))}
           </div>
+        </div>
 
+        {/* Next Arrow (vertically centered on right edge, 44×44 touch target) */}
+        {maxIndex > 0 && (
           <button
             type="button"
             onClick={goNext}
             aria-label="Next auditoriums"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] shadow-[var(--shadow-xs)] transition-colors hover:border-[var(--accent-primary-border)] hover:text-[var(--accent-primary-text)]"
+            className="absolute right-2 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)]/95 text-[var(--ink-primary)] shadow-[var(--shadow-md)] backdrop-blur-md transition-[border-color,color,transform,background-color,box-shadow] duration-150 hover:scale-105 hover:border-[var(--accent-primary-border)] hover:bg-[var(--surface-elevated)] hover:text-[var(--accent-primary-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] active:scale-95 sm:-right-5"
           >
-            <ChevronRight className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
+            <ChevronRight className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
           </button>
+        )}
+      </div>
+
+      {/* Minimal Centered Progress Dots */}
+      {maxIndex > 0 && (
+        <div className="mt-5 flex items-center justify-center gap-2" role="tablist" aria-label="Slide pagination">
+          {Array.from({ length: totalPages }).map((_, idx) => {
+            const active = idx === activeIndex;
+            return (
+              <button
+                key={idx}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Go to slide ${idx + 1}`}
+                onClick={() => setActiveIndex(idx)}
+                className={`h-1.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-canvas)] ${
+                  active
+                    ? 'w-7 bg-[var(--accent-primary)]'
+                    : 'w-2 bg-[var(--border-strong)] hover:bg-[var(--ink-tertiary)]'
+                }`}
+              />
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
+
