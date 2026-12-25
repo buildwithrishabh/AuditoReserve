@@ -78,59 +78,65 @@
 .dark {
   color-scheme: dark;
 
-  /* Dedicated Dark Surfaces */
-  --surface-canvas: #0b0f19;
-  --surface-elevated: #111827;
-  --surface-subtle: #1a2234;
-  --surface-inset: #232d42;
-  --surface-inverse: #f8fafc;
+  /* Refined Neutral Obsidian-Zinc Surfaces (replaces blue-tinted slate) */
+  --surface-canvas: #09090b;
+  --surface-elevated: #111114;
+  --surface-subtle: #1a1a1f;
+  --surface-inset: #232329;
+  --surface-inverse: #fafafa;
 
-  --ink-primary: #f8fafc;
-  --ink-secondary: #cbd5e1;
-  --ink-tertiary: #94a3b8;
-  --ink-inverse: #0b0f19;
+  /* Crisp High-Contrast Typography Ink (WCAG AA+) */
+  --ink-primary: #fafafa;
+  --ink-secondary: #d4d4d8;
+  --ink-tertiary: #a1a1aa;
+  --ink-inverse: #09090b;
 
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.24);
+  /* Cleaner Hairline Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
   --border-focus: #818cf8;
 
-  --accent-primary: #4f46e5;
-  --accent-primary-hover: #6366f1;
+  /* Refined Brand Indigo Accent */
+  --accent-primary: #6366f1;
+  --accent-primary-hover: #7c7ff6;
   --accent-primary-text: #a5b4fc;
-  --accent-primary-subtle: rgba(99, 102, 241, 0.18);
+  --accent-primary-subtle: rgba(99, 102, 241, 0.16);
   --accent-primary-border: rgba(129, 140, 248, 0.34);
   --accent-primary-ink: #ffffff;
 
-  --accent-secondary: #22b8ae;
-  --accent-secondary-subtle: rgba(34, 184, 174, 0.14);
-  --accent-secondary-border: rgba(34, 184, 174, 0.3);
+  /* Crisp Secondary Teal */
+  --accent-secondary: #2dd4bf;
+  --accent-secondary-subtle: rgba(45, 212, 191, 0.12);
+  --accent-secondary-border: rgba(45, 212, 191, 0.28);
 
-  --status-pending-bg: rgba(108, 92, 231, 0.18);
-  --status-pending-border: rgba(129, 140, 248, 0.35);
-  --status-pending-ink: #c4b5fd;
+  /* Balanced Semantic Status Badges */
+  --status-pending-bg: rgba(129, 140, 248, 0.14);
+  --status-pending-border: rgba(129, 140, 248, 0.32);
+  --status-pending-ink: #c7d2fe;
 
-  --status-approved-bg: rgba(245, 158, 11, 0.14);
-  --status-approved-border: rgba(245, 158, 11, 0.35);
-  --status-approved-ink: #fcd34d;
+  --status-approved-bg: rgba(245, 158, 11, 0.13);
+  --status-approved-border: rgba(251, 191, 36, 0.32);
+  --status-approved-ink: #fde68a;
 
-  --status-confirmed-bg: rgba(16, 185, 129, 0.14);
-  --status-confirmed-border: rgba(16, 185, 129, 0.35);
+  --status-confirmed-bg: rgba(16, 185, 129, 0.13);
+  --status-confirmed-border: rgba(52, 211, 153, 0.32);
   --status-confirmed-ink: #6ee7b7;
 
-  --status-cancelled-bg: rgba(244, 63, 94, 0.15);
-  --status-cancelled-border: rgba(244, 63, 94, 0.35);
+  --status-cancelled-bg: rgba(244, 63, 94, 0.13);
+  --status-cancelled-border: rgba(251, 113, 133, 0.32);
   --status-cancelled-ink: #fda4af;
 
-  --danger-solid: #d13d4b;
-  --danger-solid-hover: #df4e5c;
+  --danger-solid: #e11d48;
+  --danger-solid-hover: #f43f5e;
   --danger-solid-ink: #ffffff;
 
-  --overlay-backdrop: rgba(2, 6, 23, 0.72);
+  --overlay-backdrop: rgba(0, 0, 0, 0.72);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.44);
-  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.56);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.72);
+  /* Deeper, Cleaner Layered Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 @layer base {
