@@ -216,7 +216,7 @@ export default function HomePage() {
           {/* Horizontal Booking Search Bar */}
           <form
             onSubmit={handleFindSlots}
-            className="mt-8 max-w-3xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)]/95 p-2 shadow-[var(--shadow-lg)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5 animate-fade-in"
+            className="mt-9 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)]/95 p-2 shadow-[var(--shadow-lg)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5 animate-fade-in"
           >
             <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center">
               <div className="min-h-14 rounded-xl bg-[var(--surface-elevated)] px-2 py-1 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-5 md:rounded-r-none md:border-r md:border-[var(--border-subtle)] md:bg-transparent md:ring-0 md:hover:bg-[var(--surface-elevated)]/70">
@@ -234,7 +234,7 @@ export default function HomePage() {
 
               <label
                 htmlFor="dock-date"
-                className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl bg-[var(--surface-elevated)] px-3.5 py-2 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-4 md:bg-transparent md:ring-0 md:hover:bg-[var(--surface-elevated)]/70"
+                className="flex min-h-14 cursor-pointer items-center gap-2.5 rounded-xl bg-[var(--surface-elevated)] px-3.5 py-2 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-3 md:bg-transparent md:ring-0 md:hover:bg-[var(--surface-elevated)]/70"
               >
                 <Calendar className="h-4 w-4 shrink-0 text-[var(--accent-primary-text)]" strokeWidth={1.75} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
@@ -252,12 +252,12 @@ export default function HomePage() {
                 </span>
               </label>
 
-              <div className="md:col-span-3 md:pl-1">
+              <div className="md:col-span-4 md:pl-1">
                 <Button
                   type="submit"
                   variant="primary"
                   size="lg"
-                  className="h-12 w-full rounded-xl px-4 text-sm font-semibold shadow-[var(--shadow-sm)]"
+                  className="h-12 w-full rounded-xl px-5 text-sm font-semibold shadow-[var(--shadow-sm)]"
                 >
                   <Search className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span className="whitespace-nowrap">Check Availability</span>
@@ -267,18 +267,18 @@ export default function HomePage() {
           </form>
 
           {/* Compact Feature Highlight Cards */}
-          <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
             {HERO_FEATURE_HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
               <div
                 key={title}
-                className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/90 px-4 py-3.5 shadow-[var(--shadow-xs)] transition-colors hover:border-[var(--accent-primary-border)]"
+                className="group flex h-full items-start gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)]/92 p-4 shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary-border)] hover:shadow-[var(--shadow-sm)]"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-text)]">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--accent-primary-border)] bg-[var(--accent-primary-subtle)] text-[var(--accent-primary-text)] transition-transform duration-200 group-hover:scale-105">
                   <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="truncate text-sm font-bold text-[var(--ink-primary)]">{title}</h2>
-                  <p className="mt-0.5 truncate text-xs text-[var(--ink-secondary)]">{description}</p>
+                  <h2 className="text-sm font-bold leading-snug text-[var(--ink-primary)]">{title}</h2>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[var(--ink-secondary)]">{description}</p>
                 </div>
               </div>
             ))}
@@ -305,19 +305,23 @@ export default function HomePage() {
       </section>
 
       {/* 2. Featured Auditoriums */}
-      <section id="featured-auditoriums" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <section id="featured-auditoriums" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
+            <span
+              aria-hidden="true"
+              className="mb-3 block h-0.5 w-8 rounded-full bg-[var(--accent-primary)]"
+            />
             <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               Featured auditoriums
             </h2>
-            <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+            <p className="mt-1.5 max-w-[54ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
               Transparent hourly rates, seating capacity, and live availability.
             </p>
           </div>
           <Link
             to="/auditoriums"
-            className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary-text)] transition-opacity hover:opacity-80"
+            className="group inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-[var(--accent-primary-text)] transition-colors hover:bg-[var(--accent-primary-subtle)]"
           >
             <span>View all halls</span>
             <ArrowRight
@@ -354,7 +358,7 @@ export default function HomePage() {
 
       {/* 3. Policy Facts Strip — Clean Hairline Dividers */}
       <section className="border-y border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
+        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <h2 className="sr-only">Booking policies</h2>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
             {BOOKING_FACTS.map((item, idx) => (
@@ -362,13 +366,13 @@ export default function HomePage() {
                 key={item.title}
                 className={idx === 0 ? 'md:pr-10' : idx === 1 ? 'md:px-10' : 'md:pl-10'}
               >
-                <p className="font-mono-num text-3xl font-extrabold tracking-tight text-[var(--ink-primary)]">
+                <p className="font-mono-num text-3xl font-extrabold tracking-tight text-[var(--accent-primary-text)] sm:text-4xl">
                   {item.metric}
                 </p>
-                <h3 className="mt-2 text-sm font-bold text-[var(--ink-primary)]">
+                <h3 className="mt-2.5 text-sm font-bold text-[var(--ink-primary)]">
                   {item.title}
                 </h3>
-                <p className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+                <p className="mt-1.5 max-w-[36ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {item.description}
                 </p>
               </div>
@@ -379,12 +383,16 @@ export default function HomePage() {
 
       {/* 4. How Booking Works — Open Editorial Timeline */}
       <section id="how-it-works" className="bg-[var(--surface-canvas)]">
-        <div className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
+        <div className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
           <div className="max-w-2xl">
+            <span
+              aria-hidden="true"
+              className="mb-3 block h-0.5 w-8 rounded-full bg-[var(--accent-primary)]"
+            />
             <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               How booking works
             </h2>
-            <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
               Four clear steps from checking an open date to downloading your verified voucher.
             </p>
           </div>
@@ -408,9 +416,9 @@ export default function HomePage() {
                 return (
                   <li
                     key={item.step}
-                    className="relative flex items-start gap-4 lg:flex-col lg:gap-5"
+                    className="group relative flex items-start gap-4 lg:flex-col lg:gap-5"
                   >
-                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary-border)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)]">
+                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary-border)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--accent-primary)] group-hover:shadow-[var(--shadow-sm)]">
                       <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                     </div>
 
@@ -434,8 +442,8 @@ export default function HomePage() {
       </section>
 
       {/* 5. Closing Action Band */}
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 md:flex-row md:items-center lg:px-8 lg:py-16">
+      <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-7 shadow-[var(--shadow-xs)] sm:p-10 md:flex-row md:items-center lg:p-12">
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               Ready to reserve a hall?
@@ -446,8 +454,13 @@ export default function HomePage() {
           </div>
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
             <Link to="/auditoriums" className="w-full sm:w-auto">
-              <Button variant="primary" size="lg" className="h-11 w-full rounded-xl px-6 sm:w-auto">
-                Browse auditoriums
+              <Button variant="primary" size="lg" className="group h-11 w-full rounded-xl px-6 shadow-[var(--shadow-sm)] sm:w-auto">
+                <span>Browse auditoriums</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
               </Button>
             </Link>
             {!isAuthenticated && (
