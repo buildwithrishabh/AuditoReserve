@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/ui/Button';
 import CustomDropdown from '../../components/ui/CustomDropdown';
 import FeaturedAuditoriumsSlider from '../../components/venues/FeaturedAuditoriumsSlider';
+import HowItWorksTimeline from '../../components/ui/HowItWorksTimeline';
 import RevealOnScroll from '../../components/ui/RevealOnScroll';
 import { ErrorState, VenueCardSkeleton } from '../../components/ui/Feedback';
 
@@ -466,54 +467,7 @@ export default function HomePage() {
             </p>
           </RevealOnScroll>
 
-          <div className="relative mt-10">
-            {/* Desktop horizontal connector with smooth traveling beam */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute left-6 right-[calc(25%-1.5rem)] top-[23px] hidden h-[2px] overflow-hidden rounded-full bg-[var(--border-strong)] lg:block"
-            >
-              <span className="timeline-beam-x block h-full w-[28%] rounded-full bg-gradient-to-r from-transparent via-[var(--accent-primary)] to-[var(--accent-secondary)]" />
-            </div>
-
-            {/* Mobile vertical connector with smooth traveling beam */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-8 left-[23px] top-6 w-[2px] overflow-hidden rounded-full bg-[var(--border-strong)] lg:hidden"
-            >
-              <span className="timeline-beam-y block h-[28%] w-full rounded-full bg-gradient-to-b from-transparent via-[var(--accent-primary)] to-[var(--accent-secondary)]" />
-            </div>
-
-            <ol className="grid grid-cols-1 gap-8 lg:grid-cols-4 lg:gap-8">
-              {HOW_IT_WORKS_STEPS.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <li
-                    key={item.step}
-                    className="group relative flex items-start gap-4 lg:flex-col lg:gap-5"
-                  >
-                    <div
-                      style={{ animationDelay: `${idx * 1.2}s` }}
-                      className="timeline-step-pulse relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--accent-primary-border)] bg-[var(--surface-elevated)] text-[var(--accent-primary-text)] shadow-[var(--shadow-xs)] transition-[border-color,box-shadow,transform] duration-200 group-hover:-translate-y-0.5 group-hover:border-[var(--accent-primary)] group-hover:shadow-[var(--shadow-sm)]"
-                    >
-                      <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
-                    </div>
-
-                    <div className="min-w-0 pt-0.5 lg:pt-0">
-                      <span className="font-mono-num text-xs font-bold tracking-wide text-[var(--accent-primary-text)]">
-                        Step {item.step}
-                      </span>
-                      <h3 className="mt-1.5 text-base font-bold text-[var(--ink-primary)]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1.5 max-w-[30ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-                        {item.description}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
+          <HowItWorksTimeline steps={HOW_IT_WORKS_STEPS} />
         </div>
       </section>
 
