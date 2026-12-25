@@ -1,10 +1,10 @@
-apiVersion: 1 
+apiVersion: 1 # Grafana provisioning config version
 
-providers: 
-  - name: AuditoReserve
-    type: file
-    disableDeletion: false
-    updateIntervalSeconds: 30
-    allowUiUpdates: false
-    options: 
-      path: /var/lib/grafana/dashboards
+providers:
+  - name: AuditoReserve                # Grafana dashboard provider ka naam
+    type: file                         # Dashboards local JSON files se load honge
+    disableDeletion: false             # Provisioned dashboard deletion allow karega
+    updateIntervalSeconds: 30          # Har 30s mein JSON file changes check karega
+    allowUiUpdates: false              # UI edits band (config-as-code follow karne ke liye)
+    options:
+      path: /var/lib/grafana/dashboards # Container mein dashboard JSON folder ka path
