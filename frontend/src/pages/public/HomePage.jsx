@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   MapPin,
@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import Button from '../../components/ui/Button';
 import CustomDropdown from '../../components/ui/CustomDropdown';
 import FeaturedAuditoriumsSlider from '../../components/venues/FeaturedAuditoriumsSlider';
+import RevealOnScroll from '../../components/ui/RevealOnScroll';
 import { ErrorState, VenueCardSkeleton } from '../../components/ui/Feedback';
 
 // Three concrete campus booking facts matching backend rules
@@ -117,6 +118,47 @@ export default function HomePage() {
     return toDateKey(tomorrow);
   });
 
+  const progressBarRef = useRef(null);
+  const heroBgRef = useRef(null);
+
+  // Subtle GPU-composited reading progress bar & restrained hero photo parallax
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let rafId = null;
+
+    const updateScrollEffects = () => {
+      const scrollY = window.scrollY || 0;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const progress = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+      if (heroBgRef.current && !reducedMotion && scrollY < 900) {
+        const offset = Math.min(48, scrollY * 0.14);
+        heroBgRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
+      }
+      rafId = null;
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateScrollEffects);
+      }
+    };
+
+    updateScrollEffects();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   const loadVenues = async () => {
     setLoading(true);
     setError('');
@@ -167,22 +209,36 @@ export default function HomePage() {
 
   return (
     <div className="bg-[var(--surface-canvas)]">
+      {/* Subtle 2px Reading Progress Indicator */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-16 z-30 h-[2px] bg-transparent"
+      >
+        <div
+          ref={progressBarRef}
+          className="h-full w-full origin-left bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-secondary)]"
+          style={{ transform: 'scaleX(0)' }}
+        />
+      </div>
+
       {/* 1. Cinematic Split-Overlay Hero — Real auditorium photo + existing theme palette */}
       <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-        {/* Right-side / background auditorium photography with directional readability scrim */}
+        {/* Right-side / background auditorium photography with gentle parallax & readability scrim */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-          {heroVenueImage ? (
-            <img
-              src={heroVenueImage}
-              alt=""
-              loading="eager"
-              decoding="sync"
-              fetchpriority="high"
-              className="h-full w-full object-cover object-[75%_40%] opacity-35 dark:opacity-55 lg:ml-auto lg:w-[68%] lg:object-center"
-            />
-          ) : (
-            <div className="bg-dot-grid absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_60%_70%_at_78%_38%,black_25%,transparent_100%)]" />
-          )}
+          <div ref={heroBgRef} className="h-[112%] w-full -top-[4%] relative will-change-transform">
+            {heroVenueImage ? (
+              <img
+                src={heroVenueImage}
+                alt=""
+                loading="eager"
+                decoding="sync"
+                fetchpriority="high"
+                className="h-full w-full object-cover object-[75%_40%] opacity-35 dark:opacity-55 lg:ml-auto lg:w-[68%] lg:object-center"
+              />
+            ) : (
+              <div className="bg-dot-grid absolute inset-0 opacity-45 [mask-image:radial-gradient(ellipse_60%_70%_at_78%_38%,black_25%,transparent_100%)]" />
+            )}
+          </div>
 
           {/* Smooth left-to-right scrim preserving headline contrast in light and dark themes */}
           <div className="absolute inset-0 bg-gradient-to-r from-[var(--surface-elevated)] via-[var(--surface-elevated)]/95 via-45% to-[var(--surface-elevated)]/20" />
@@ -316,33 +372,35 @@ export default function HomePage() {
 
       {/* 2. Featured Auditoriums */}
       <section id="featured-auditoriums" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span
-              aria-hidden="true"
-              className="mb-3 block h-0.5 w-8 rounded-full bg-[var(--accent-primary)]"
-            />
-            <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              Featured auditoriums
-            </h2>
-            <p className="mt-1.5 max-w-[54ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Transparent hourly rates, seating capacity, and live availability.
-            </p>
+        <RevealOnScroll>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span
+                aria-hidden="true"
+                className="mb-3 block h-0.5 w-8 rounded-full bg-[var(--accent-primary)]"
+              />
+              <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
+                Featured auditoriums
+              </h2>
+              <p className="mt-1.5 max-w-[54ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
+                Transparent hourly rates, seating capacity, and live availability.
+              </p>
+            </div>
+            <Link
+              to="/auditoriums"
+              className="group inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-[var(--accent-primary-text)] transition-colors hover:bg-[var(--accent-primary-subtle)]"
+            >
+              <span>View all halls</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </Link>
           </div>
-          <Link
-            to="/auditoriums"
-            className="group inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-[var(--accent-primary-text)] transition-colors hover:bg-[var(--accent-primary-subtle)]"
-          >
-            <span>View all halls</span>
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
+        </RevealOnScroll>
 
-        <div className="mt-8">
+        <RevealOnScroll delay={100} className="mt-8">
           {loading ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((idx) => (
@@ -363,7 +421,7 @@ export default function HomePage() {
           ) : (
             <FeaturedAuditoriumsSlider venues={venues} />
           )}
-        </div>
+        </RevealOnScroll>
       </section>
 
       {/* 3. Policy Facts Strip — Clean Hairline Dividers */}
@@ -372,8 +430,9 @@ export default function HomePage() {
           <h2 className="sr-only">Booking policies</h2>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--border-subtle)]">
             {BOOKING_FACTS.map((item, idx) => (
-              <div
+              <RevealOnScroll
                 key={item.title}
+                delay={idx * 110}
                 className={idx === 0 ? 'md:pr-10' : idx === 1 ? 'md:px-10' : 'md:pl-10'}
               >
                 <p className="font-mono-num text-3xl font-extrabold tracking-tight text-[var(--accent-primary-text)] sm:text-4xl">
@@ -385,7 +444,7 @@ export default function HomePage() {
                 <p className="mt-1.5 max-w-[36ch] text-sm leading-relaxed text-[var(--ink-secondary)]">
                   {item.description}
                 </p>
-              </div>
+              </RevealOnScroll>
             ))}
           </div>
         </div>
@@ -394,7 +453,7 @@ export default function HomePage() {
       {/* 4. How Booking Works — Open Editorial Timeline */}
       <section id="how-it-works" className="bg-[var(--surface-canvas)]">
         <div className="mx-auto max-w-7xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="max-w-2xl">
+          <RevealOnScroll className="max-w-2xl">
             <span
               aria-hidden="true"
               className="mb-3 block h-0.5 w-8 rounded-full bg-[var(--accent-primary)]"
@@ -405,7 +464,7 @@ export default function HomePage() {
             <p className="mt-1.5 text-sm leading-relaxed text-[var(--ink-secondary)]">
               Four clear steps from checking an open date to downloading your verified voucher.
             </p>
-          </div>
+          </RevealOnScroll>
 
           <div className="relative mt-10">
             {/* Desktop horizontal connector with smooth traveling beam */}
@@ -460,7 +519,7 @@ export default function HomePage() {
 
       {/* 5. Closing Action Band */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-7 shadow-[var(--shadow-xs)] sm:p-10 md:flex-row md:items-center lg:p-12">
+        <RevealOnScroll className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-canvas)] p-7 shadow-[var(--shadow-xs)] sm:p-10 md:flex-row md:items-center lg:p-12">
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
               Ready to reserve a hall?
@@ -488,7 +547,7 @@ export default function HomePage() {
               </Link>
             )}
           </div>
-        </div>
+        </RevealOnScroll>
       </section>
     </div>
   );
