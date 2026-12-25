@@ -1,12 +1,18 @@
 const redisClient = require("../config/redis");
 const logger = require("../config/logger");
+const { cacheRequestsTotal } = require("../config/metrics");
 
 exports.getOrSetCache = async (key, callback, ttl = 300) => {
   try {
     const cachedData = await redisClient.get(key);
 
-    if (cachedData) return JSON.parse(cachedData);
+    const keyPrefix = key.split(":")[0];
+    if (cachedData) {
+      cacheRequestsTotal.inc({ key_prefix: keyPrefix, result: "hit" });
+      return JSON.parse(cachedData);
+    }
 
+    cacheRequestsTotal.inc({ key_prefix: keyPrefix, result: "miss" });
     const freshData = await callback();
     await redisClient.set(key, JSON.stringify(freshData), "EX", ttl);
 

@@ -5,6 +5,7 @@ const logger = require("./logger");
 const redisClient = require("./redis");
 const { createAdapter } = require("@socket.io/redis-adapter");
 const { isOriginAllowed } = require("./cors");
+const { socketConnectedClients } = require("./metrics");
 
 let io;
 let pubClient;
@@ -68,12 +69,14 @@ const initSocket = (server) => {
   io.on("connection", (socket) => {
     const userId = socket.userId;
 
+    socketConnectedClients.inc();
     socket.join(`user:${userId}`);
     logger.info(
       `[Socket] User connected: ${userId} joined room user:${userId}`,
     );
 
     socket.on("disconnect", () => {
+      socketConnectedClients.dec();
       logger.info(
         `[Socket] User disconnected: ${userId} (Socket ID: ${socket.id})`,
       );

@@ -13,6 +13,7 @@ const { buildReceiptPdf } = require("../utils/receiptGenerator");
 const pdfQueue = require("../queue/pdfQueue");
 const mongoose = require("mongoose");
 const { acquireLock, releaseLock } = require("../utils/lock");
+const { bookingsTotal, paymentsTotal } = require("../config/metrics");
 
 exports.createPaymentOrder = async (req, res, next) => {
   try {
@@ -49,7 +50,9 @@ exports.createPaymentOrder = async (req, res, next) => {
           status: "expired",
           failureReason: "Payment deadline expired",
         });
+        paymentsTotal.inc({ status: "expired" });
       }
+      bookingsTotal.inc({ action: "expired" });
 
       return res.status(400).json({
         success: false,
@@ -189,6 +192,7 @@ exports.verifyPayment = async (req, res, next) => {
           failureReason: "Invalid Razorpay signature",
         },
       );
+      paymentsTotal.inc({ status: "failed" });
 
       return res.status(400).json({
         success: false,
@@ -236,6 +240,8 @@ exports.verifyPayment = async (req, res, next) => {
       booking.paymentId = payment._id;
 
       await session.commitTransaction();
+      paymentsTotal.inc({ status: "verified" });
+      bookingsTotal.inc({ action: "confirmed" });
     } catch (error) {
       await session.abortTransaction();
       logger.error("[Payment] Transaction aborted:", error);

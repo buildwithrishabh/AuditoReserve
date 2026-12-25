@@ -1,5 +1,6 @@
 const crypto = require("crypto");
 const redisClient = require("../config/redis");
+const { redisLockFailuresTotal } = require("../config/metrics");
 
 /**
  * Acquire distributed lock
@@ -10,6 +11,9 @@ const acquireLock = async (key, ttlMs = 30000) => {
   const result = await redisClient.set(key, lockValue, "NX", "PX", ttlMs);
 
   if (result !== "OK") {
+    redisLockFailuresTotal.inc({
+      lock_prefix: key.split(":").slice(0, 2).join(":"),
+    });
     return null;
   }
 

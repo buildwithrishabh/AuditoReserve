@@ -1,7 +1,10 @@
 const express = require("express");
+const crypto = require("crypto");
 const mongoose = require("mongoose");
 const redisClient = require("./config/redis");
+const { register } = require("./config/metrics");
 const { requestIdMiddleware } = require("./middlewares/requestIdMiddleware");
+const { metricsMiddleware } = require("./middlewares/metricsMiddleware");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -21,8 +24,9 @@ const app = express();
 // Trust proxy (required behind reverse proxies like nginx, Cloudflare, etc.)
 app.set("trust proxy", 1);
 
-// Attach correlation Id to every request
+// Attach correlation Id and HTTP latency metrics to every request
 app.use(requestIdMiddleware);
+app.use(metricsMiddleware);
 
 // General rate limiter for auth router (Redis sliding window)
 const authLimiter = slidingWindowLimiter({
@@ -122,6 +126,30 @@ app.get("/api/ready", async (req, res) => {
     },
     uptimeSeconds: Math.floor(process.uptime()),
   });
+});
+
+// Protected Prometheus metrics endpoint
+app.get("/metrics", async (req, res) => {
+  const token = process.env.METRICS_TOKEN;
+  const authHeader = req.get("authorization") || "";
+  const provided = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+
+  if (!token) {
+    return res.status(503).json({ success: false, message: "Metrics disabled" });
+  }
+
+  const expectedBuf = Buffer.from(token);
+  const providedBuf = Buffer.from(provided);
+  const isValid =
+    expectedBuf.length === providedBuf.length &&
+    crypto.timingSafeEqual(expectedBuf, providedBuf);
+
+  if (!isValid) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  res.set("Content-Type", register.contentType);
+  return res.end(await register.metrics());
 });
 
 // routes

@@ -25,3 +25,48 @@ services:
     command: ["npm", "run", "start:worker"]
     env_file:
       - .env
+
+  # ---------------------------------------------------
+  # Prometheus (Metrics Scraper & Time-Series DB)
+  # ---------------------------------------------------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: auditorium_prometheus
+    # if container starts then this will start automatically...
+    restart: unless-stopped 
+    ports:
+      - "9090:9090"
+    volumes:
+    # ./monitoring/prometheus.yml -> project ki actual file 
+    # /etc/prometheus/prometheus.yml -> container ke andar ki location
+    # ro -> read only container will not able to write
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/metrics_token:/etc/prometheus/metrics_token:ro
+    # prometheus_data -> docker ka named volume 
+    # prometheus -> container ke andar ki storage location 
+      - prometheus_data:/prometheus
+    depends_on:
+      - api
+
+  # ---------------------------------------------------
+  # Grafana (Observability Dashboards)
+  # ---------------------------------------------------
+  grafana:
+    image: grafana/grafana:latest
+    container_name: auditorium_grafana
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboard-json:ro
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:

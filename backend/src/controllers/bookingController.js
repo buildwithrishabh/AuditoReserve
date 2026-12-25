@@ -13,6 +13,7 @@ const Payment = require("../models/payment");
 const razorpayClient = require("../config/razorPay");
 const { acquireLock, releaseLock } = require("../utils/lock");
 const bookingExpiryQueue = require("../queue/bookingExpiryQueue");
+const { bookingsTotal } = require("../config/metrics");
 
 exports.createBooking = async (req, res, next) => {
   try {
@@ -261,6 +262,8 @@ exports.createBooking = async (req, res, next) => {
       await releaseLock(lock.key, lock.value);
     }
 
+    bookingsTotal.inc({ action: "created" });
+
     try {
       await createNotification({
         recipient: userId,
@@ -438,6 +441,7 @@ exports.updateBookingStatus = async (req, res, next) => {
       booking.status = "cancelled";
 
       await booking.save();
+      bookingsTotal.inc({ action: "cancelled" });
 
       // Clean up pending expiry job
       try {
@@ -571,6 +575,7 @@ exports.updateBookingStatus = async (req, res, next) => {
       await booking.save({ session });
 
       await session.commitTransaction();
+      bookingsTotal.inc({ action: "approved" });
     } catch (error) {
       await session.abortTransaction();
       logger.error("[Booking] Approval transaction aborted:", error);
@@ -707,6 +712,7 @@ exports.cancelBooking = async (req, res, next) => {
     booking.status = "cancelled";
 
     await booking.save();
+    bookingsTotal.inc({ action: "cancelled" });
 
     // Clean up any pending or approved expiry jobs from queue
     try {

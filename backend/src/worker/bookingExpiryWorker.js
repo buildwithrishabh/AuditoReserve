@@ -9,6 +9,7 @@ const { createNotification } = require("../service/notificationService");
 const logger = require("../config/logger");
 const { acquireLock, releaseLock } = require("../utils/lock");
 const { Sentry } = require("../config/sentry");
+const { bookingsTotal, paymentsTotal } = require("../config/metrics");
 
 const worker = new Worker(
   "booking-expiry",
@@ -52,6 +53,7 @@ const worker = new Worker(
         );
 
         if (!updatedBooking) return;
+        bookingsTotal.inc({ action: "expired" });
 
         await createNotification({
           recipient: booking.user,
@@ -82,6 +84,7 @@ const worker = new Worker(
           );
           return;
         }
+        bookingsTotal.inc({ action: "expired" });
 
         await createNotification({
           recipient: booking.user,
@@ -96,6 +99,7 @@ const worker = new Worker(
             status: "expired",
             failureReason: "Payment deadline expired (12 hours passed)",
           });
+          paymentsTotal.inc({ status: "expired" });
         }
 
         try {
