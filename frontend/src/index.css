@@ -238,6 +238,64 @@
   animation: fadeInScale 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Smooth traveling connector beam for "How booking works" timeline */
+@keyframes timelineFlowX {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(350%);
+    opacity: 0;
+  }
+}
+
+@keyframes timelineFlowY {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(350%);
+    opacity: 0;
+  }
+}
+
+@keyframes timelineStepPulse {
+  0%, 100% {
+    border-color: var(--accent-primary-border);
+    box-shadow: var(--shadow-xs);
+  }
+  12%, 22% {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 4px var(--accent-primary-subtle), var(--shadow-sm);
+  }
+}
+
+.timeline-beam-x {
+  animation: timelineFlowX 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.timeline-beam-y {
+  animation: timelineFlowY 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.timeline-step-pulse {
+  animation: timelineStepPulse 4.8s ease-in-out infinite;
+}
+
 @media print {
   .no-print {
     display: none !important;
