@@ -8,6 +8,7 @@ const User = require("../models/User");
 const { createNotification } = require("../service/notificationService");
 const logger = require("../config/logger");
 const { acquireLock, releaseLock } = require("../utils/lock");
+const { Sentry } = require("../config/sentry");
 
 const worker = new Worker(
   "booking-expiry",
@@ -129,6 +130,14 @@ worker.on("completed", (job) => {
 });
 worker.on("failed", (job, err) => {
   logger.error(`[Expiry Worker] Job ${job?.id} failed: ${err.message}`);
+  Sentry.captureException(err, {
+    tags: { queue: job?.queueName || "booking-expiry" },
+    extra: {
+      jobId: job?.id,
+      bookingId: job?.data?.bookingId,
+      attemptsMade: job?.attemptsMade,
+    },
+  });
 });
 
 module.exports = worker;

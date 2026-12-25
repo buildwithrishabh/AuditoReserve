@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import * as Sentry from '@sentry/react';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import Button from './Button';
 
@@ -30,7 +31,12 @@ export default class RouteErrorBoundary extends Component {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error) {
+  componentDidCatch(error, errorInfo) {
+    if (!isChunkLoadError(error)) {
+      Sentry.captureException(error, {
+        extra: { componentStack: errorInfo?.componentStack },
+      });
+    }
     if (isChunkLoadError(error) && typeof window !== 'undefined') {
       try {
         const lastReload = Number(window.sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0);

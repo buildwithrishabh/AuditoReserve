@@ -1,4 +1,7 @@
 require("dotenv").config();
+const { initSentry } = require("./config/sentry");
+initSentry("api");
+
 const mongoose = require("mongoose");
 const http = require("http");
 const logger = require("./config/logger");

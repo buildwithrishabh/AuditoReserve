@@ -2,6 +2,7 @@ const { Worker } = require("bullmq");
 const queueconnection = require("../config/queueConnection");
 const sendEmail = require("../service/email");
 const logger = require("../config/logger");
+const { Sentry } = require("../config/sentry");
 
 const worker = new Worker(
   "email-queue",
@@ -22,6 +23,13 @@ worker.on("failed", (job, err) => {
   logger.error(
     `[Email worker] failed to send email to ${job?.data?.options?.to}: ${err.message}`,
   );
+  Sentry.captureException(err, {
+    tags: { queue: job?.queueName || "email-queue" },
+    extra: {
+      jobId: job?.id,
+      attemptsMade: job?.attemptsMade,
+    },
+  });
 });
 
 

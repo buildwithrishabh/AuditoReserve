@@ -1,4 +1,5 @@
 const logger = require("../config/logger");
+const { Sentry } = require("../config/sentry");
 
 // 404 handler for undefined routes
 const notFound = (req, res) => {
@@ -80,7 +81,15 @@ const errorHandler = (err, req, res, next) => {
     });
   }
 
-  res.status(err.status || 500).json({
+  const statusCode = err.status || 500;
+  if (statusCode >= 500) {
+    Sentry.captureException(err, {
+      tags: { requestId: req.id },
+      extra: { method: req.method, url: req.originalUrl },
+    });
+  }
+
+  res.status(statusCode).json({
     success: false,
     requestId: req.id,
     message:
@@ -94,4 +103,3 @@ module.exports = {
   notFound,
   errorHandler,
 };
-

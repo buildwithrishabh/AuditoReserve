@@ -4,6 +4,8 @@ const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const logger = require("./config/logger");
 const queueConnection = require("./config/queueConnection");
+const { initSentry } = require("./config/sentry");
+initSentry("worker");
 
 // Dummy HTTP server to satisfy Render Web Service port check
 const PORT = process.env.PORT || 10000;
