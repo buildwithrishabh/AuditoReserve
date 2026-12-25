@@ -7,7 +7,30 @@ const queueConnection = require("./config/queueConnection");
 
 // Dummy HTTP server to satisfy Render Web Service port check
 const PORT = process.env.PORT || 10000;
-const healthServer = http.createServer((req, res) => {
+const healthServer = http.createServer(async (req, res) => {
+  if (req.url === "/ready") {
+    const mongoReady = mongoose.connection.readyState === 1;
+    let redisReady;
+
+    try {
+      redisReady = (await queueConnection.ping()) === "PONG";
+    } catch {
+      redisReady = false;
+    }
+
+    const isReady = mongoReady && redisReady;
+    res.writeHead(isReady ? 200 : 503, { "Content-Type": "application/json" });
+    return res.end(
+      JSON.stringify({
+        status: isReady ? "ready" : "degraded",
+        services: {
+          mongodb: mongoReady ? "up" : "down",
+          redis: redisReady ? "up" : "down",
+        },
+      }),
+    );
+  }
+
   res.writeHead(200, { "Content-Type": "text/plain" });
   res.end("Worker is active and running\n");
 });

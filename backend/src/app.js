@@ -1,4 +1,7 @@
 const express = require("express");
+const mongoose = require("mongoose");
+const redisClient = require("./config/redis");
+const { requestIdMiddleware } = require("./middlewares/requestIdMiddleware");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -17,6 +20,9 @@ const app = express();
 
 // Trust proxy (required behind reverse proxies like nginx, Cloudflare, etc.)
 app.set("trust proxy", 1);
+
+// Attach correlation Id to every request
+app.use(requestIdMiddleware);
 
 // General rate limiter for auth router (Redis sliding window)
 const authLimiter = slidingWindowLimiter({
@@ -41,14 +47,20 @@ app.use(
       }
 
       logger.warn(`CORS blocked request from origin: ${origin}`);
-      return callback(new Error(`CORS policy does not allow access from ${origin}`));
+      return callback(
+        new Error(`CORS policy does not allow access from ${origin}`),
+      );
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "idempotency-key"],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+      "X-Requested-With",
+      "idempotency-key",
+    ],
   }),
 );
-
 
 app.use(
   express.json({
@@ -64,15 +76,52 @@ app.use(cookieParser());
 // Defense-in-depth CSRF protection for cookie-authenticated state-changing requests
 app.use("/api", csrfProtection);
 
+morgan.token("id", (req) => req.id || "-");
+
 if (process.env.NODE_ENV === "production") {
-  app.use(morgan("combined", { stream: logger.stream }));
+  app.use(
+    morgan(
+      ":id :method :url :status :res[content-length] - :response-time ms",
+      {
+        stream: logger.stream,
+      },
+    ),
+  );
 } else {
-  app.use(morgan("dev", { stream: logger.stream }));
+  app.use(
+    morgan(":id :method :url :status :response-time ms", {
+      stream: logger.stream,
+    }),
+  );
 }
 
 // Health check endpoint
 app.get("/api/health", (req, res) => {
   res.status(200).json({ success: true, message: "Server is running" });
+});
+
+app.get("/api/ready", async (req, res) => {
+  const mongoReady = mongoose.connection.readyState === 1;
+  let redisReady;
+
+  try {
+    const pong = await redisClient.ping();
+    redisReady = pong === "PONG";
+  } catch {
+    redisReady = false;
+  }
+
+  const isReady = mongoReady && redisReady;
+
+  return res.status(isReady ? 200 : 503).json({
+    success: isReady,
+    status: isReady ? "ready" : "degraded",
+    services: {
+      mongodb: mongoReady ? "up" : "down",
+      redis: redisReady ? "up" : "down",
+    },
+    uptimeSeconds: Math.floor(process.uptime()),
+  });
 });
 
 // routes

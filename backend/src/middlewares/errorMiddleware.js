@@ -10,7 +10,13 @@ const notFound = (req, res) => {
 
 // Global error handler
 const errorHandler = (err, req, res, next) => {
-  logger.error("Unhandled error:", err);
+  logger.error("Unhandled error:", {
+    requestId: req.id,
+    method: req.method,
+    url: req.originalUrl,
+    message: err.message,
+    stack: err.stack,
+  });
 
   // Catch Zod Validation Error
   if (err.name === "ZodError" || err.issues) {
@@ -76,6 +82,7 @@ const errorHandler = (err, req, res, next) => {
 
   res.status(err.status || 500).json({
     success: false,
+    requestId: req.id,
     message:
       process.env.NODE_ENV === "production"
         ? "Internal server error"
