@@ -248,12 +248,9 @@ export default function HomePage() {
         </div>
 
         <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-12 sm:px-6 sm:pb-10 sm:pt-16 lg:px-8 lg:pt-20">
-          {/* Headline & Copy (left column matching reference composition) */}
+          {/* Headline & Copy (animation strictly on main text, booking bar stays instant) */}
           <div className="max-w-2xl">
-            <div
-              style={{ animationDelay: '0ms' }}
-              className="hero-reveal mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)]/90 px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-secondary)]"
-            >
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-canvas)]/90 px-3.5 py-1.5 text-xs font-semibold text-[var(--ink-secondary)]">
               <span
                 className="h-2 w-2 rounded-full bg-[var(--accent-primary)]"
                 aria-hidden="true"
@@ -261,28 +258,31 @@ export default function HomePage() {
               <span>Book · Manage · Confirm</span>
             </div>
 
-            <h1
-              style={{ animationDelay: '90ms' }}
-              className="hero-reveal text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.35rem]"
-            >
-              Book campus auditoriums{' '}
-              <span className="text-[var(--accent-primary-text)]">without</span>{' '}
-              the back-and-forth.
+            <h1 className="text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] text-[var(--ink-primary)] sm:text-5xl lg:text-[3.35rem]">
+              <span className="block overflow-hidden pb-0.5">
+                <span className="hero-curtain-line" style={{ animationDelay: '40ms' }}>
+                  Book campus auditoriums
+                </span>
+              </span>{' '}
+              <span className="block overflow-hidden pb-1">
+                <span className="hero-curtain-line" style={{ animationDelay: '160ms' }}>
+                  <span className="hero-accent-text">without</span> the back-and-forth.
+                </span>
+              </span>
             </h1>
 
             <p
-              style={{ animationDelay: '180ms' }}
+              style={{ animationDelay: '280ms' }}
               className="hero-reveal mt-4 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)] sm:text-lg"
             >
               Check live availability, request your slot, pay securely, and download your receipt.
             </p>
           </div>
 
-          {/* Horizontal Booking Search Bar */}
+          {/* Horizontal Booking Search Bar (static & immediately interactive) */}
           <form
             onSubmit={handleFindSlots}
-            style={{ animationDelay: '260ms' }}
-            className="hero-reveal mt-8 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)]/95 p-2 shadow-[var(--shadow-lg)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5"
+            className="mt-8 max-w-4xl rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-canvas)]/95 p-2 shadow-[var(--shadow-lg)] transition-[border-color,box-shadow] duration-200 focus-within:border-[var(--accent-primary-border)] sm:p-2.5"
           >
             <div className="grid grid-cols-1 gap-2 md:grid-cols-12 md:items-center">
               <div className="min-h-14 rounded-xl bg-[var(--surface-elevated)] px-2 py-1 ring-1 ring-[var(--border-subtle)] transition-colors duration-150 focus-within:ring-2 focus-within:ring-[var(--border-focus)] md:col-span-5 md:rounded-r-none md:border-r md:border-[var(--border-subtle)] md:bg-transparent md:ring-0 md:hover:bg-[var(--surface-elevated)]/70">

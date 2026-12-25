@@ -211,71 +211,41 @@ export default function PublicLayout() {
       </main>
 
       <footer className="mt-auto border-t border-[var(--border-subtle)] bg-[var(--surface-elevated)]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:items-start">
-            <div className="sm:col-span-2 lg:col-span-4">
+        <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+            <div className="flex flex-col gap-1.5">
               <BrandMark />
-              <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-[var(--ink-secondary)]">
-                Check real-time hall availability, submit booking requests, pay securely online, and download verified PDF receipts for campus events.
+              <p className="text-xs text-[var(--ink-secondary)]">
+                Campus auditorium reservations, live calendars, and verified PDF receipts.
               </p>
             </div>
 
-            <div className="lg:col-span-2">
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Explore</h3>
-              <ul className="mt-3.5 space-y-2.5 text-sm">
-                <li>
-                  <Link to="/auditoriums" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
-                    Auditoriums
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/#how-it-works"
-                    onClick={(e) => handleNavClick(e, { to: '/#how-it-works', hash: 'how-it-works' })}
-                    className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]"
-                  >
-                    How it works
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="lg:col-span-2">
-              <h3 className="text-sm font-semibold text-[var(--ink-primary)]">Account</h3>
-              <ul className="mt-3.5 space-y-2.5 text-sm">
-                <li>
-                  <Link to="/login" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
-                    Sign in
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/register" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
-                    Create account
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/forgot-password" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
-                    Reset password
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="sm:col-span-2 lg:col-span-4">
-              <div className="border-t border-[var(--border-subtle)] pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                <h3 className="text-sm font-semibold text-[var(--ink-primary)]">
-                  Booking policy
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-                  Students may hold up to 3 pending requests simultaneously. Approved bookings are held for 12 hours while payment is completed.
-                </p>
-              </div>
-            </div>
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              <Link to="/auditoriums" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
+                Auditoriums
+              </Link>
+              <Link
+                to="/#how-it-works"
+                onClick={(e) => handleNavClick(e, { to: '/#how-it-works', hash: 'how-it-works' })}
+                className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]"
+              >
+                How it works
+              </Link>
+              <Link to="/login" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
+                Sign in
+              </Link>
+              <Link to="/register" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
+                Create account
+              </Link>
+              <Link to="/forgot-password" className="text-[var(--ink-secondary)] transition-colors hover:text-[var(--accent-primary-text)]">
+                Reset password
+              </Link>
+            </nav>
           </div>
 
-          <div className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--ink-tertiary)] sm:flex-row sm:items-center">
-            <p className="font-mono-num">© {new Date().getFullYear()} AuditoReserve. Campus auditorium reservations.</p>
-            <p>All schedules displayed in local campus time (IST).</p>
+          <div className="mt-5 flex flex-col items-start justify-between gap-1.5 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--ink-tertiary)] sm:flex-row sm:items-center">
+            <p className="font-mono-num">© {new Date().getFullYear()} AuditoReserve. All rights reserved.</p>
+            <p>All schedules in IST (Asia/Kolkata).</p>
           </div>
         </div>
       </footer>
