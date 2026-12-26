@@ -351,14 +351,18 @@ flowchart TB
 ```
 
 - **Docker image (`backend/Dockerfile`):** `node:24-alpine`, installs `curl`, runs `npm ci --omit=dev`, creates `logs/`, drops privileges to `USER node`, exposes port `5000`, defaults to `CMD ["npm", "start"]`.
-- **Docker Compose (`backend/docker-compose.yml`):** Defines `api` (`5000:5000`) and `worker` (`npm run start:worker`) sharing `.env`.
-- **Frontend static hosting:** Includes `frontend/public/_headers` (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, CSP, immutable `/assets/*` caching) and `frontend/public/_redirects` (SPA fallback to `/index.html`).
+- **Docker Compose (`backend/docker-compose.yml`):** Defines `api` (`5000:5000`), `worker` (`npm run start:worker`), `prometheus` (`prom/prometheus:v3.17.0`, `:9090`), and `grafana` (`grafana/grafana:13.4.1`, `:3001`), each with `healthcheck:`, `mem_limit: 512m`, `cpus: 1.0`, and `condition: service_healthy` dependencies. Dashboards are mounted outside `/etc/grafana/provisioning:ro` at `/var/lib/grafana/dashboards:ro`.
+- **Docker build hygiene (`backend/.dockerignore`):** Excludes `node_modules`, `logs`, `.env*`, `.git`, `README.md`, `tests`, `coverage`, `monitoring`, and `eslint.config.js` so local secrets such as `monitoring/metrics_token` are never copied into image layers.
+- **Frontend static hosting:** Includes `frontend/public/_headers` (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, CSP with restricted `connect-src`, immutable `/assets/*` caching) and `frontend/public/_redirects` (SPA fallback to `/index.html`).
 
 ---
 
 ## 13. Cross-Cutting Concerns
 
-- **Logging:** Winston (`backend/src/config/logger.js`) integrated with Morgan (`combined` in production, `dev` otherwise).
+- **Logging & Correlation IDs:** `requestIdMiddleware.js` assigns `req.id` (echoed in `X-Request-Id`). Winston (`backend/src/config/logger.js`) defaults to level `http` in production so Morgan HTTP access logs are emitted as structured JSON.
+- **Error Tracking (Sentry):** `@sentry/node` (`backend/src/config/sentry.js`) initializes before Express in `server.js`, at startup in `worker.js`, and captures failed jobs in all 3 BullMQ workers plus `5xx` errors in `errorMiddleware.js`. `@sentry/react` initializes in `frontend/src/main.jsx` (production only). Both strip `authorization`/`cookie` headers.
+- **Metrics & Dashboards:** `prom-client` (`backend/src/config/metrics.js`) exposes `GET /metrics` (protected by Bearer `METRICS_TOKEN` via `crypto.timingSafeEqual`) with `http_request_duration_seconds`, `bookings_total`, `payments_total`, `cache_requests_total`, `redis_lock_failures_total`, `socketio_connected_clients`, and default `auditoreserve_*` Node metrics. Prometheus scrapes every `15s`; Grafana auto-provisions the 7-panel `AuditoReserve — API & Operations` dashboard. See [DevOps.md](./DevOps.md) for the full operational runbook.
+- **Readiness Probes:** `GET /api/ready` and Worker `GET :10000/ready` verify MongoDB (`readyState === 1`) and Redis (`PING`).
 - **Rate limiting:** Atomic Redis sliding-window Lua script (`backend/src/middlewares/rateLimiter.js`), failing open if Redis throws so outages do not completely block traffic.
 - **Validation:** Zod schemas (`backend/src/validators/`) enforced via `validateMiddleware.js`.
 - **Distributed locking:** Single-instance Redis `SET key uuid NX PX ttl` + atomic owner-verified Lua `DEL` (`backend/src/utils/lock.js`).
@@ -371,9 +375,9 @@ flowchart TB
 
 | Suite | Tooling | Scope | Location |
 | :--- | :--- | :--- | :--- |
-| **Backend Unit** | Jest `30.4.2` | Middlewares (`auth`, `corsAndCsrf`, `error`, `idempotency`, `rateLimiter`, `validate`), utils (`cache`, `cloudinaryHelper`, `emailOptions`, `jwt`, `lock`, `receiptGenerator`), validators, Socket.IO config, workers. | `backend/tests/unit/` |
+| **Backend Unit** | Jest `^30.5.2` | Middlewares (`auth`, `corsAndCsrf`, `error`, `idempotency`, `rateLimiter`, `validate`), utils (`cache`, `cloudinaryHelper`, `emailOptions`, `jwt`, `lock`, `receiptGenerator`), validators, Socket.IO config, workers. | `backend/tests/unit/` |
 | **Backend Integration** | Jest + Supertest + MongoDB + `ioredis-mock` | End-to-end API flows for auth, auditoriums, bookings, payments, notifications, and concurrency/security. | `backend/tests/integration/` |
-| **Frontend Component & Regression** | Vitest `2.1.8` + Testing Library | `formatters`, `CustomDropdown`, `VenueDiscoveryPanel`, `RegisterPage`, `ProfilePage`, `VenueImage`, API client defaults, path encoding, `LoginPage` open-redirect guard, `HomePage` hero. | `frontend/src/test/` |
+| **Frontend Component & Regression** | Vitest `^2.1.8` + Testing Library | `formatters`, `CustomDropdown`, `VenueDiscoveryPanel`, `RegisterPage`, `ProfilePage`, `VenueImage`, API client defaults, path encoding, `LoginPage` open-redirect guard, `HomePage` hero. | `frontend/src/test/` |
 
 - **Current suite counts:** 25 backend Jest suites (227 tests) + 6 frontend Vitest files (28 tests) = **255 tests**.
 - **Jest + MongoDB driver note:** `backend/tests/setup.js` passes `runtimeAdapters: { os: require("os") }` to `mongoose.connect()` to work around Jest's CommonJS dynamic-import restriction in MongoDB driver `v7.6+`.
@@ -394,7 +398,7 @@ flowchart TB
 
 - **Single-instance Redis locking:** `backend/src/utils/lock.js` operates against one Redis client (`redisClient`), not a multi-node Redlock quorum.
 - **Backend unit tests coupled to MongoDB setup:** `backend/tests/setup.js` connects to MongoDB in `beforeAll` even for pure unit tests like `errorMiddleware.test.js`.
-- **Broad CSP `connect-src`:** `frontend/public/_headers` currently uses `connect-src 'self' https: wss:` instead of pinning explicit API, WebSocket, and Razorpay origins.
+- **No backend security scan in CI:** `frontend` runs `npm audit --omit=dev --audit-level=high`, whereas `backend` and `docker-build` in `.github/workflows/ci.yml` do not yet run dependency or container image scans.
 - **No Razorpay webhook route:** Confirmation depends on the client calling `POST /api/payments/verify` after checkout.
 - **Account enumeration on password reset / resend verification:** `backend/src/controllers/authController.js` returns `404` when an email is not found.
 - **Minor backend ESLint warnings:** 8 unused-variable warnings remain in `backend/` (0 errors); `frontend/` passes with `--max-warnings 0`.

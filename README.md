@@ -64,6 +64,8 @@ University auditoriums and seminar halls often deal with overlapping requests, m
 - **Decoupled Worker Process:** Isolates BullMQ jobs (`email-queue`, `booking-expiry`, `pdf-generation-queue`) from the HTTP/Socket.IO API server.
 - **Security Controls:** `httpOnly` JWT access/refresh cookies with rotation, CSRF protection (`Origin`/`Referer` allow-list + `X-Requested-With` header), strict CORS allow-list, Helmet headers, CSP in `frontend/public/_headers`, Zod request validation, and Redis sliding-window rate limiting.
 - **Zero-Disk PDF Pipeline:** PDFKit streams invoice bytes straight into Cloudinary without writing temporary files to disk.
+- **Observability & Probes:** `X-Request-Id` correlation middleware, Winston JSON logs (`http` level in production), `/api/ready` and worker `:10000/ready` readiness checks, Sentry error tracking (API, worker, and frontend), Bearer-protected `/metrics`, Prometheus (`:9090`), and auto-provisioned Grafana (`:3001`, 7 panels).
+- **UI & Theme Polish:** Interactive auto-stepping `HowItWorksTimeline.jsx`, `RevealOnScroll.jsx` choreography, hero parallax, floating-arrow `FeaturedAuditoriumsSlider.jsx`, and obsidian-zinc dark mode persisted via `theme-init.js`.
 - **Optimized Frontend Bundle:** Route-level `React.lazy()` code splitting, Rollup `manualChunks`, and lazy-loaded `socket.io-client` and `framer-motion` (excluded from initial `/` load).
 
 ---
@@ -72,12 +74,13 @@ University auditoriums and seminar halls often deal with overlapping requests, m
 
 | Layer | Technologies (from manifests) |
 | :--- | :--- |
-| **Frontend** | React `18.3.1`, Vite `6.4.6`, React Router DOM `7.1.1`, Tailwind CSS `4.0.0` (`@tailwindcss/vite`), Axios `1.7.9`, `date-fns` `4.1.0`, `framer-motion` `15.0.3`, `lucide-react` `0.469.0`, `socket.io-client` `4.8.1` |
-| **Backend API** | Node.js `24`, Express `4.21.0`, Socket.IO `4.8.3` + `@socket.io/redis-adapter` `8.3.0`, Zod `4.6.7`, Helmet `8.1.0`, `cors` `2.8.6`, `cookie-parser` `1.4.7`, `bcryptjs` `3.0.3`, `jsonwebtoken` `9.0.3`, Winston `3.19.0`, Morgan `1.10.1` |
-| **Database & Cache** | MongoDB (Mongoose `9.6.2`), Redis (`ioredis` `5.10.1`) |
-| **Background Jobs** | BullMQ `6.9.1` (`email-queue`, `booking-expiry`, `pdf-generation-queue`), PDFKit `0.20.2` |
-| **External Services** | Razorpay `2.9.6`, Cloudinary `2.12.1` + Multer `2.1.1` / `multer-storage-cloudinary` `2.2.1`, Nodemailer `11.1.0` / Brevo HTTP API |
-| **Testing & Quality** | Vitest `2.1.8` + Testing Library (`frontend`), Jest `30.4.2` + Supertest `7.3.1` + `ioredis-mock` `8.13.1` (`backend`), ESLint `9` (`frontend`) / ESLint `10` (`backend`) |
+| **Frontend** | React `^18.3.1`, Vite `^6.0.7`, React Router DOM `^7.1.1`, Tailwind CSS `^4.0.0` (`@tailwindcss/vite`), Axios `^1.7.9`, `date-fns` `^4.1.0`, `framer-motion` `^15.0.3`, `lucide-react` `^0.469.0`, `socket.io-client` `^4.8.1`, `@sentry/react` `^11.29.0` |
+| **Backend API** | Node.js `24`, Express `^4.21.0`, Socket.IO `^4.8.3` + `@socket.io/redis-adapter` `^8.3.0`, Zod `^4.6.7`, Helmet `^8.1.0`, `cors` `^2.8.6`, `cookie-parser` `^1.4.7`, `bcryptjs` `^3.0.3`, `jsonwebtoken` `^9.0.3`, Winston `^3.19.0`, Morgan `^1.10.1` |
+| **Database & Cache** | MongoDB (Mongoose `^9.6.2`), Redis (`ioredis` `^5.10.1`) |
+| **Background Jobs** | BullMQ `^5.78.0` (`email-queue`, `booking-expiry`, `pdf-generation-queue`), PDFKit `^0.20.2` |
+| **External Services** | Razorpay `^2.9.6`, Cloudinary `^1.41.3` + Multer `^2.1.1` / `multer-storage-cloudinary` `^4.0.0`, Nodemailer `^8.0.7` / Brevo HTTP API |
+| **Observability** | `prom-client` `^15.1.3`, Prometheus (`v3.17.0`), Grafana (`13.4.1`, auto-provisioned 7-panel dashboard), Sentry (`@sentry/node` & `@sentry/react` `^11.29.0`) |
+| **Testing & Quality** | Vitest `^2.1.8` + Testing Library (`frontend`), Jest `^30.5.2` + Supertest `^7.3.1` + `ioredis-mock` `^8.13.1` (`backend`), ESLint `^9.39.5` (`frontend`) / ESLint `^10.17.0` (`backend`) |
 | **CI/CD & Containers** | GitHub Actions (`.github/workflows/ci.yml`, `cd.yml`), Docker (`node:24-alpine`), Docker Compose, Cloudflare Pages / Netlify (`_headers`, `_redirects`), Render (API + Worker) |
 
 > **Note:** Check exact installed versions in `backend/package.json` and `frontend/package.json` (lockfiles committed in both).
@@ -102,7 +105,7 @@ flowchart LR
     API --> Razorpay["Razorpay"]
 ```
 
-For full C4 context, sequence diagrams, ER schema, locking model, and deployment topology, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+For full C4 context, sequence diagrams, ER schema, locking model, and deployment topology, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**. For CI/CD, Docker Compose, monitoring, and operational runbooks, see **[DevOps.md](./DevOps.md)**.
 
 ---
 
@@ -114,6 +117,7 @@ Auditorium Booking System/
 │   ├── ci.yml                # Frontend test/build/audit, Backend Jest + Mongo/Redis, Docker build
 │   └── cd.yml                # Triggers Render API + Worker deploy hooks after CI passes on main
 ├── ARCHITECTURE.md           # Full system architecture, diagrams, ER model, and ADRs
+├── DevOps.md                 # DevOps audit, CI/CD, Docker stack, monitoring, and runbook
 ├── README.md                 # Project overview, setup, API summary, and usage
 ├── package.json              # Root convenience scripts (dev:*, build:*, test:*)
 │
@@ -199,6 +203,9 @@ Copy `backend/.env.example` to `backend/.env` and fill in values:
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` | No | Optional SMTP fallback configuration | `smtp-relay.brevo.com` / `587` |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Yes (media) | Venue image uploads & PDF receipt hosting | `<cloudinary-value>` |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_SECRET_KEY` | Yes (payments) | Razorpay order creation & HMAC-SHA256 verification | `rzp_test_...` |
+| `SENTRY_DSN` | No | Optional Sentry DSN for API + Worker (disabled when empty) | `<sentry-dsn>` |
+| `METRICS_TOKEN` | No | Bearer token protecting `GET /metrics` (`503` when empty) | `<random-secret>` |
+| `GRAFANA_ADMIN_USER` / `GRAFANA_ADMIN_PASSWORD` | No | Local Grafana credentials for `docker-compose.yml` (defaults to `admin`/`admin`) | `admin` |
 
 ### Frontend (`frontend/.env`)
 
@@ -209,6 +216,7 @@ Copy `frontend/.env.example` to `frontend/.env`:
 | `VITE_API_URL` | No | API base URL (defaults to `/api` for Vite dev proxy) | `http://localhost:5000/api` |
 | `VITE_SOCKET_URL` | No | Socket.IO server origin (defaults to `window.location.origin`) | `http://localhost:5000` |
 | `VITE_UNIVERSITY_DOMAIN` | No | Display hint on registration form | `tmu.ac.in` |
+| `VITE_SENTRY_DSN` | No | Optional Sentry DSN (active in production builds only) | `<sentry-dsn>` |
 
 ---
 
@@ -234,17 +242,24 @@ npm run build:frontend
 npm run preview:frontend
 ```
 
-### Docker Compose (Backend API + Worker)
+### Docker Compose (API + Worker + Prometheus + Grafana)
+
+1. Set `METRICS_TOKEN=<random-secret>` in `backend/.env`.
+2. Create `backend/monitoring/metrics_token` containing the exact same single-line token (gitignored).
+3. Start the stack:
 
 ```bash
 cd backend
 docker compose up -d --build
+docker compose ps
 docker compose logs -f api worker
 docker compose down
 ```
 
-- API health check: `http://localhost:5000/api/health`
-- Worker health probe: `http://localhost:10000`
+- API readiness: `http://127.0.0.1:5000/api/ready`
+- Worker readiness: `http://127.0.0.1:10000/ready`
+- Prometheus targets: `http://127.0.0.1:9090/targets`
+- Grafana dashboards: `http://127.0.0.1:3001` (defaults to `admin` / `admin` locally)
 
 ---
 
@@ -255,6 +270,8 @@ All routes are mounted under `/api` in `backend/src/app.js`. Cookie-authenticate
 | Method | Path | Description | Auth |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/health` | Server liveness check | Public |
+| `GET` | `/api/ready` | Readiness check (MongoDB + Redis `PING`) | Public |
+| `GET` | `/metrics` | Prometheus scrape endpoint (`prom-client`) | Bearer `METRICS_TOKEN` |
 | `POST` | `/api/auth/register` | Register student account (domain check + verification email) | Public (rate-limited) |
 | `GET` | `/api/auth/verify-email` | Verify account using `?token=` | Public |
 | `POST` | `/api/auth/resend-verification` | Resend verification email | Public (rate-limited) |
@@ -329,7 +346,7 @@ npm run lint
 
 Suggested based on gaps observed in the repository:
 - **Split unit vs. integration Jest configs:** `backend/tests/setup.js` currently connects to MongoDB even for pure unit tests like `errorMiddleware.test.js`.
-- **Tighten CSP `connect-src`:** Replace `'self' https: wss:` in `frontend/public/_headers` with explicit production API, WebSocket, and Razorpay origins.
+- **Add backend dependency/image security scan in CI:** `frontend` runs `npm audit --omit=dev --audit-level=high`, while `backend` and `docker-build` do not yet run vulnerability scans.
 - **Avoid echoing `accessToken` in JSON** where same-origin cookies suffice (`backend/src/controllers/authController.js`).
 - **Add Razorpay webhook endpoint** for payment confirmation if a user closes the browser before `/api/payments/verify` runs.
 
