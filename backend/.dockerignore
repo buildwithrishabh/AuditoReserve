@@ -7,3 +7,7 @@ logs
 .git
 .gitignore
 README.md
+tests
+coverage
+monitoring
+eslint.config.js
